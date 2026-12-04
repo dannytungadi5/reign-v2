@@ -1,0 +1,24 @@
+{
+  "guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "chainId": 296,
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "action": {
+    "router": "0x0000000000000000000000000000000000159398",
+    "tokenIn": "0x0000000000000000000000000000000000003aD2",
+    "tokenOut": "0x0000000000000000000000000000000000120f46",
+    "fee": 3000,
+    "amountIn": "30000000",
+    "minOut": "14242017",
+    "riskScore": "30",
+    "reasoningHash": "0x44a3121c0ebee0d0eff8e40acc66354a8836554d2aa425a6ca7be802ca8af48d",
+    "nonce": "4",
+    "deadline": "1796394608"
+  },
+  "decisionHash": "0x7116beb5c467ba2645e70f1f08d53e8b5afce319958b4e7fa5e0513308aa3682",
+  "analystRisk": 25,
+  "analystExpiry": 1796394414,
+  "analystSig": "0x0a43a424b9521abb14d4597d656680b6562a9d5424f68520932a9fa66f88ba2d5585c797776c9c37d80fed2088a4c4e162fd06a2543395954059f28e4581ed021c",
+  "humanExpiry": 1796394208,
+  "seqE": 4,
+  "seqA": 3
+}

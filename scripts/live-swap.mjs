@@ -1,4 +1,4 @@
-// KEYS=... node scripts/live-swap.mjs <amountIn> [scenario]   scenarios: ok | nosig | wrongsigner | replay | badminout
+// KEYS=... node scripts/live-swap.mjs <amountIn> [scenario]   scenarios: ok | nosig | wrongsigner | replay | badminout | expired | overhuman
 import { ethers } from 'ethers'; import fs from 'fs';
 const r=JSON.parse(fs.readFileSync(process.env.KEYS,'utf8')).keys;
 const p=new ethers.JsonRpcProvider('https://testnet.hashio.io/api'); const agent=new ethers.Wallet(r.agent.privateKey,p), analyst=new ethers.Wallet(r.analyst.privateKey,p);
@@ -12,7 +12,7 @@ const q=new ethers.Contract(a(1390002),['function quoteExactInput(bytes,uint256)
 const quote=(await q.quoteExactInput.staticCall(path,amountIn))[0]; const minOut=quote*985n/1000n;
 const nonce=await g.nextNonce(); const now=BigInt((await p.getBlock('latest')).timestamp);
 const act={router:a(1414040),tokenIn:WH,tokenOut:SA,fee:3000,amountIn,minOut:scen==='badminout'?minOut*10n:minOut,riskScore:18n,reasoningHash:ethers.keccak256(ethers.toUtf8Bytes('regent live swap '+scen)),nonce:scen==='replay'?nonce-1n:nonce,deadline:now+900n};
-const dh=await g.decisionHash(act); const exp=now+800n; const aRisk=21n;
+const dh=await g.decisionHash(act); const exp=scen==='expired'?now-5n:now+800n; const aRisk=21n;
 const dom={name:'ReignGuardV3',version:'3',chainId:296,verifyingContract:dep.guard};
 const signer=scen==='wrongsigner'?agent:analyst;
 let sig=await signer.signTypedData(dom,{AnalystApproval:[{name:'decisionHash',type:'bytes32'},{name:'riskScore',type:'uint256'},{name:'expiry',type:'uint256'}]},{decisionHash:dh,riskScore:aRisk,expiry:exp});

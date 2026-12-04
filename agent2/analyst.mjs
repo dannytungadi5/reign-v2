@@ -13,7 +13,7 @@ export async function riskB(p, amountIn) {
   return { score, impact: +impact.toFixed(5), quote: qAmt, source: 'saucerswap-v2-quoter' };
 }
 // proposal: { action, decisionHash, riskA, reasoning, crossRef:{seq} }.  Returns the analysis and, if approved, the signature.
-export async function analyze(proposal, { write = true } = {}) {
+export async function analyze(proposal, opts = {}) { const write = opts.write ?? true;
   const keys = loadKeys(); const p = provider(); const wallet = new ethers.Wallet(keys.analyst.privateKey, p);
   const a = proposal.action; const amountIn = BigInt(a.amountIn);
   const rb = await riskB(p, amountIn);
@@ -29,7 +29,7 @@ export async function analyze(proposal, { write = true } = {}) {
     if (!r.o.approve) reasons.push('llm rejected');
   } catch (e) { llm = { model: 'llm-unavailable', verdict: 'n/a', why: String(e.message).slice(0, 40) }; }
   const approve = reasons.length === 0;
-  const expiry = BigInt((await p.getBlock('latest')).timestamp) + 600n;
+  const expiry = BigInt((await p.getBlock('latest')).timestamp) + BigInt(opts.ttl || 600);
   let sig = null;
   if (approve) sig = await wallet.signTypedData(domain(), ANALYST_T, { decisionHash: proposal.decisionHash, riskScore: rb.score, expiry });
   const body = { t: 'analysis', v: 2, crossRef: { topic: topics.topicExecutor, seq: proposal.crossRef?.seq }, decisionHash: proposal.decisionHash, verdict: approve ? 'approve' : 'reject', riskB: rb.score, impact: rb.impact, expiry: Number(expiry), why: reasons.join('; ').slice(0, 100), llm, sig };
