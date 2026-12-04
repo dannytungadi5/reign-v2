@@ -79,4 +79,26 @@ describe("ReignGuardV4 (2-of-2 analyst quorum, side by side with V3)", function 
     await expect(f.G.deploy({ ...f.cfg, analyst2: ethers.ZeroAddress })).to.be.revertedWith("zero analyst2");
     await expect(f.G.deploy({ ...f.cfg, humanSigner: f.analyst2.address })).to.be.revertedWith("human must differ");
   });
+  it("boundaries: divergence exactly at the limit passes, one above reverts; amount exactly at the human threshold needs no human", async () => {
+    const f = await fx();
+    await expect(run(f, await mk(f, { a: { riskScore: 20n }, r1: 35n, r2: 35n }))).to.emit(f.guard, "ActionExecuted");
+    await expect(run(f, await mk(f, { a: { riskScore: 20n }, r1: 21n, r2: 36n }))).to.be.revertedWith("divergence");
+    await expect(run(f, await mk(f, { a: { amountIn: THRESH, minOut: THRESH - 10_000n } }))).to.emit(f.guard, "ActionExecuted");
+  });
+  it("analyst approval is valid up to and including its expiry second", async () => {
+    const f = await fx(); const m = await mk(f);
+    const t = BigInt(await time.latest()) + 5n; const m2 = await mk(f, { e1: t, e2: t });
+    await time.setNextBlockTimestamp(t); await expect(run(f, m2)).to.emit(f.guard, "ActionExecuted");
+    void m;
+  });
+  it("constructor limits and roles: zero roles and inconsistent limits revert; equal limits are allowed", async () => {
+    const f = await fx();
+    await expect(f.G.deploy({ ...f.cfg, guardian: ethers.ZeroAddress })).to.be.revertedWith("zero role");
+    await expect(f.G.deploy({ ...f.cfg, agent: ethers.ZeroAddress })).to.be.revertedWith("zero role");
+    await expect(f.G.deploy({ ...f.cfg, analyst: ethers.ZeroAddress })).to.be.revertedWith("zero role");
+    await expect(f.G.deploy({ ...f.cfg, maxPerAction: 0n })).to.be.revertedWith("limits");
+    await expect(f.G.deploy({ ...f.cfg, maxPerDay: MAX_ACTION - 1n })).to.be.revertedWith("limits");
+    await expect(f.G.deploy({ ...f.cfg, approvalThreshold: MAX_ACTION + 1n })).to.be.revertedWith("limits");
+    await f.G.deploy({ ...f.cfg, maxPerDay: MAX_ACTION, approvalThreshold: MAX_ACTION });
+  });
 });
