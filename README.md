@@ -138,10 +138,13 @@ One mandate file (`specs/mandate-v2.json`, keccak256 `0x50d01fdc9c80024b27c2af5b
 | Chain | Guard | Address | Parity |
 |---|---|---|---|
 | Hedera testnet | ReignGuardV3 | `0x481430d245BDC0C5Fc379F7D23B2a582622b538A` | PASS (11/11) |
+| Hedera testnet | ReignGuardV4 (2-of-2 quorum, mandate-v4) | `0xddd63204B17C73451b8db8aa76a8C5fFdB047313` | PASS (12/12) |
 | Tachi signet | ReignGuardT (first variant) | `0x37748582554764b58dc5b3b9583e54433c4fd2b1` | PASS (11/11) |
 | Tachi signet | ReignGuardT2 (split) | `0x5fcfe0b14d115a2713a573442ac567d3035d44cc` | PASS (11/11) |
 | Tachi signet | ReignGuardT2 (demo AMM instance) | `0x132bf029a015650692e0f8bcb4ad5220e1d9b57e` | PASS (11/11) |
 | Tachi signet | ReignGuardT2 (human-chain instance) | `0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8` | PASS (11/11) |
+
+The V4 row is checked against `specs/mandate-v4.json` (the v2 mandate plus `analyst2`, so its mandate hash differs by design) and also checks `analyst2`.
 
 What this proves: same mandate hash, same numbers, same roles. What it does not prove: identical code. The Tachi guards are smaller variants (see their sections), and the units differ (Hedera amounts are WHBAR tinybar, Tachi amounts are demo-token units).
 
@@ -229,19 +232,21 @@ Red-team attack transactions are listed in `tachi/evidence/redteam-scoreboard.js
 - Natural HOLD (5 Dec 02:03 WITA): the executor chose HOLD by itself (risk 47, drawdown flag), HCS topic E seq 9, tx `0.0.11725082@1796407407.304019200`; the analyst logged an agree review on topic A (`agent2/review-hold.mjs`, seq 6); the verifier confirms the hash and the review. First autonomous decision is "not acting, the analyst agrees". Not autonomous trading. A HOLD moves no funds, so the review is an HCS log, not an EIP-712 signature.
 - One swap with bound reasoning: tx `0x91f8c4830d51993f909a816b7b64c52b3fce363e8fc85679263e216e06f26ecd`, 0.1 WHBAR to 4,918,674 SAUCE, HCS proposal seq 12, result seq 13, verifier PASS with `reasoningBound: true` (`evidence/verify-trace.json`). This swap was operator-triggered: amount forced (`--force-amount`) and the executor risk forced to 30 (`--force-risk`), because the first attempt (risk 47 vs analyst 25) was correctly rejected by the analyst for score divergence (HCS seq 11). It shows the binding, not market judgement.
 - The two earlier swaps keep their label hashes; the verifier marks them as legacy, not bound.
+- In that bound swap (HCS seq 8) the analyst's LLM check was unavailable (the model name `mistral` returned http 404), so the analyst approval rested on its own pool-quote checks and ENS discovery, not on an LLM verdict. The log says `llm-unavailable`.
 ## 2-of-2 analyst quorum (side by side with the submitted guard)
 
 `contracts/ReignGuardV4.sol` is a copy of the Hedera guard with a second analyst. `execute` needs the executor, two different analyst EIP-712 approvals of the same decision hash (both checked for expiry, risk divergence and risk limit) and, above the threshold, the human. One analyst signature (or the same key in both slots) reverts. Effective risk is the maximum of the three scores. V4 uses its own EIP-712 domain and action domain, so V3 signatures do not work on it. The deployed V3 guard, its evidence and the 87/91 mutation figure are unchanged.
 - Deployed on Hedera testnet: guard `0xddd63204B17C73451b8db8aa76a8C5fFdB047313`, deploy tx `0x00d321c06d40fa6c3eae62d29da698d112d2c4f52a09ff864d3305301adb9582` (2,330,356 gas, status 1; mandate `specs/mandate-v4.json`, hash `0x7d42e678...2171`, same as v2 plus `analyst2`). The Hedera guard has no 1M gas cap, unlike Tachi. Setup: associate txs `0x40dca9f5...`, `0xb824b66f...`, wrap `0x142bcffb...`.
 - 1-of-2 refused on chain: tx `0xa519d9f9284ec700fdce45b0e1d65469b76dbaee7219731d673d81ea38934e8a`, receipt status 0, revert reason "analyst2 sig" (read from the mirror node contract result). The second slot carried the first analyst's key again.
 - 2-of-2 executed: tx `0x30c62c84713e73ca9a019e8712e6700cbce83b720f7c99551bb5a895ecfe5468`, 0.1 WHBAR to 4,918,622 SAUCE, effective risk 30, HCS proposal seq 19 (executor topic), approvals seq 14 (analyst 1) and 15 (analyst 2), result seq 20. Everything is in `evidence/quorum-v4.json`; script `agent2/quorum.mjs`.
+- ENS: records `reign.guard.hedera.quorum` (tx `0xafbc8203c919e9d81abc57a4a1a7dd64ef5032d320e911577f458c03208ed0db`) and `reign.quorum` (tx `0xca658ee2e4b143bd0e66981e1da6dfca8b6b5ccd8249158b935b75e40c848aff`) on `reign-regent.eth` (Sepolia), read back equal (`ens/quorum-record-public.json`). Parity: `tachi/evidence/parity.json` now has 6 guards, 0 mismatches.
 - Tests: `test/ReignGuardV4.test.ts`, 10 tests. Mutation on the lines the quorum change touches only: 29 of 29 killed (`evidence/mutation-v4.json`; first pass 20 of 29, the survivors were boundary cases closed with tests). This is not a score for the whole contract.
 
 What is independent, and what is not (read this before believing "two models"):
 - Analyst 1 runs on the public pollinations endpoint (model name `openai-fast`, which reported itself as `gpt-6-luna-classic`; the executor uses the same endpoint and reports the same model). Analyst 2 runs on NVIDIA's hosted API (`nvidia/nemotron-3.5-lightning-30b-a3b`) with an API key the owner supplied. So the two analyst models come from different providers and infrastructure, and analyst 2 is a different model family from the executor. Training data may overlap, so their errors can be correlated.
 - Both analysts are run by the same operator on the same machine with one script. The three keys are separate, but this is not three independent parties. Both analysts read the same pool quote (`riskB`), so their data is not independent either. The analyst 2 HCS message is submitted through the analyst 1 payer account (labelled `by: analyst2` with its own signer address); the on-chain signature check is what proves who signed.
 - The demo is operator-triggered: amount fixed and executor risk forced to 30. Four earlier attempts stopped at analyst 1 without any signature: analyst topic seq 9 (the model name `mistral` returned http 404 and was treated as a reject) and seq 10-13 (the LLM rejected under a prompt that said to reject if anything looks unsafe). The prompt was then rewritten once to state the mandate and to reject only for a nameable problem, and the run succeeded. The same prompt was given to both analysts. That is prompt tuning to obtain a demo, and is stated here for that reason.
-- The verifier page (`docs/verify.html`) understands the V3 guard only, not V4.
+- The verifier page (`docs/verify.html`, not published) checks both V3 and V4 transactions; for V4 it recovers both analyst signers and reports this independence limit.
 
 ## Remaining gaps (stated plainly)
 

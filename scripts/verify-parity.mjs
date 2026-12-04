@@ -6,7 +6,7 @@ const root = new URL('..', import.meta.url).pathname; const J = (p) => JSON.pars
 const mandate = J('specs/mandate-v2.json'); const L = mandate.limits, R = mandate.roles; const mHash = ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v2.json'));
 const exp = { mandateHash: mHash.toLowerCase(), maxPerAction: String(L.maxPerAction), maxPerDay: String(L.maxPerDay), approvalThreshold: String(L.approvalThreshold), riskThreshold: String(L.riskThreshold), maxScoreDivergence: String(L.maxScoreDivergence), minDelay: String(L.minDelaySeconds), analyst: R.analyst.toLowerCase(), humanSigner: R.humanSigner.toLowerCase(), admin: R.admin.toLowerCase(), guardian: R.guardian.toLowerCase() };
 const pubDep = J('deployment-public.json'), t1 = J('tachi/deployment-tachi.json'), t2 = J('tachi/deployment-tachi2.json'), t2a = J('tachi/deployment-tachi2-amm.json'), t2h = J('tachi/deployment-tachi2-human.json');
-const art = (f, n) => new ethers.Interface(J(`${f.startsWith('Reign') && n === 'ReignGuardV3' ? '' : 'tachi/'}artifacts/contracts/${f}.sol/${n}.json`).abi);
+const art = (f, n) => new ethers.Interface(J(`${f.startsWith('Reign') && (n === 'ReignGuardV3' || n === 'ReignGuardV4') ? '' : 'tachi/'}artifacts/contracts/${f}.sol/${n}.json`).abi);
 const norm = (v) => (typeof v === 'string' ? v.toLowerCase() : v.toString());
 // Hedera (JSON-RPC)
 const hp = new ethers.JsonRpcProvider('https://testnet.hashio.io/api');
@@ -14,6 +14,10 @@ const hI = art('ReignGuardV3', 'ReignGuardV3'); const hg = new ethers.Contract(p
 const rows = [];
 const hed = {}; for (const k of ['mandateHash', 'maxPerAction', 'maxPerDay', 'approvalThreshold', 'riskThreshold', 'maxScoreDivergence', 'minDelay', 'analyst', 'humanSigner', 'admin', 'guardian']) hed[k] = norm(await hg[k]());
 rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV3', address: pubDep.guard, values: hed });
+// Hedera quorum guard V4 (own mandate file: v2 plus analyst2)
+const m4 = J('specs/mandate-v4.json'); const q = J('deployment-quorum.json'); const exp4 = { ...exp, mandateHash: ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v4.json')).toLowerCase(), analyst2: m4.roles.analyst2.toLowerCase() };
+const h4 = new ethers.Contract(q.guard, art('ReignGuardV4', 'ReignGuardV4'), hp); const v4 = {}; for (const k of ['mandateHash', 'maxPerAction', 'maxPerDay', 'approvalThreshold', 'riskThreshold', 'maxScoreDivergence', 'minDelay', 'analyst', 'analyst2', 'humanSigner', 'admin', 'guardian']) v4[k] = norm(await h4[k]());
+rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV4 (2-of-2 quorum, mandate-v4)', address: q.guard, values: v4, exp: exp4 });
 // Tachi (SDK evmCall, no JSON-RPC)
 const c = new TachiClient({ baseUrl: 'https://rpc-signet.tachibtc.com' }); const me = '0x2e563894754afead65febe2d970e4f4e72552826';
 const call = async (iface, to, fn) => iface.decodeFunctionResult(fn, (await c.evmCall({ from: me, to, data: iface.encodeFunctionData(fn) })).return_data)[0];
@@ -36,7 +40,7 @@ await tachiGuard('ReignGuardT2 (split)', t2.guard, ['ReignGuardT2', 'ReignGuardT
 await tachiGuard('ReignGuardT2 (demo AMM instance)', t2a.guard, ['ReignGuardT2', 'ReignGuardT2'], true);
 await tachiGuard('ReignGuardT2 (human-chain instance)', t2h.guard, ['ReignGuardT2', 'ReignGuardT2'], true);
 let fails = 0;
-for (const r of rows) { r.checks = {}; for (const [k, e] of Object.entries(exp)) { const ok = r.values[k] === e; r.checks[k] = ok; if (!ok) fails++; } }
+for (const r of rows) { r.checks = {}; for (const [k, e] of Object.entries(r.exp ?? exp)) { const ok = r.values[k] === e; r.checks[k] = ok; if (!ok) fails++; } }
 // ENS (Sepolia, via public RPC). Records are optional until written.
 let ens = null;
 try {
@@ -44,7 +48,7 @@ try {
   const pub = createPublicClient({ chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com') }); const UR = '0x85edf8b6b7d4211e2b07aa687506b746357b92cf';
   const ur = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']); const t = parseAbi(['function text(bytes32,string) view returns (string)']);
   const name = J('ens/ens-public.json').name; ens = { name };
-  for (const k of ['reign.mandateHash', 'reign.guard', 'reign.guard.hedera', 'reign.guard.tachi', 'reign.guard.tachi.split', 'reign.guard.tachi.amm', 'reign.guard.tachi.first', 'reign.parity']) {
+  for (const k of ['reign.mandateHash', 'reign.guard', 'reign.guard.hedera', 'reign.guard.tachi', 'reign.guard.tachi.split', 'reign.guard.tachi.amm', 'reign.guard.tachi.first', 'reign.parity', 'reign.guard.hedera.quorum']) {
     const raw = (await pub.readContract({ address: UR, abi: ur, functionName: 'resolve', args: [toHex(packetToBytes(name)), encodeFunctionData({ abi: t, functionName: 'text', args: [namehash(name), k] })] }))[0];
     ens[k] = decodeAbiParameters([{ type: 'string' }], raw)[0];
   }

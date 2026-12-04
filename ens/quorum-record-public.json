@@ -1,0 +1,17 @@
+{
+ "name": "reign-regent.eth",
+ "records": {
+  "reign.guard.hedera.quorum": {
+   "value": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313",
+   "tx": "0xafbc8203c919e9d81abc57a4a1a7dd64ef5032d320e911577f458c03208ed0db",
+   "status": "success",
+   "readbackEqual": true
+  },
+  "reign.quorum": {
+   "value": "2-of-2 analyst quorum guard on Hedera testnet (two analyst keys, two LLM providers, same operator). mandateHash 0x7d42e67835a9cfa5145ba02fae32cf287fc971e16bd12dae75e377a191652171. 1-of-2 refused on chain tx 0xa519d9f9284ec700fdce45b0e1d65469b76dbaee7219731d673d81ea38934e8a, 2-of-2 swap tx 0x30c62c84713e73ca9a019e8712e6700cbce83b720f7c99551bb5a895ecfe5468.",
+   "tx": "0xca658ee2e4b143bd0e66981e1da6dfca8b6b5ccd8249158b935b75e40c848aff",
+   "status": "success",
+   "readbackEqual": true
+  }
+ }
+}

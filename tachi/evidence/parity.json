@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T17:52:54.093Z",
+ "at": "2026-12-04T18:32:17.124Z",
  "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
  "expected": {
   "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
@@ -45,6 +45,53 @@
     "humanSigner": true,
     "admin": true,
     "guardian": true
+   }
+  },
+  {
+   "chain": "Hedera testnet",
+   "name": "ReignGuardV4 (2-of-2 quorum, mandate-v4)",
+   "address": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313",
+   "values": {
+    "mandateHash": "0x7d42e67835a9cfa5145ba02fae32cf287fc971e16bd12dae75e377a191652171",
+    "maxPerAction": "50000000",
+    "maxPerDay": "150000000",
+    "approvalThreshold": "20000000",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "minDelay": "600",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "analyst2": "0x93f4b307b9cdaf3788660391f3cdc69006ff1ce2",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da"
+   },
+   "exp": {
+    "mandateHash": "0x7d42e67835a9cfa5145ba02fae32cf287fc971e16bd12dae75e377a191652171",
+    "maxPerAction": "50000000",
+    "maxPerDay": "150000000",
+    "approvalThreshold": "20000000",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "minDelay": "600",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
+    "analyst2": "0x93f4b307b9cdaf3788660391f3cdc69006ff1ce2"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true,
+    "analyst2": true
    }
   },
   {
@@ -181,7 +228,8 @@
   "reign.guard.tachi.split": "0x5fcfe0b14d115a2713a573442ac567d3035d44cc",
   "reign.guard.tachi.amm": "0x132bf029a015650692e0f8bcb4ad5220e1d9b57e",
   "reign.guard.tachi.first": "0x37748582554764b58dc5b3b9583e54433c4fd2b1",
-  "reign.parity": "Same mandate hash 0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd, limits and roles on Hedera testnet and Tachi signet guards (Tachi guards are smaller variants, not identical code). Check: node scripts/verify-parity.mjs"
+  "reign.parity": "Same mandate hash 0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd, limits and roles on Hedera testnet and Tachi signet guards (Tachi guards are smaller variants, not identical code). Check: node scripts/verify-parity.mjs",
+  "reign.guard.hedera.quorum": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313"
  },
  "failures": 0
 }
