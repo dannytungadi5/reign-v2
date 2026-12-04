@@ -19,6 +19,19 @@ What is different from the usual agent "policy firewall": (1) a second analyst k
 
 - Guard swaps: nonce 2 `0xcb871f0f2bc35308fa94e58198d284a69ca2fa842b706a976104aa626b7c9e32`, nonce 4 `0x033ad060bc8e0b5fe16bfc0ab0caa162455248ea7ed6731979f5e17c166fe806` (0.1 WHBAR to 4,819,672 SAUCE). Nonce 1 and 3 were test runs of the signing path.
 - Six attacks that revert on chain, each with its reason (`evidence/attacks.json`): no analyst signature, agent signing as analyst, replay, minOut raised tenfold, expired analyst approval, size above the human threshold without a human.
+
+The six Hedera attacks (all failed on chain; explorer links):
+
+| # | Attack | Revert reason | Tx |
+|---|---|---|---|
+| 1 | no analyst signature | analyst sig | [0x7d5c6fb1...](https://hashscan.io/testnet/transaction/0x7d5c6fb16edf367fcffaf8e8aa41c8de846a8879bb23d79ebdb3f36a09005b22) |
+| 2 | signature by the agent key instead of the analyst | analyst sig | [0xd7809680...](https://hashscan.io/testnet/transaction/0xd780968008655d2a65e8517a00b9bff3e95710607135f66051102ea3c5cdf939) |
+| 3 | replayed nonce | nonce | [0x5da58f29...](https://hashscan.io/testnet/transaction/0x5da58f2963507baad11b7980533c235728bd19986fd16057dfc0593e00cdf771) |
+| 4 | minOut set 10x above the real quote (router refuses) | Too little received | [0x6e272501...](https://hashscan.io/testnet/transaction/0x6e2725010d90a2d9f75bb2570c54285922507fa37d2d540910ee249fc91f42b1) |
+| 5 | expired analyst approval | analyst expired | [0x7e3d6e56...](https://hashscan.io/testnet/transaction/0x7e3d6e568bd4c624baebd3f2e5f029b545859f63c6a5e681eeee1e59509d9e82) |
+| 6 | amount above the human threshold without a valid human approval | human expired | [0x802a5c23...](https://hashscan.io/testnet/transaction/0x802a5c23acbf4c572af9dd2d2be488d466f7b134b17028c82f6562c138d35f9d) |
+
+Full hashes: `evidence/attacks.json`. Hashes are `0x`-prefixed EVM transaction hashes, and HashScan accepts them.
 - `evidence/verify.json`: verifier result VERIFIED on the executor/analyst records.
 - Mutation testing (`scripts/mutate.py`, own tool, `evidence/mutation.json`): 87 of 91 mutants killed, 95.6 percent, one full run on 4 Dec with 29 hardhat tests (run in slices, results merged). The 4 survivors are listed in the file and we judge them equivalent or unreachable. Survivors are listed, including mutants we judge equivalent (the replay check is shadowed by the nonce check, the overspend check cannot trigger because allowance equals amountIn). The pause and cancelChange auth gaps are closed by tests.
 - ENS (Sepolia ENSv2): `reign-regent.eth` with an own resolver, subnames `executor.` and `analyst.`. Each agent writes only its own record. The executor wrote `reign.status` and was refused when writing `reign.guard`. Records are read back through the UniversalResolver (`ens/check.mjs`).
@@ -138,7 +151,7 @@ One mandate file (`specs/mandate-v2.json`, keccak256 `0x50d01fdc9c80024b27c2af5b
 | Chain | Guard | Address | Parity |
 |---|---|---|---|
 | Hedera testnet | ReignGuardV3 | `0x481430d245BDC0C5Fc379F7D23B2a582622b538A` | PASS (11/11) |
-| Hedera testnet | ReignGuardV4 (2-of-2 quorum, mandate-v4) | `0xddd63204B17C73451b8db8aa76a8C5fFdB047313` | PASS (12/12) |
+| Hedera testnet | ReignGuardV4 (two analyst keys, one operator, mandate-v4) | `0xddd63204B17C73451b8db8aa76a8C5fFdB047313` | PASS (12/12) |
 | Tachi signet | ReignGuardT (first variant) | `0x37748582554764b58dc5b3b9583e54433c4fd2b1` | PASS (11/11) |
 | Tachi signet | ReignGuardT2 (split) | `0x5fcfe0b14d115a2713a573442ac567d3035d44cc` | PASS (11/11) |
 | Tachi signet | ReignGuardT2 (demo AMM instance) | `0x132bf029a015650692e0f8bcb4ad5220e1d9b57e` | PASS (11/11) |
@@ -252,7 +265,7 @@ Red-team attack transactions are listed in `tachi/evidence/redteam-scoreboard.js
 - In that bound swap (HCS seq 8) the analyst's LLM check was unavailable (the model name `mistral` returned http 404), so the analyst approval rested on its own pool-quote checks and ENS discovery, not on an LLM verdict. The log says `llm-unavailable`.
 - Honesty note on the analyst rejections: analyst topic seq 11 (one of the four pre-attempts of the V4 quorum run, seq 10-13) rejected the swap with the reason that 10,000,000 tinybar did not match 0.1 WHBAR. That premise was wrong: 10,000,000 tinybar is exactly 0.1 WHBAR (8 decimals). The guard never saw a signature, nothing moved, and the system held, but the analyst model made an error and we did not hide it. The separate divergence rejection in the trace-bound run is executor topic seq 11 ("analyst rejected: score divergence > 15") with the analyst's own record at analyst topic seq 7.
 - The executor proposal on HCS (seq 12) has no `reasoningHash` field. The binding is checked by recomputing the hash from the published `why`, `model`, `riskA`, `dataA` fields and comparing it with the executed calldata (`agent2/verify.mjs`, result in `evidence/verify-trace.json`, and the verifier page does the same). Future proposals could carry the hash as a field.
-## 2-of-2 analyst quorum (side by side with the submitted guard)
+## Two-key analyst quorum, 2-of-2 on chain, one operator (side by side with the submitted guard)
 
 `contracts/ReignGuardV4.sol` is a copy of the Hedera guard with a second analyst. `execute` needs the executor, two different analyst EIP-712 approvals of the same decision hash (both checked for expiry, risk divergence and risk limit) and, above the threshold, the human. One analyst signature (or the same key in both slots) reverts. Effective risk is the maximum of the three scores. V4 uses its own EIP-712 domain and action domain, so V3 signatures do not work on it. The deployed V3 guard, its evidence and the 87/91 mutation figure are unchanged.
 - Deployed on Hedera testnet: guard `0xddd63204B17C73451b8db8aa76a8C5fFdB047313`, deploy tx `0x00d321c06d40fa6c3eae62d29da698d112d2c4f52a09ff864d3305301adb9582` (2,330,356 gas, status 1; mandate `specs/mandate-v4.json`, hash `0x7d42e678...2171`, same as v2 plus `analyst2`). The Hedera guard has no 1M gas cap, unlike Tachi. Setup: associate txs `0x40dca9f5ed6e72a1c3e7582f2ffe7d331312a2ebd4e31fada5f29bab25c5ee89`, `0xb824b66f3c33a209a4fe02b715a28deb5ea9403bcb889fb94d5a20a580b5f7c6`, wrap `0x142bcffb124a93ab3f1637a9ef9872726fcf953f3f1d5010397f1ac3098f5c7a`...`.
@@ -267,6 +280,17 @@ What is independent, and what is not (read this before believing "two models"):
 - Both analysts are run by the same operator on the same machine with one script. The three keys are separate, but this is not three independent parties. Both analysts read the same pool quote (`riskB`), so their data is not independent either. The analyst 2 HCS message is submitted through the analyst 1 payer account (labelled `by: analyst2` with its own signer address); the on-chain signature check is what proves who signed.
 - The demo is operator-triggered: amount fixed and executor risk forced to 30. Four earlier attempts stopped at analyst 1 without any signature: analyst topic seq 9 (the model name `mistral` returned http 404 and was treated as a reject) and seq 10-13 (the LLM rejected under a prompt that said to reject if anything looks unsafe). The prompt was then rewritten once to state the mandate and to reject only for a nameable problem, and the run succeeded. The same prompt was given to both analysts. That is prompt tuning to obtain a demo, and is stated here for that reason.
 - Verifier screenshots (V3, V4, fake hash, desktop and mobile) are in `evidence/verifier-screens/`. The verifier page (`docs/verify.html`, live at https://dannytungadi5.github.io/regent-sign/verify.html) checks both V3 and V4 transactions; for V4 it recovers both analyst signers and reports this independence limit.
+
+## Known weaknesses and trust assumptions (found by an outside review on 5 Dec; checked against the code)
+
+- **One key can drain the guard after a delay.** `admin` and `humanSigner` are the same address in the mandate (`specs/mandate-v2.json`, `specs/mandate-v4.json`). Admin can schedule a rescue (to itself) or an allowlist addition, executed after `minDelaySeconds` = 600 (10 minutes), on Hedera V3 and V4 (`scheduleChange` kind 4) and on Tachi. The only stop is the guardian, a separate key, which must notice and cancel within the delay. So "do not trust the agent" holds, but the admin key is fully trusted, and the human-approval key and the admin key are not separated. For a demo this is accepted; for real money the keys should be split and the delay should be hours or days. The guardian is a separate address in the mandate; no monitoring is running for it.
+- **The human signs an opaque hash.** The signed structure holds `decisionHash` and `expiry` only. A wallet shows bytes32. The sign page decodes the action request the operator supplies and shows the fields and a MATCH marker, but it shows no independent source (no analyst verdict, no HCS link, no pool quote). In practice the human approves what the operator chose. Putting the action fields into the signed structure is not done because the Tachi contracts stay untouched.
+- **The Sepolia chainId for a Tachi guard.** Safe against cross-guard replay (see the human-chain section), but a wallet shows "Sepolia" for a decision on another chain, which is confusing and could be imitated by a phisher. A same-address contract on Sepolia would also make an old signature meaningful there. Not mitigated on chain.
+- **Quorum is two keys and one operator.** Both analysts run on one machine with one script and read the same pool quote, so `riskB` is 25 in every analyst message. One compromised machine yields all keys, and one manipulated quote misleads both analysts. See "What is independent".
+- **Verifier scope.** `docs/verify.html` recovers the analyst signatures, checks the HCS hash chains and the reasoning hash. It does not recover the human signature, does not re-check on-chain limits, reads `analyst()` at the latest block, and does not check that the proposal came before the execution. VERIFIED means signatures and trace are consistent, not full mandate compliance. The reasoning binding is optional in practice (the contract cannot read HCS), and the HCS `result` message is written by the executor.
+- **Supply chain of the two static pages.** Both pages load `ethers@6.13.4` from a CDN. A pinned-hash (SRI) version of `verify.html` and the sign page is prepared in `docs/hardened-draft/` (tested headless: verifier still shows VERIFIED 13 of 13). It is not yet on the public repo. Until then, a compromised CDN could change what the pages show or sign.
+- **Analyst signs when its LLM is down.** In the trace-bound swap the analyst LLM returned 404 and approval rested on its own pool-quote checks; the log says `llm-unavailable`. The analyst prompt was rewritten once for the quorum demo. Both are disclosed above.
+- **Not tested:** the human-approval path on Hedera on chain (needs the human signature; only on Tachi so far), attacks from callers other than the agent key on chain, admin and guardian actions on chain, malleability beyond the hardhat tests.
 
 ## Remaining gaps (stated plainly)
 
