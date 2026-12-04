@@ -119,6 +119,18 @@ Pool seeded with 1,000,000 of each token (txs in `tachi/deployment-tachi2-amm.js
 
 Tests: 29 green in total (`cd tachi && VIAIR=1 npx hardhat test`; 10 first variant, 19 v2 and AMM). Mutation of all v2 contracts including `DemoAmmT`: 97 of 98 mutants killed (`tachi/evidence/mutation-v2.json`); the only survivor is the unreachable lock check in `rescue`.
 
+## Human-approved swap on Tachi (signed from a phone wallet)
+
+Guard instance `0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8` (ApprovalsHumanChainT; file `tachi/deployment-tachi2-human.json`). The swap is 25,000,000 RGT-A to at least 24,000,000 RGT-B on the demo AMM stack, above the human threshold, so it needs the human signature. The human signed the EIP-712 request in a phone browser wallet (static page: https://dannytungadi5.github.io/regent-sign/). The script first recovered the signature offline: it recovers to the required human signer `0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE`. The human domain uses chainId 11155111 because Tachi has no EVM JSON-RPC that a wallet can add; the signed decision hash still binds the guard address, nonce and every action field (`tachi/evidence/pending-human-tachi.json`).
+
+| Step | Result | Tx |
+|---|---|---|
+| Same action, no human signature | refused on chain, Fail(11), receipt status 0 | [84c1ac2a...](https://signet.tachibtcscan.com/tx/84c1ac2ac79904f8db18290800d733a883130419de1c1e5bd01c8857f31a72e1) |
+| Same action with the human signature | success, receipt status 1, 221,865 gas; guard holds 25,000,000 RGT-B afterwards | [75382b8d...](https://signet.tachibtcscan.com/tx/75382b8d61684cd513360168ce17d4dee5808dfc93420b12190bcca2d84aeeb4) |
+| Mint of demo RGT-A to this guard (setup) | success | [7ceb8764...](https://signet.tachibtcscan.com/tx/7ceb8764bac1aa2bc1e38973ae1469a460269d204c30eecf897e53d1b8f9e9e9) |
+
+The swap tx page on the Tachi signet explorer shows Confirmed, EVM Success, To = the guard (checked 5 Dec 2:00 WITA). Honest scope: the human approval is real and signed by the user's wallet, but the action itself was chosen by the operator for this test; demo tokens only; this is not autonomous trading.
+
 ## Same mandate on two chains, checked by a script (cross-chain parity)
 
 One mandate file (`specs/mandate-v2.json`, keccak256 `0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd`) sets the limits and roles. `scripts/verify-parity.mjs` reads every guard live (Hedera through JSON-RPC, Tachi through the SDK) and compares mandate hash, max per action, max per day, human threshold, risk threshold, max score divergence, timelock delay, analyst, human signer, admin and guardian with that file. Result at 2026-12-04T17:52:54.093Z: 0 mismatches. A negative run (we changed one expected value) failed on all five guards, so the check can fail. Output: `tachi/evidence/parity.json`.

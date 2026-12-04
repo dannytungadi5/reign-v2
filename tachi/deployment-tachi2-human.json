@@ -46,6 +46,20 @@
       "simReason": "ok",
       "receiptStatus": 1,
       "gasUsed": 44136
+    },
+    "1_aboveThresholdNoHumanRefused": {
+      "hash": "84c1ac2ac79904f8db18290800d733a883130419de1c1e5bd01c8857f31a72e1",
+      "expected": "Fail(11)",
+      "simReason": "Fail(11)",
+      "receiptStatus": 0,
+      "gasUsed": 55049
+    },
+    "2_humanApprovedSwap": {
+      "hash": "75382b8d61684cd513360168ce17d4dee5808dfc93420b12190bcca2d84aeeb4",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 221865
     }
   }
 }
