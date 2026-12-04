@@ -1,0 +1,32 @@
+{
+ "note": "Own line-level mutation tester (scripts/mutate.py), run against test/ReignGuardT2.test.ts (17 tests), 5 Dec 2026. Registry2 and SpendWindowT were rerun in full after two tests were added for survivors found in the first pass (window edge, registry constructor).",
+ "files": {
+  "ApprovalsT": {
+   "mutants": 21,
+   "killed": 21
+  },
+  "SpendWindowT": {
+   "mutants": 10,
+   "killed": 10
+  },
+  "TachiRegistry2": {
+   "mutants": 28,
+   "killed": 28
+  },
+  "ReignGuardT2": {
+   "mutants": 33,
+   "killed": 32,
+   "survivors": [
+    [
+     69,
+     "if (false) revert Fail(17);",
+     "SURVIVED"
+    ]
+   ]
+  }
+ },
+ "total": {
+  "mutants": 92,
+  "killed": 91
+ }
+}

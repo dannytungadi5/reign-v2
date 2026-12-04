@@ -15,7 +15,7 @@ def muts():
         if re.search(r'if \(.*\) revert',t): out.append((i,'IFFALSE',None))
     return out
 M=muts(); print('total mutants',len(M)); M=M[lo:hi]
-def run(): return subprocess.run(['npx','hardhat','test'],capture_output=True,text=True,env={**os.environ,'VIAIR':'1'})
+def run(): return subprocess.run(['npx','hardhat','test']+([os.environ['TESTF']] if 'TESTF' in os.environ else []),capture_output=True,text=True,env={**os.environ,'VIAIR':'1'})
 assert run().returncode==0,'baseline must be green'
 res=[]
 try:
