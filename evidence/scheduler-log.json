@@ -1,0 +1,15 @@
+{
+  "note": "Unforced decisions of the scheduled agent (no --force-amount, no --force-risk). Testnet only.",
+  "runs": [
+    {
+      "at": "2026-12-04T19:13:59.916Z",
+      "result": "hold",
+      "riskA": null,
+      "why": "attached from a manual run of the same unforced script",
+      "seqE": 23,
+      "tx": null,
+      "forced": false,
+      "review": "3ba87c0680cce34b0bb95828\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":45,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":19,\"tx\":\"0.0.11725140@1796411633.847660100\"}"
+    }
+  ]
+}
