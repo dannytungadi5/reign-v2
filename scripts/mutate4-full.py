@@ -13,7 +13,7 @@ for i,l in enumerate(lines):
             muts.append((i,a,b))
         # one per op per line
     if re.search(r'require\(',t): muts.append((i,'REQ','require(true'))
-lo,hi=int(sys.argv[1]),int(sys.argv[2]); muts=muts[lo:hi]; print('total slice',len(muts)); assert subprocess.run(['npx','hardhat','test','test/ReignGuardV4.test.ts'],capture_output=True).returncode==0,'baseline must be green'
+lo,hi=int(sys.argv[1]),int(sys.argv[2]); muts=muts[lo:hi]; print('total slice',len(muts)); assert subprocess.run(['npx','hardhat','test','test/ReignGuardV4.test.ts','test/ReignGuardV4.full.test.ts'],capture_output=True).returncode==0,'baseline must be green'
 res=[];k=0
 try:
   for i,a,b in muts:
@@ -23,7 +23,7 @@ try:
     else: nl=l.replace(a,b,1)
     if nl==l: continue
     m=lines[:]; m[i]=nl; open(F,'w').write('\n'.join(m))
-    r=subprocess.run(['npx','hardhat','test','test/ReignGuardV4.test.ts'],capture_output=True,text=True)
+    r=subprocess.run(['npx','hardhat','test','test/ReignGuardV4.test.ts','test/ReignGuardV4.full.test.ts'],capture_output=True,text=True)
     if 'Error HH600' in r.stdout+r.stderr or 'Compilation' in r.stderr: res.append((i+1,l.strip(),'compile')); continue
     killed=r.returncode!=0; res.append((i+1,nl.strip(),'killed' if killed else 'SURVIVED'))
 finally: open(F,'w').write(src)
