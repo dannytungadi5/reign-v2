@@ -3,7 +3,7 @@
 import { ethers } from 'ethers';
 import { provider, loadKeys, guardAbi, dep, T, GP, quote, hcsWrite, topics, capBytes, domain, HUMAN_T } from './lib.mjs';
 import { gate } from './gate.mjs'; import { fetchLiveData } from './data.mjs'; import { computeRisk } from './risk.mjs'; import { askJson } from './llm.mjs'; import { analyze } from './analyst.mjs';
-const argv = process.argv.slice(2); const DRY = argv.includes('--dry'); const fi = argv.indexOf('--force-amount');
+const argv = process.argv.slice(2); const fr = argv.indexOf('--force-risk'); const FORCE_RISK = fr >= 0 ? Number(argv[fr + 1]) : null; const DRY = argv.includes('--dry'); const fi = argv.indexOf('--force-amount');
 export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi + 1]) : null, humanSigFile = process.env.HUMAN_SIG_FILE } = {}) {
   const keys = loadKeys(); const p = provider(); const agent = new ethers.Wallet(keys.agent.privateKey, p);
   const g = new ethers.Contract(dep.guard, guardAbi, agent); const out = { steps: [] };
@@ -11,7 +11,7 @@ export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi 
   const gt = await gate(); out.gate = gt.ok;
   if (!gt.ok) { out.result = 'refused-by-gate'; out.failed = gt.checks.filter((c) => !c.ok).map((c) => c.name); return out; }
   const [maxPer, thr, riskMax, nonce, whbar] = await Promise.all([g.maxPerAction(), g.approvalThreshold(), g.riskThreshold(), g.nextNonce(), new ethers.Contract(T.WHBAR, ['function balanceOf(address) view returns (uint256)'], p).balanceOf(dep.guard)]);
-  let data, risk; try { data = await fetchLiveData(); risk = computeRisk(data); } catch (e) { const r = await E({ t: 'hold', v: 2, why: 'data-unavailable ' + String(e.message).slice(0, 60) }); return { ...out, result: 'hold', why: 'data-unavailable', log: r }; }
+  let data, risk; try { data = await fetchLiveData(); risk = computeRisk(data); if (FORCE_RISK !== null) { risk = { ...risk, score: FORCE_RISK }; } } catch (e) { const r = await E({ t: 'hold', v: 2, why: 'data-unavailable ' + String(e.message).slice(0, 60) }); return { ...out, result: 'hold', why: 'data-unavailable', log: r }; }
   let amount, why, model;
   if (forceAmount !== null) { amount = forceAmount; why = 'forced by operator'; model = 'operator'; }
   else {
