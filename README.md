@@ -35,8 +35,32 @@ Regent is a swap agent on Hedera testnet. A Solidity guard holds the funds. The 
 - Analyst and executor are two keys with one owner. Independence is key and model separation, not separate organisations.
 - Venue is a SaucerSwap-style testnet router and pool with thin liquidity. Only the WHBAR to SAUCE direction is allowed.
 - ENS mainnet was skipped. Everything ENS is on Sepolia.
-- Tachi: Regent is not deployed on Tachi, and nothing here claims it. The Tachi story belongs to v1 (the Reign PolicyGuard on Tachi Signet, in the v1 repo). Two reasons, both checked: `ReignGuardV3` needs 2,248,499 gas to deploy (measured in hardhat) while the Tachi SDK caps one EVM call at 1,000,000 gas (`MAX_GAS_PER_EVM_CALL`); and it calls the Hedera token-association precompile (0x167) and a SaucerSwap router, which do not exist on Tachi. A Tachi variant would be a different contract. We stopped there because of the time left.
+- Tachi: full Regent (`ReignGuardV3`) is not on Tachi: it needs 2,248,499 gas to deploy (hardhat) against the 1,000,000 gas SDK cap per call, and it uses the Hedera token-association precompile (0x167) and a SaucerSwap router. What is on Tachi is a smaller variant, described below. It is not full Regent.
 - Hedera gas is about 1.8 HBAR per 1M gas; a guarded swap costs about 3.2 HBAR.
+
+## Regent-Tachi: a variant, not full Regent
+
+`tachi/` holds a cut-down guard that fits Tachi's 1,000,000 gas limit per call. It keeps the guard core and drops the rest. It is deployed on Tachi signet from the agent v2 account (x-only key `773b8e53...f09f`, EVM `0x2e563894754afead65febe2d970e4f4e72552826`).
+
+Kept: single agent role, allowlisted router and tokens, max per action, max per day, risk threshold, max score divergence, slippage floor (Fail 14), analyst EIP-712 signature with expiry, human EIP-712 signature above a threshold, per-call nonce (also blocks replay), timelock on allowlist additions, immediate removals and pause for admin or guardian, an event with the audit fields. ecrecover works on Tachi (probe in `tachi/scripts/probe-ecrecover.mjs`).
+
+Dropped or changed, so do not read it as Regent: no Hedera HTS association, no fee allowlist, no rescue function, no reentrancy lock. Errors are one `Fail(code)` instead of named errors. The daily limit is a fixed 24 hour window, which can allow up to 2 times the daily maximum across a window edge (Regent uses a 25-bucket window). The venue is `TachiVenue`, a demo contract that mints a demo token at a constant rate. It is not a DEX and there is no real liquidity. Tokens are demo `MockToken`s that anyone can mint.
+
+On Tachi (signet, measured):
+
+| Contract | Address | Deploy tx | Gas used |
+|---|---|---|---|
+| RGT-A token | `0x41a2df739362a4f4c395b54c4c219a5b7adc0d48` | `c1ab3c63e72a7e0ac8cb292da6b13f8020bfa5adf996f5031b08485b5073d225` | 340,830 |
+| RGT-B token | `0xfcd833115c5450b1318e3a48e74103283c3c1f02` | `0a7c52b9f0dc50d5384a5fcb1d5aadcf9d155320541114e1c9deeb53a0e2e70b` | 340,830 |
+| TachiVenue | `0xa070b44fba4e0c4d9298f666d41b9f41813847ac` | `3a50eb80364b21e9004327b32ba2a7a4367d0931bf67b47b3c6903b5121c821b` | 239,787 |
+| TachiRegistry | `0x443f43572e00fb34b2dac85af4364e58cfc31858` | `0d70e4e055b0b4e1ed19df72759e3019106b9ffa73ba3f15b0dee9d40311c417` | 659,655 |
+| ReignGuardT | `0x37748582554764b58dc5b3b9583e54433c4fd2b1` | `a74dd05085b7ea00c927eb840033cadfebbdc9c54f7e12cd42d98fcb3395d705` | 973,201 |
+
+The guard uses 973,201 of the 1,000,000 gas cap, a margin of about 2.7 percent.
+
+Live use so far: one demo-token mint to the guard (`40a90efd80767590ae446ca73123dfc82ad8c3c6d309f23162446ec28b42cef4`) and one guarded swap of 1,000 units with a valid analyst signature (`2274d3180d32be4ad0d0ca8a874c289f3f8b3b9bbc7ec5a66b24c8b462a6b6e3`, gas 170,520), signed by the agent key and by the analyst key. That is one successful call, nothing more. The refusal cases and the human-approval path were run only in the hardhat tests (10 tests, `cd tachi && VIAIR=1 npx hardhat test`), not on Tachi. Nothing here shows autonomous rebalancing: the swap was started by a script.
+
+Mutation testing of the variant (`tachi/evidence/mutation.json`): 73 of 75 mutants killed, 97.3 percent, full run on 5 Dec. Both survivors are the over-pull check `Fail(15)`, which a standard ERC20 with an exact allowance cannot trigger, so we keep it as defence in depth and say it is untested. Deploy and live-call scripts: `tachi/scripts/deploy-tachi.mjs`, `tachi/scripts/live-tachi.mjs`.
 
 ## Run
 
