@@ -1,0 +1,31 @@
+{
+ "tool": "tachi/scripts/mutate.py (own tool, line-level operators)",
+ "run": "5 Dec 2026 00:06-00:08 WITA, full run in slices, 10 hardhat tests",
+ "files": {
+  "TachiRegistry.sol": {
+   "mutants": 27,
+   "killed": 27
+  },
+  "ReignGuardT.sol": {
+   "mutants": 48,
+   "killed": 46
+  }
+ },
+ "total": {
+  "mutants": 75,
+  "killed": 73
+ },
+ "survivors": [
+  [
+   89,
+   "if (inB - IERC20T(a.tokenIn).balanceOf(address(this)) < a.amountIn) revert Fail(15);",
+   "SURVIVED"
+  ],
+  [
+   89,
+   "if (false) revert Fail(15);",
+   "SURVIVED"
+  ]
+ ],
+ "survivor_note": "Both survivors are on the over-pull check Fail(15) in _swap. With a standard ERC20 and an allowance of exactly amountIn a venue cannot pull more, so the check is defence in depth against non-standard tokens and is not reachable by our tests."
+}
