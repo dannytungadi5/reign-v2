@@ -80,7 +80,7 @@ describe("ReignGuardT2 (Regent-Tachi, split contracts)", () => {
     await f.reg.connect(f.admin).unpause(); await f.run(await f.mk());
   });
   it("analyst checks: expired (7), wrong signer incl. agent key (8), divergence (9), risk (10)", async () => {
-    const f = await fx(); const a = await f.mk();
+    for (const hc of [undefined, 11155111n]) { /* both approvals variants */ const f = await fx(hc); const a = await f.mk();
     await failCode(f.run(a, { an: await f.aSig(a, 30n, BigInt(await time.latest()) - 1n) }), 7);
     await failCode(f.run(a, { an: await f.aSig(a, 30n, undefined, f.outsider) }), 8);
     await failCode(f.run(a, { an: await f.aSig(a, 30n, undefined, f.agent) }), 8);
@@ -89,24 +89,24 @@ describe("ReignGuardT2 (Regent-Tachi, split contracts)", () => {
     await f.run(a, { risk: 45n });
     const b = await f.mk({ riskScore: 69n });
     await failCode(f.run(b, { risk: 70n }), 10);
-    await f.run(b, { risk: 69n });
+    await f.run(b, { risk: 69n }); }
   });
   it("malleated (high-s) and bad-v signatures are refused (8)", async () => {
-    const f = await fx(); const a = await f.mk(); const an = await f.aSig(a);
+    for (const hc of [undefined, 11155111n]) { /* both approvals variants */ const f = await fx(hc); const a = await f.mk(); const an = await f.aSig(a);
     const N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
     const sg = ethers.Signature.from(an.sig); const hs = ethers.concat([sg.r, ethers.toBeHex(N - BigInt(sg.s), 32), ethers.toBeHex(sg.v === 27 ? 28 : 27, 1)]);
     await failCode(f.run(a, { an: { ...an, sig: hs } }), 8);
     await failCode(f.run(a, { an: { ...an, sig: ethers.concat([sg.r, sg.s, "0x1d"]) } }), 8);
-    await f.run(a);
+    await f.run(a); }
   });
   it("a signature for another guard address does not verify (domain binds the guard)", async () => {
-    const f = await fx(); const a = await f.mk(); const dh = await f.guard.decisionHash(a);
+    for (const hc of [undefined, 11155111n]) { /* both approvals variants */ const f = await fx(hc); const a = await f.mk(); const dh = await f.guard.decisionHash(a);
     const chainId = (await ethers.provider.getNetwork()).chainId;
     const bad = await f.analyst.signTypedData({ name: "ReignGuardT2", version: "1", chainId, verifyingContract: f.outsider.address }, { AnalystApproval: [{ name: "decisionHash", type: "bytes32" }, { name: "riskScore", type: "uint256" }, { name: "expiry", type: "uint256" }] }, { decisionHash: dh, riskScore: 30n, expiry: BigInt(await time.latest()) + 900n });
-    await failCode(f.run(a, { an: { risk: 30n, exp: BigInt(await time.latest()) + 900n, sig: bad } }), 8);
+    await failCode(f.run(a, { an: { risk: 30n, exp: BigInt(await time.latest()) + 900n, sig: bad } }), 8); }
   });
   it("human approval above the threshold: required (11/12), expired (11), wrong key (12), valid passes, threshold itself needs none", async () => {
-    const f = await fx(); const big = await f.mk({ amountIn: THRESH + 1n });
+    for (const hc of [undefined, 11155111n]) { /* both approvals variants */ const f = await fx(hc); const big = await f.mk({ amountIn: THRESH + 1n });
     await failCode(f.run(big, { hu: { exp: 0n, sig: "0x" } }), 11);
     await failCode(f.run(big, { hu: await f.hSig(big, BigInt(await time.latest()) - 1n) }), 11);
     await failCode(f.run(big, { hu: await f.hSig(big, undefined, f.outsider) }), 12);
@@ -114,7 +114,7 @@ describe("ReignGuardT2 (Regent-Tachi, split contracts)", () => {
     await failCode(f.run(big, { hu: { exp: BigInt(await time.latest()) + 900n, sig: "0x12" } }), 12);
     await expect(f.run(big)).to.emit(f.guard, "ActionExecuted");
     const edge = await f.mk({ amountIn: THRESH });
-    await expect(f.run(edge, { hu: { exp: 0n, sig: "0x" } })).to.emit(f.guard, "ActionExecuted");
+    await expect(f.run(edge, { hu: { exp: 0n, sig: "0x" } })).to.emit(f.guard, "ActionExecuted"); }
   });
   it("25-bucket window (13): sum may reach maxPerDay, not exceed; old buckets age out hour by hour", async () => {
     const f = await fx();
@@ -248,6 +248,9 @@ describe("ReignGuardT2 (Regent-Tachi, split contracts)", () => {
     await failCode(f2.run(await f2.mk({ amountIn: THRESH + 1n }), { hu: await f2.hSig(await f2.mk({ amountIn: THRESH + 1n }), undefined, f2.analyst) }), 12);
     const A = await ethers.getContractFactory("ApprovalsHumanChainT");
     await failCode(A.deploy(f.analyst.address, f.human.address, RISK, DIV, 0n), 16);
+    await failCode(A.deploy(ethers.ZeroAddress, f.human.address, RISK, DIV, 11155111n), 16);
+    await failCode(A.deploy(f.analyst.address, ethers.ZeroAddress, RISK, DIV, 11155111n), 16);
+    await failCode(A.deploy(f.analyst.address, f.analyst.address, RISK, DIV, 11155111n), 16);
   });
   it("constructors refuse bad config (16)", async () => {
     const f = await fx(); const z = ethers.ZeroAddress;
