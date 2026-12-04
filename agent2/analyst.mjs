@@ -1,0 +1,39 @@
+// Independent analyst: different key, different payer, different data (on-chain pool quotes), different model family.
+// It never trusts the executor's numbers: it re-quotes the pool itself, and only its EIP-712 signature lets the guard act.
+import { ethers } from 'ethers';
+import { provider, quote, loadKeys, domain, ANALYST_T, hcsWrite, topics, capBytes } from './lib.mjs';
+import { askJson } from './llm.mjs';
+const clamp = (x) => Math.max(0, Math.min(100, x));
+export async function riskB(p, amountIn) {
+  const probe = 1_000_000n; // 0.01 WHBAR reference
+  const [qProbe, qAmt] = await Promise.all([quote(p, probe), quote(p, amountIn)]);
+  const rateProbe = Number(qProbe) / Number(probe), rateAmt = Number(qAmt) / Number(amountIn);
+  const impact = Math.max(0, 1 - rateAmt / rateProbe);
+  const score = Math.round(clamp(25 + 1200 * impact));
+  return { score, impact: +impact.toFixed(5), quote: qAmt, source: 'saucerswap-v2-quoter' };
+}
+// proposal: { action, decisionHash, riskA, reasoning, crossRef:{seq} }.  Returns the analysis and, if approved, the signature.
+export async function analyze(proposal, { write = true } = {}) {
+  const keys = loadKeys(); const p = provider(); const wallet = new ethers.Wallet(keys.analyst.privateKey, p);
+  const a = proposal.action; const amountIn = BigInt(a.amountIn);
+  const rb = await riskB(p, amountIn);
+  const reasons = [];
+  const claimed = BigInt(a.minOut); const floor = rb.quote * 985n / 1000n;
+  if (claimed < floor * 99n / 100n) reasons.push('minOut too loose vs own quote');
+  if (rb.score >= 70) reasons.push('riskB >= 70');
+  if (Math.abs(rb.score - Number(a.riskScore)) > 15) reasons.push('score divergence > 15');
+  let llm = { model: 'none', verdict: 'n/a' };
+  try {
+    const r = await askJson(process.env.ANALYST_MODEL || 'mistral', 'You are an independent risk analyst for a DeFi vault guard. Reply ONLY JSON {"approve":boolean,"why":string(<120 chars)}. Reject if anything looks unsafe.', `Swap ${amountIn} tinybar WHBAR to SAUCE on SaucerSwap V2. Pool price impact ${rb.impact}. Executor risk ${a.riskScore}, own risk ${rb.score}. Executor reasoning: ${capBytes(proposal.reasoning, 200)}`);
+    llm = { model: r.model, verdict: r.o.approve ? 'approve' : 'reject', why: capBytes(String(r.o.why || ''), 100) };
+    if (!r.o.approve) reasons.push('llm rejected');
+  } catch (e) { llm = { model: 'llm-unavailable', verdict: 'n/a', why: String(e.message).slice(0, 40) }; }
+  const approve = reasons.length === 0;
+  const expiry = BigInt((await p.getBlock('latest')).timestamp) + 600n;
+  let sig = null;
+  if (approve) sig = await wallet.signTypedData(domain(), ANALYST_T, { decisionHash: proposal.decisionHash, riskScore: rb.score, expiry });
+  const body = { t: 'analysis', v: 2, crossRef: { topic: topics.topicExecutor, seq: proposal.crossRef?.seq }, decisionHash: proposal.decisionHash, verdict: approve ? 'approve' : 'reject', riskB: rb.score, impact: rb.impact, expiry: Number(expiry), why: reasons.join('; ').slice(0, 100), llm, sig };
+  let log = null;
+  if (write) log = await hcsWrite({ topic: topics.topicAnalyst, payerId: '0.0.11725140', payerKeyHex: keys.analyst.privateKey, logKeyHex: keys.logA.privateKey }, body);
+  return { approve, riskB: rb.score, expiry, sig, body, log, reasons };
+}

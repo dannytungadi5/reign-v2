@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "name": "local mandate file hash == guard.mandateHash",
+      "ok": true,
+      "detail": "0x50d01fdc9c"
+    },
+    {
+      "name": "executor chain intact",
+      "ok": true,
+      "detail": "3 msgs"
+    },
+    {
+      "name": "analyst chain intact",
+      "ok": true,
+      "detail": "2 msgs"
+    },
+    {
+      "name": "genesis executor binds mandate+guard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "genesis analyst binds mandate+guard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result seq 3 (tx 0xcb871f0f...)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "results": [
+    {
+      "seqE": 3,
+      "tx": "0xcb871f0f2bc35308fa94e58198d284a69ca2fa842b706a976104aa626b7c9e32",
+      "ok": true,
+      "notes": [],
+      "analystSigner": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+      "amountIn": "10000000",
+      "amountOut": "4820725",
+      "riskA": 39,
+      "riskB": 25,
+      "humanApproved": false
+    }
+  ],
+  "verified": true,
+  "guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "at": "2026-12-04T12:20:46.715Z"
+}
