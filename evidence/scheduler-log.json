@@ -10,6 +10,16 @@
       "tx": null,
       "forced": false,
       "review": "3ba87c0680cce34b0bb95828\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":45,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":19,\"tx\":\"0.0.11725140@1796411633.847660100\"}"
+    },
+    {
+      "at": "2026-12-04T23:55:28.567Z",
+      "result": "hold",
+      "riskA": 57,
+      "why": "Hold: the risk score is elevated at 57/100 with a drawdown flag, so no swap is warranted despite being below the risk limit. This stays within the autonomous ca",
+      "seqE": 27,
+      "tx": null,
+      "forced": false,
+      "review": "0764b1f67b30ae01c073469d\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":57,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":24,\"tx\":\"0.0.11725140@1796428524.360374979\"}"
     }
   ]
 }
