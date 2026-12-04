@@ -1,1 +1,16 @@
-{"name":"reign-v2","private":true,"type":"commonjs"}
+{
+  "name": "reign-v2",
+  "private": true,
+  "type": "commonjs",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.30.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.3"
+  },
+  "dependencies": {
+    "@tachibtc/tachi-sdk-ts": "^0.3.0",
+    "ethers": "^6.17.0",
+    "@hiero-ledger/sdk": "^2.91.0"
+  }
+}

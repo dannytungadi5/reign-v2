@@ -6,7 +6,8 @@ import { traceHash } from './trace.mjs';
 import { gate } from './gate.mjs'; import { fetchLiveData } from './data.mjs'; import { computeRisk } from './risk.mjs'; import { askJson } from './llm.mjs'; import { analyze } from './analyst.mjs';
 const argv = process.argv.slice(2); const fr = argv.indexOf('--force-risk'); const FORCE_RISK = fr >= 0 ? Number(argv[fr + 1]) : null; const DRY = argv.includes('--dry'); const fi = argv.indexOf('--force-amount');
 export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi + 1]) : null, humanSigFile = process.env.HUMAN_SIG_FILE } = {}) {
-  const keys = loadKeys(); const p = provider(); const agent = new ethers.Wallet(keys.agent.privateKey, p);
+  // --dry without KEYS reads public data through the provider only (no wallet, no key)
+  const keys = dry && !process.env.KEYS ? { agent: {} } : loadKeys(); const p = provider(); const agent = keys.agent.privateKey ? new ethers.Wallet(keys.agent.privateKey, p) : p;
   const g = new ethers.Contract(dep.guard, guardAbi, agent); const out = { steps: [] };
   const E = (b) => dry ? Promise.resolve({ seq: null, dry: true }) : hcsWrite({ topic: topics.topicExecutor, payerId: '0.0.11725082', payerKeyHex: keys.agent.privateKey, logKeyHex: keys.logE.privateKey }, b);
   const gt = await gate(); out.gate = gt.ok;

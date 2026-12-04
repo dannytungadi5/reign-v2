@@ -16,7 +16,7 @@ export async function riskB(p, amountIn) {
 }
 // proposal: { action, decisionHash, riskA, reasoning, crossRef:{seq} }.  Returns the analysis and, if approved, the signature.
 export async function analyze(proposal, opts = {}) { const write = opts.write ?? true;
-  const keys = loadKeys(); const p = provider(); const wallet = new ethers.Wallet(keys.analyst.privateKey, p);
+  const keys = !process.env.KEYS ? { analyst: { privateKey: ethers.Wallet.createRandom().privateKey } } : loadKeys(); const p = provider(); const wallet = new ethers.Wallet(keys.analyst.privateKey, p); // no KEYS: throwaway wallet, dry mode only (cycle refuses to write without KEYS)
   const a = proposal.action; const amountIn = BigInt(a.amountIn);
   const rb = await riskB(p, amountIn);
   const reasons = [];

@@ -6,6 +6,18 @@ Regent is a swap agent with a guard contract that holds the funds. The agent can
 
 What is different from the usual agent "policy firewall": (1) a second analyst key (a separate agent process, in V4 two analysts on two different models) signs each action and the contract verifies that signature, not just a policy; the analysts are not independent parties, see "What is independent"; (2) the same mandate is checked on two chains and a third party can re-run the check; (3) the claims are bounded by evidence files, with the failures and unproven parts listed.
 
+## Judge quickstart (5 minutes, no keys, nothing is sent)
+
+```
+git clone <this repo> && cd reign-v2
+npm install
+npx hardhat compile
+node agent2/cycle.mjs --dry
+```
+
+`--dry` reads public data only (Hedera testnet RPC, the SaucerSwap pool quote, public market data, the guard's on-chain limits), runs the gate, the executor decision and the analyst checks, and prints the decision. It signs nothing, writes nothing to HCS and needs no keys and no funds. The decision is whatever the market data says at that moment, usually HOLD with its reasoning. Checked from a clean checkout on 5 Dec 03:36 WITA: result HOLD, risk 46 (drawdown flag).
+Then: `npx hardhat test` (70 tests), `node agent2/verify.mjs` (re-checks the recorded swaps and HCS chains from public records; exit 0 means verified), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
+
 ## What is on chain
 
 - Guard `ReignGuardV3`: `0x481430d245BDC0C5Fc379F7D23B2a582622b538A` (Hedera testnet). Mandate hash `0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd`.
