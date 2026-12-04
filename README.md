@@ -172,6 +172,57 @@ On 5 Dec we wrote these text records on `reign-regent.eth` (Sepolia, owner key; 
 - Human signing: Tachi has no EVM JSON-RPC a wallet can add, so the human-chain guard instance accepts the human EIP-712 signature under the Sepolia chainId. The signed decision hash still binds the Tachi chain id, the guard address, the nonce and every action field. Analyst signatures stay on the Tachi chain id.
 - Known limits: demo tokens, venue and AMM; single human signer; no audit; the analyst is an LLM and can be wrong, so the contract limits, not the analyst, bound the damage; the guard is only as good as its mandate.
 
+## Tachi explorer links (every transaction in the deployment files)
+
+URL pattern `https://signet.tachibtcscan.com/tx/<hash>` was opened for all 38 hashes on 5 Dec 2:16 WITA. 29 show Confirmed with EVM Result Success. 9 show Result Failed and not confirmed: these are the attack and refusal transactions that the guard reverted on purpose (Fail codes in the deployment files), so "Failed" there is the expected, proven refusal. Contracts: `https://signet.tachibtcscan.com/evm/contract/<address>`.
+
+| File | Entry | Tx |
+|---|---|---|
+| `deployment-tachi.json` | `txs.tokenA.hash` | [c1ab3c63e7...](https://signet.tachibtcscan.com/tx/c1ab3c63e72a7e0ac8cb292da6b13f8020bfa5adf996f5031b08485b5073d225) |
+| `deployment-tachi.json` | `txs.tokenB.hash` | [0a7c52b9f0...](https://signet.tachibtcscan.com/tx/0a7c52b9f0dc50d5384a5fcb1d5aadcf9d155320541114e1c9deeb53a0e2e70b) |
+| `deployment-tachi.json` | `txs.venue.hash` | [3a50eb8036...](https://signet.tachibtcscan.com/tx/3a50eb80364b21e9004327b32ba2a7a4367d0931bf67b47b3c6903b5121c821b) |
+| `deployment-tachi.json` | `txs.registry.hash` | [0d70e4e055...](https://signet.tachibtcscan.com/tx/0d70e4e055b0b4e1ed19df72759e3019106b9ffa73ba3f15b0dee9d40311c417) |
+| `deployment-tachi.json` | `txs.guard.hash` | [a74dd05085...](https://signet.tachibtcscan.com/tx/a74dd05085b7ea00c927eb840033cadfebbdc9c54f7e12cd42d98fcb3395d705) |
+| `deployment-tachi.json` | `live.mintTokenAToGuard.hash` | [40a90efd80...](https://signet.tachibtcscan.com/tx/40a90efd80767590ae446ca73123dfc82ad8c3c6d309f23162446ec28b42cef4) |
+| `deployment-tachi.json` | `live.executeSwap.hash` | [2274d3180d...](https://signet.tachibtcscan.com/tx/2274d3180d32be4ad0d0ca8a874c289f3f8b3b9bbc7ec5a66b24c8b462a6b6e3) |
+| `deployment-tachi2.json` | `txs.approvals.hash` | [b2692441e8...](https://signet.tachibtcscan.com/tx/b2692441e8bc169cb2389e3d237fc717887ae02efe98371a11d1c3778cf13331) |
+| `deployment-tachi2.json` | `txs.window.hash` | [cced7875f6...](https://signet.tachibtcscan.com/tx/cced7875f65c0e6a992255ecb5da9053c585973ec19e01f494e38d3ffcd8cbe7) |
+| `deployment-tachi2.json` | `txs.registry.hash` | [6b869f31cd...](https://signet.tachibtcscan.com/tx/6b869f31cdad2293c8f04a6ecc9e38c51f5c96ec63318ea6f2cbe7b9b0fa46e7) |
+| `deployment-tachi2.json` | `txs.guard.hash` | [12f42beb63...](https://signet.tachibtcscan.com/tx/12f42beb6351558e4f1aa1a3fc253946a5fd43f16703eb50e8ccff35e54c621d) |
+| `deployment-tachi2.json` | `live.mintTokenAToGuard.hash` | [c4cc072893...](https://signet.tachibtcscan.com/tx/c4cc0728932dc8e58b60daa97c45edfa918fed6f80dcec0a5a3049fa0bc2a1f6) |
+| `deployment-tachi2.json` | `live.1_allowedSwap.hash` | [2c1ce9ef67...](https://signet.tachibtcscan.com/tx/2c1ce9ef672e4ca5c3c0bfa2e6540f66cf724e1e98872cd40822b7125ee4abd4) |
+| `deployment-tachi2.json` | `live.2_replaySameAction.hash` | [742cf18463...](https://signet.tachibtcscan.com/tx/742cf18463ba5244418941d147d8f20fd2eaf41d715df06ed40a6792973cb5e8) |
+| `deployment-tachi2.json` | `live.3_noValidAnalystSig.hash` | [7d4729183b...](https://signet.tachibtcscan.com/tx/7d4729183b9e04d27997390bb49fad129694fbf453e8fe2ee0a783c66f33e1ec) |
+| `deployment-tachi2.json` | `live.4_agentSignsAsAnalyst.hash` | [6793e93966...](https://signet.tachibtcscan.com/tx/6793e939661a25545381334fe110ec975b7d0ad2c29cd81cd1ed3774809d41b0) |
+| `deployment-tachi2.json` | `live.5_minOutTooHigh.hash` | [49038298db...](https://signet.tachibtcscan.com/tx/49038298db6328538534fcc91310737e267b3305634ddc0ce7ca7374731f05cd) |
+| `deployment-tachi2.json` | `live.6_expiredApproval.hash` | [67ea79effb...](https://signet.tachibtcscan.com/tx/67ea79effb879baf25fd8da4523dc07ed764cad7cb0226b4833c6bd4ea6b6d8c) |
+| `deployment-tachi2.json` | `live.7_aboveThresholdNoHuman.hash` | [55d766ac36...](https://signet.tachibtcscan.com/tx/55d766ac3625851b5cb4f5a0015df49263d28175e216c12ef6f2bf2370549c8e) |
+| `deployment-tachi2-amm.json` | `txs.amm.hash` | [e37520667c...](https://signet.tachibtcscan.com/tx/e37520667c0bbedda0e2f8a77fb11a3395b61b995b65f47022c037202b637f22) |
+| `deployment-tachi2-amm.json` | `txs.window.hash` | [46dfdd68ac...](https://signet.tachibtcscan.com/tx/46dfdd68acb87b6c77562edcae839ac79d311d56901505aa412b92985168b485) |
+| `deployment-tachi2-amm.json` | `txs.registry.hash` | [06f6749387...](https://signet.tachibtcscan.com/tx/06f67493879cbea367b8a498e7e5ee49d116ddca10b5420a846d13a3b439dd83) |
+| `deployment-tachi2-amm.json` | `txs.guard.hash` | [1b387fd0ec...](https://signet.tachibtcscan.com/tx/1b387fd0ec91af73d2f5dbb5f23c6eb5fe68a80adffd66caaf0a236444ac8c66) |
+| `deployment-tachi2-amm.json` | `live.mintTokenAToGuard.hash` | [8fa9e5c410...](https://signet.tachibtcscan.com/tx/8fa9e5c410a7b38f13c2b83918fb75cc9bd5ed6963f3cee701a176459f56f21c) |
+| `deployment-tachi2-amm.json` | `live.seedAmmTokenA.hash` | [eb100e9c07...](https://signet.tachibtcscan.com/tx/eb100e9c0742fb887ac8450d54d103b8121060bb8e5747a0eb11734a8aa21678) |
+| `deployment-tachi2-amm.json` | `live.seedAmmTokenB.hash` | [f87f89a2da...](https://signet.tachibtcscan.com/tx/f87f89a2da93f6bb90598d329ab288a651bfdf073c516ea3e703704ac4f96377) |
+| `deployment-tachi2-amm.json` | `live.ammSync.hash` | [fd4f505b13...](https://signet.tachibtcscan.com/tx/fd4f505b130e97ac5c5bf7b2794f4a4d7bb7a4781bf0b0ba280c888fead5bbc7) |
+| `deployment-tachi2-amm.json` | `live.1_ammSwapSmall.hash` | [9ee10996ec...](https://signet.tachibtcscan.com/tx/9ee10996ecbdad132b1858a2292e8d7fb0cd6abaf427b1f88a68fc442c6e0a41) |
+| `deployment-tachi2-amm.json` | `live.3_ammSlippageAttackMinOutAboveQuote.hash` | [a774503018...](https://signet.tachibtcscan.com/tx/a77450301833d5380bb128f145ed515b76a23e13eb7b59d26f24e54af08a2281) |
+| `deployment-tachi2-amm.json` | `live.2a_ammStaleQuoteRefusedByGuard.hash` | [2a269e07c2...](https://signet.tachibtcscan.com/tx/2a269e07c29250bd33bc3aa94dea0d4bf7322f2eab0b1a0da955e104e4b4e1f3) |
+| `deployment-tachi2-amm.json` | `live.2_ammSwapLargePriceImpact.hash` | [7fd103988d...](https://signet.tachibtcscan.com/tx/7fd103988d521126d73cfd279e6276e945a3776d0882b8e4abf699ecd49d4dce) |
+| `deployment-tachi2-human.json` | `txs.approvals.hash` | [66153d59af...](https://signet.tachibtcscan.com/tx/66153d59af6aaf13b4816ea9215abd192bcfeacb3c254c4b5563ed6532d35b01) |
+| `deployment-tachi2-human.json` | `txs.window.hash` | [ed85d52f68...](https://signet.tachibtcscan.com/tx/ed85d52f68f10947adace61291b419f97554cd94f6a91aeaae1423e7a6505828) |
+| `deployment-tachi2-human.json` | `txs.registry.hash` | [e94ab08d30...](https://signet.tachibtcscan.com/tx/e94ab08d30d3209833f907c3b0117e28578cb93f1791fc5fcd628248ba3829e7) |
+| `deployment-tachi2-human.json` | `txs.guard.hash` | [8b7e7e83c0...](https://signet.tachibtcscan.com/tx/8b7e7e83c050d51cb49b67dd43b0429ba24166ddea2cf39818f7fb5fac984b97) |
+| `deployment-tachi2-human.json` | `live.mintTokenAToGuard.hash` | [7ceb8764ba...](https://signet.tachibtcscan.com/tx/7ceb8764bac1aa2bc1e38973ae1469a460269d204c30eecf897e53d1b8f9e9e9) |
+| `deployment-tachi2-human.json` | `live.1_aboveThresholdNoHumanRefused.hash` | [84c1ac2ac7...](https://signet.tachibtcscan.com/tx/84c1ac2ac79904f8db18290800d733a883130419de1c1e5bd01c8857f31a72e1) |
+| `deployment-tachi2-human.json` | `live.2_humanApprovedSwap.hash` | [75382b8d61...](https://signet.tachibtcscan.com/tx/75382b8d61684cd513360168ce17d4dee5808dfc93420b12190bcca2d84aeeb4) |
+
+Red-team attack transactions are listed in `tachi/evidence/redteam-scoreboard.json` (all 10 refused, status 0).
+
+## Mutation test of the human-chain approvals contract
+
+`ApprovalsHumanChainT`: 21 of 21 mutants killed (`scripts/mutate.py` with `test/ReignGuardT2.test.ts`, 30 tests). The first pass killed 12 of 21; the analyst, divergence, risk and human checks were only exercised on the plain variant, so those tests now run on both variants, and constructor zero-address cases were added. Separate from the Hedera 87/91 figure.
+
 ## Remaining gaps (stated plainly)
 
 - No autonomous rebalancing is shown on either chain. Every swap, on Hedera and on Tachi, was started by a script or an operator.
