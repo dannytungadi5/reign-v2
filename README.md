@@ -93,7 +93,29 @@ On-chain proof against ReignGuardT2 (agent account `0x2e56...2826`; the first ca
 
 Also live: a demo-token mint to the guard (`c4cc0728932dc8e58b60daa97c45edfa918fed6f80dcec0a5a3049fa0bc2a1f6`). After the control swap the guard's window shows 1,000 spent and tokenB balance 1,000. Nothing here shows autonomous rebalancing: every call was started by a script.
 
-Tests: `cd tachi && VIAIR=1 npx hardhat test` runs 27 tests (10 for the first variant, 17 for v2: all Fail codes, reentrancy through a hostile venue, window edge, rescue, role checks). Mutation of the v2 contracts (`tachi/evidence/mutation-v2.json`): 91 of 92 mutants killed. The one survivor is a second reentrancy check inside `rescue`, which is unreachable in practice (only the registry can call it, and only an admin transaction can trigger that); we keep it as defence in depth and say it is untested. Scripts: `tachi/scripts/deploy-tachi2.mjs`, `live-tachi2.mjs`, `sim-tachi2.mjs`.
+Tests: `cd tachi && VIAIR=1 npx hardhat test` runs 29 tests (10 for the first variant, 19 for v2 and the demo AMM: all Fail codes, reentrancy through a hostile venue, window edge, rescue, role checks). Mutation of the v2 contracts (`tachi/evidence/mutation-v2.json`): 91 of 92 mutants killed in the four guard contracts (97 of 98 with the demo AMM, see below). The one survivor is a second reentrancy check inside `rescue`, which is unreachable in practice (only the registry can call it, and only an admin transaction can trigger that); we keep it as defence in depth and say it is untested. Scripts: `tachi/scripts/deploy-tachi2.mjs`, `live-tachi2.mjs`, `sim-tachi2.mjs`.
+
+## Demo AMM on Tachi (labelled demo, testnet only)
+
+`DemoAmmT` is a small constant-product pool (x*y=k, 0.3 percent fee) for the two demo tokens, so a swap has real price impact. It is a **demo AMM**: no LP shares, no oracle, no audit, no real liquidity, demo tokens anyone can mint. It has no minOut check of its own, so the guard's slippage floor (Fail 14) is the only protection in the swap path. It sits behind its own instance of the v2 guard stack (new window, registry and guard; the stateless `ApprovalsT` from v2 is reused). The first v2 guard above is unchanged.
+
+| Contract | Address | Deploy tx | Gas used |
+|---|---|---|---|
+| DemoAmmT | `0x91f88e60f39f6778cd47302fd8df42062e334460` | `e37520667c0bbedda0e2f8a77fb11a3395b61b995b65f47022c037202b637f22` | 411,360 |
+| SpendWindowT (AMM instance) | `0xaf2b0bee6306394b1b040fef3acd95e70299af56` | `46dfdd68acb87b6c77562edcae839ac79d311d56901505aa412b92985168b485` | 198,912 |
+| TachiRegistry2 (AMM instance, AMM allowlisted at deploy) | `0xfc55ab3490646a82f1c63c478e599ec4e90ed3a1` | `06f67493879cbea367b8a498e7e5ee49d116ddca10b5420a846d13a3b439dd83` | 732,058 |
+| ReignGuardT2 (AMM instance) | `0x132bf029a015650692e0f8bcb4ad5220e1d9b57e` | `1b387fd0ec91af73d2f5dbb5f23c6eb5fe68a80adffd66caaf0a236444ac8c66` | 903,373 |
+
+Pool seeded with 1,000,000 of each token (txs in `tachi/deployment-tachi2-amm.json`). Live calls through the guard:
+
+| Call | Tx | Receipt | Result |
+|---|---|---|---|
+| swap 1,000 A, minOut = quote | `9ee10996ecbdad132b1858a2292e8d7fb0cd6abaf427b1f88a68fc442c6e0a41` | status 1, gas 230,107 | received 996 B (quote 996) |
+| swap 100,000 A, minOut = fresh quote | `7fd103988d521126d73cfd279e6276e945a3776d0882b8e4abf699ecd49d4dce` | status 1, gas 175,666 | received 90,488 B: price impact visible (a 100x bigger trade got 90.9 B per 100 A instead of 99.6 B) |
+| swap 100,000 A, minOut from a stale quote | `2a269e07c29250bd33bc3aa94dea0d4bf7322f2eab0b1a0da955e104e4b4e1f3` | status 0, gas 194,638 | guard Fail(14): the pool had moved after swap 1. This was our script's stale quote, not an attack, and shows real slippage being refused |
+| swap 100,000 A, minOut 99,000 (above what the pool pays) | `a77450301833d5380bb128f145ed515b76a23e13eb7b59d26f24e54af08a2281` | status 0, gas 194,613 | guard Fail(14): this proves the guard slippage floor on chain |
+
+Tests: 29 green in total (`cd tachi && VIAIR=1 npx hardhat test`; 10 first variant, 19 v2 and AMM). Mutation of all v2 contracts including `DemoAmmT`: 97 of 98 mutants killed (`tachi/evidence/mutation-v2.json`); the only survivor is the unreachable lock check in `rescue`.
 
 ## Run
 

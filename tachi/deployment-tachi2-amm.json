@@ -1,0 +1,105 @@
+{
+  "deployer": "0x2e563894754afead65febe2d970e4f4e72552826",
+  "pubKey": "773b8e53589f9f6f2fa6d74773516f1fc57dd6351004a3cc937a6cd5ef72f09f",
+  "tokenA": "0x41a2df739362a4f4c395b54c4c219a5b7adc0d48",
+  "tokenB": "0xfcd833115c5450b1318e3a48e74103283c3c1f02",
+  "approvals": "0x7c69f4e092bb34f6799e6184fe9336d25d75e51a",
+  "txs": {
+    "amm": {
+      "hash": "e37520667c0bbedda0e2f8a77fb11a3395b61b995b65f47022c037202b637f22",
+      "status": 1,
+      "gasUsed": 411360,
+      "address": "0x91f88e60f39f6778cd47302fd8df42062e334460",
+      "maxFeeSats": "494"
+    },
+    "window": {
+      "hash": "46dfdd68acb87b6c77562edcae839ac79d311d56901505aa412b92985168b485",
+      "status": 1,
+      "gasUsed": 198912,
+      "address": "0xaf2b0bee6306394b1b040fef3acd95e70299af56",
+      "maxFeeSats": "239"
+    },
+    "registry": {
+      "hash": "06f67493879cbea367b8a498e7e5ee49d116ddca10b5420a846d13a3b439dd83",
+      "status": 1,
+      "gasUsed": 732058,
+      "address": "0xfc55ab3490646a82f1c63c478e599ec4e90ed3a1",
+      "maxFeeSats": "879"
+    },
+    "guard": {
+      "hash": "1b387fd0ec91af73d2f5dbb5f23c6eb5fe68a80adffd66caaf0a236444ac8c66",
+      "status": 1,
+      "gasUsed": 903373,
+      "address": "0x132bf029a015650692e0f8bcb4ad5220e1d9b57e",
+      "maxFeeSats": "1000"
+    }
+  },
+  "baseNonce": "19",
+  "amm": "0x91f88e60f39f6778cd47302fd8df42062e334460",
+  "window": "0xaf2b0bee6306394b1b040fef3acd95e70299af56",
+  "registry": "0xfc55ab3490646a82f1c63c478e599ec4e90ed3a1",
+  "guard": "0x132bf029a015650692e0f8bcb4ad5220e1d9b57e",
+  "live": {
+    "mintTokenAToGuard": {
+      "hash": "8fa9e5c410a7b38f13c2b83918fb75cc9bd5ed6963f3cee701a176459f56f21c",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 27036
+    },
+    "seedAmmTokenA": {
+      "hash": "eb100e9c0742fb887ac8450d54d103b8121060bb8e5747a0eb11734a8aa21678",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 44136
+    },
+    "seedAmmTokenB": {
+      "hash": "f87f89a2da93f6bb90598d329ab288a651bfdf073c516ea3e703704ac4f96377",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 44136
+    },
+    "ammSync": {
+      "hash": "fd4f505b130e97ac5c5bf7b2794f4a4d7bb7a4781bf0b0ba280c888fead5bbc7",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 76383
+    },
+    "1_ammSwapSmall": {
+      "hash": "9ee10996ecbdad132b1858a2292e8d7fb0cd6abaf427b1f88a68fc442c6e0a41",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 230107
+    },
+    "3_ammSlippageAttackMinOutAboveQuote": {
+      "hash": "a77450301833d5380bb128f145ed515b76a23e13eb7b59d26f24e54af08a2281",
+      "expected": "Fail(14)",
+      "simReason": "Fail(14)",
+      "receiptStatus": 0,
+      "gasUsed": 194613
+    },
+    "2a_ammStaleQuoteRefusedByGuard": {
+      "hash": "2a269e07c29250bd33bc3aa94dea0d4bf7322f2eab0b1a0da955e104e4b4e1f3",
+      "expected": "ok",
+      "simReason": "Fail(14)",
+      "receiptStatus": 0,
+      "gasUsed": 194638,
+      "note": "minOut came from a quote taken before swap 1 moved the pool; the price had moved, so the guard refused with Fail(14). Real slippage, not an attack."
+    },
+    "2_ammSwapLargePriceImpact": {
+      "hash": "7fd103988d521126d73cfd279e6276e945a3776d0882b8e4abf699ecd49d4dce",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 175666
+    }
+  },
+  "quotes": {
+    "in1000": "996",
+    "in100000": "90488"
+  }
+}

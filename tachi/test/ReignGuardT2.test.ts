@@ -204,6 +204,34 @@ describe("ReignGuardT2 (Regent-Tachi, split contracts)", () => {
     await expect(R.deploy(z, f.guardian.address, f.g, DELAY, [], [])).to.be.revertedWithCustomError(R, "Auth");
     await expect(R.deploy(f.admin.address, z, f.g, DELAY, [], [])).to.be.revertedWithCustomError(R, "Auth");
   });
+  it("demo AMM: price impact is real, k never shrinks, the guard's own slippage floor (14) is the only minOut check", async () => {
+    const f = await fx(); const tb = await f.tout.getAddress(), ta = await f.tin.getAddress();
+    const amm = await (await ethers.getContractFactory("DemoAmmT")).deploy(ta, tb); const x = await amm.getAddress();
+    await f.tin.mint(x, 1_000_000n); await f.tout.mint(x, 1_000_000n); await amm.sync();
+    const s = await f.sched(2, x); await time.increase(Number(DELAY)); await f.reg.connect(f.admin).executeChange(s.id, 2, x, s.seq);
+    const small = await amm.quote(ta, 1_000n), big = await amm.quote(ta, 100_000n);
+    expect(small).to.equal(996n); expect(big).to.be.lessThan(small * 100n - 5_000n);   // bigger trade, worse price
+    await failCode(f.run(await f.mk({ router: x, amountIn: 100_000n, minOut: 99_000n })), 14);
+    await f.run(await f.mk({ router: x, amountIn: 100_000n, minOut: big }));
+    expect(await f.tout.balanceOf(f.g)).to.equal(big);
+    const k = (await amm.reserveA()) * (await amm.reserveB()); expect(k >= 1_000_000n * 1_000_000n).to.equal(true);
+  });
+  it("demo AMM: both directions work, pair is enforced, reserves track balances", async () => {
+    const f = await fx(); const ta = await f.tin.getAddress(), tb = await f.tout.getAddress();
+    const amm = await (await ethers.getContractFactory("DemoAmmT")).deploy(ta, tb); const x = await amm.getAddress();
+    await f.tin.mint(x, 1_000_000n); await f.tout.mint(x, 2_000_000n); await amm.sync();
+    await f.tin.mint(f.outsider.address, 10_000n); await f.tout.mint(f.outsider.address, 10_000n);
+    await f.tin.connect(f.outsider).approve(x, 10_000n); await f.tout.connect(f.outsider).approve(x, 10_000n);
+    const qa = await amm.quote(ta, 1_000n), qb = await amm.quote(tb, 1_000n);
+    expect(qa).to.equal(1_992n); expect(qb).to.equal(498n);                      // price 2:1, A -> B and B -> A
+    await amm.connect(f.outsider).swap(ta, tb, 1_000n, 0, f.outsider.address);
+    expect(await amm.reserveA()).to.equal(1_001_000n); expect(await amm.reserveB()).to.equal(2_000_000n - qa);
+    await amm.connect(f.outsider).swap(tb, ta, 1_000n, 0, f.outsider.address);
+    expect(await amm.reserveB()).to.equal(2_000_000n - qa + 1_000n);
+    expect(await amm.reserveA()).to.equal((await f.tin.balanceOf(x)));
+    await expect(amm.connect(f.outsider).swap(ta, f.outsider.address, 1n, 0, f.outsider.address)).to.be.revertedWith("pair");
+    await expect(amm.connect(f.outsider).swap(f.outsider.address, tb, 1n, 0, f.outsider.address)).to.be.revertedWith("pair");
+  });
   it("constructors refuse bad config (16)", async () => {
     const f = await fx(); const z = ethers.ZeroAddress;
     const A = await ethers.getContractFactory("ApprovalsT");
