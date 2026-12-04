@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent V5: approve one swap (human ${'{'}role})</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14110F;--cream:#FFF4E4;--lilac:#D8CCFF;--mint:#B5EFCF;--peach:#FFCDB8;--butter:#FFE680;--coral:#FF8F7E;--sky:#BFE3FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;background-image:radial-gradient(#14110F14 1px,transparent 1.2px);background-size:22px 22px}
+main{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:18px 20px;margin:0 0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
+.logo i{width:26px;height:26px;background:var(--ink);border-radius:8px 8px 8px 0;display:inline-block;position:relative}
+.logo i:after{content:"";position:absolute;inset:7px;background:var(--butter);border-radius:50%}
+.tag{font-size:13px;font-weight:800;background:var(--butter);border:2px solid var(--ink);border-radius:99px;padding:3px 12px}
+h1{font-weight:800;font-size:clamp(34px,7.4vw,64px);line-height:.98;letter-spacing:-.03em;margin:0 0 10px}
+h1 mark{background:var(--lilac);padding:0 .15em;border-radius:12px;border:3px solid var(--ink);display:inline-block;transform:rotate(-1.5deg)}
+.lead{font-size:17px;max-width:62ch;margin:0}
+.ask{background:var(--lilac)}
+.ask label{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;gap:10px;margin:8px 0 12px;flex-wrap:wrap}
+input{flex:1 1 280px;min-width:0;font:500 14px "JetBrains Mono",monospace;padding:14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+button{font:800 17px "Bricolage Grotesque",sans-serif;background:var(--ink);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 26px;cursor:pointer;box-shadow:4px 4px 0 var(--butter)}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--butter)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:800}
+.chips a{color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;text-decoration:none}
+.chips a:hover{background:var(--butter)}
+#hero{display:none;text-align:left}
+#hero.show{display:block}
+#hero .v{font-weight:800;font-size:clamp(40px,11vw,92px);line-height:.95;letter-spacing:-.04em;margin:0}
+#hero .s{font-size:18px;font-weight:800;margin:8px 0 0}
+#hero.ok{background:var(--mint)}#hero.no{background:var(--coral)}#hero.wait{background:var(--sky)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.meta span{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-size:13px;font-weight:800}
+ul{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 0;border-bottom:2px dashed #14110F40;align-items:start}
+li:last-child{border-bottom:0}
+.b{font-weight:800;font-size:13px;letter-spacing:.08em;text-align:center;border:2.5px solid var(--ink);border-radius:99px;padding:3px 0}
+li.p .b{background:var(--mint)}li.f .b{background:var(--coral)}li.i .b{background:var(--butter)}
+li.f{background:#FF8F7E26;margin:0 -10px;padding:12px 10px;border-radius:12px}
+li .n{font-weight:800;font-size:16px}
+li small{display:block;font:500 12px/1.4 "JetBrains Mono",monospace;word-break:break-all;margin-top:3px;color:#14110Fb0}
+h2{font-weight:800;font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+.honest{background:var(--butter)}
+.honest p{margin:6px 0 0}
+.foot{font-size:13px;text-align:center;margin-top:8px}
+@media(max-width:520px){.card{padding:14px;box-shadow:4px 4px 0 var(--ink);border-radius:18px}li{grid-template-columns:62px 1fr;gap:8px}button{width:100%}}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:15px}.kv b{font-weight:800}.kv code{font:500 12px "JetBrains Mono",monospace;word-break:break-all}.ok{background:var(--mint);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-weight:800}.bad{background:var(--coral);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-weight:800}pre{white-space:pre-wrap;word-break:break-all;font:500 12px "JetBrains Mono",monospace;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px;margin:10px 0 0}@media(max-width:520px){.kv{grid-template-columns:1fr}}</style>
+<main>
+<div class="top"><div class="logo"><i></i>REGENT</div><span class="tag">Hedera testnet · V5 guard · two humans</span></div>
+<h1>One swap. <mark>Two humans.</mark></h1>
+<p class="lead" style="margin-bottom:22px">The guard will not move this amount without a signature from your wallet. Nothing is sent from your wallet and no funds leave it. Read the values, check that the page says MATCH, then sign.</p>
+<div class="card" id="req" style="display:none"></div>
+<div class="card ask" id="paste"><label for="txt">Request (or open this page with <code>#r=...</code>)</label><div class="row"><input id="txt" placeholder="paste the request JSON"><button onclick="show(JSON.parse(txt.value))">Decode</button></div></div>
+<div class="card honest"><h2>Read this before you sign</h2><p>Your wallet will show a hash (bytes32) and an expiry, not words. The page above recomputes that hash from the values shown, and MATCH means they agree. The operator chose this action and amount; two analyst models (named above) each signed it, but they are one operator's agents, not independent parties. Testnet only, no audit.</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
+<script>
+let REQ=null; const $=id=>document.getElementById(id);
+const NAMES={'0x0000000000000000000000000000000000003ad2':'WHBAR (0.0.15058)','0x0000000000000000000000000000000000120f46':'SAUCE (0.0.1183558)','0x0000000000000000000000000000000000159398':'SaucerSwap V2 router (0.0.1414040)'};
+const nm=x=>(NAMES[x.toLowerCase()]||'')+' <code>'+x+'</code>';
+function dhOf(r){ const a=r.action,U=ethers; return U.keccak256(U.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint24','uint256','uint256','uint256','bytes32','uint256','uint256'],[U.keccak256(U.toUtf8Bytes('reign.regent.action.v5')),r.chainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.fee,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline])); }
+function show(r){ REQ=r; const a=r.action; const dh=dhOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
+ $('paste').style.display='none'; $('req').style.display='block'; const d=t=>new Date(t*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
+ $('req').innerHTML=`<h2>What you are approving</h2><div class="kv">
+ <b>Guard</b><span><code>${r.guard}</code> (Hedera testnet, chain ${r.chainId}, V5: two humans and two analysts must all sign)</span>
+ <b>Sell</b><span><b>${Number(a.amountIn)/1e8} WHBAR</b> (${a.amountIn} tinybar), above the ${Number(r.threshold)/1e8} WHBAR limit that needs you</span>
+ <b>Buy at least</b><span>${a.minOut} base units of ${nm(a.tokenOut)}</span>
+ <b>Venue</b><span>${nm(a.router)}, fee ${a.fee/10000}%</span>
+ <b>Risk scores</b><span>executor ${a.riskScore} (set by the operator), analysts ${r.analystRisk}</span>
+ <b>Analysts</b><span>1: ${r.models[0]}<br>2: ${r.models[1]}</span>
+ <b>Valid until</b><span>swap ${d(a.deadline)}, your approval ${d(r.humanExpiry)}</span>
+ <b>Decision hash</b><span><code>${r.decisionHash}</code><br>recomputed <code>${dh}</code><br><span class="${match?'ok':'bad'}">${match?'MATCH':'MISMATCH, do not sign'}</span></span>
+ <b>Your role</b><span>Human signer ${r.role||'?'} of 2. The guard needs BOTH humans, so this swap does nothing until the other human has also signed.</span>
+ <b>Required signer</b><span><code>${r.humanSigner}</code></span></div>
+ <p style="margin:16px 0 0"><button id="b" ${match?'':'disabled'} onclick="sign()">Sign with my wallet</button></p><pre id="sig" style="display:none"></pre><p id="hint" style="display:none;font-weight:800;margin:10px 0 0">Copy the signature above and send it back. It is not secret and cannot move funds by itself.</p>`; }
+async function sign(){ const r=REQ, eth=window.ethereum; if(!eth) return alert('No wallet found. Open this page in your wallet browser.');
+ const [acc]=await eth.request({method:'eth_requestAccounts'}); if(acc.toLowerCase()!==r.humanSigner.toLowerCase()) return alert('Connected account is not the required signer: '+acc);
+ try{ await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x128'}]}); }catch(e){ await eth.request({method:'wallet_addEthereumChain',params:[{chainId:'0x128',chainName:'Hedera Testnet',nativeCurrency:{name:'HBAR',symbol:'HBAR',decimals:18},rpcUrls:['https://testnet.hashio.io/api'],blockExplorerUrls:['https://hashscan.io/testnet']}]}); }
+ const td={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],HumanApproval:[{name:'decisionHash',type:'bytes32'},{name:'expiry',type:'uint256'}]},primaryType:'HumanApproval',domain:{name:'ReignGuardV5',version:'5',chainId:r.chainId,verifyingContract:r.guard},message:{decisionHash:r.decisionHash,expiry:String(r.humanExpiry)}};
+ const sig=await eth.request({method:'eth_signTypedData_v4',params:[acc,JSON.stringify(td)]}); $('sig').style.display='block'; $('sig').textContent=sig; $('hint').style.display='block'; }
+if(location.hash.startsWith('#r=')){ try{ show(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))))); }catch(e){ document.body.insertAdjacentHTML('beforeend','<p>Could not read the request in the link.</p>'); } }
+</script>
