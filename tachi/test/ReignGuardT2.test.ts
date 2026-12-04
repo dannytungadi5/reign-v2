@@ -11,14 +11,14 @@ const failCode = async (p: Promise<any>, code: number) => {
   expect.fail(`expected Fail(${code})`);
 };
 
-async function fx() {
+async function fx(hc?: bigint) {
   const [admin, agent, analyst, human, guardian, outsider] = await ethers.getSigners();
   const T = await ethers.getContractFactory("MockToken");
   const tin = await T.deploy("A", 8), tout = await T.deploy("B", 6);
   const V = await ethers.getContractFactory("TachiVenue"); const venue = await V.deploy();
   const n = await ethers.provider.getTransactionCount(admin.address);   // approvals n, window n+1, registry n+2, guard n+3
   const guardAddr = ethers.getCreateAddress({ from: admin.address, nonce: n + 3 });
-  const appr = await (await ethers.getContractFactory("ApprovalsT")).deploy(analyst.address, human.address, RISK, DIV);
+  const appr = hc ? await (await ethers.getContractFactory("ApprovalsHumanChainT")).deploy(analyst.address, human.address, RISK, DIV, hc) : await (await ethers.getContractFactory("ApprovalsT")).deploy(analyst.address, human.address, RISK, DIV);
   const win = await (await ethers.getContractFactory("SpendWindowT")).deploy(guardAddr, MAX_DAY);
   const reg = await (await ethers.getContractFactory("TachiRegistry2")).deploy(admin.address, guardian.address, guardAddr, DELAY, [await tin.getAddress(), await tout.getAddress()], [await venue.getAddress()]);
   const guard = await (await ethers.getContractFactory("ReignGuardT2")).deploy(agent.address, await reg.getAddress(), await appr.getAddress(), await win.getAddress(), ethers.id("m"), MAX_ACTION, THRESH);
@@ -36,8 +36,9 @@ async function fx() {
     return { risk, exp, sig: await who.signTypedData(domain, { AnalystApproval: [{ name: "decisionHash", type: "bytes32" }, { name: "riskScore", type: "uint256" }, { name: "expiry", type: "uint256" }] }, { decisionHash: dh, riskScore: risk, expiry: exp }) };
   };
   const hSig = async (a: any, exp?: bigint, who = human) => {
+    const dom2 = hc ? { ...domain, chainId: hc } : domain;
     const dh = await guard.decisionHash(a); exp ??= BigInt(await time.latest()) + 900n;
-    return { exp, sig: await who.signTypedData(domain, { HumanApproval: [{ name: "decisionHash", type: "bytes32" }, { name: "expiry", type: "uint256" }] }, { decisionHash: dh, expiry: exp }) };
+    return { exp, sig: await who.signTypedData(dom2, { HumanApproval: [{ name: "decisionHash", type: "bytes32" }, { name: "expiry", type: "uint256" }] }, { decisionHash: dh, expiry: exp }) };
   };
   const run = async (a: any, o: any = {}) => {
     const an = o.an ?? await aSig(a, o.risk ?? 30n);
@@ -231,6 +232,22 @@ describe("ReignGuardT2 (Regent-Tachi, split contracts)", () => {
     expect(await amm.reserveA()).to.equal((await f.tin.balanceOf(x)));
     await expect(amm.connect(f.outsider).swap(ta, f.outsider.address, 1n, 0, f.outsider.address)).to.be.revertedWith("pair");
     await expect(amm.connect(f.outsider).swap(f.outsider.address, tb, 1n, 0, f.outsider.address)).to.be.revertedWith("pair");
+  });
+  it("human-chain variant: human signs under another chainId (Sepolia), analyst stays on the Tachi chainId", async () => {
+    const f = await fx(11155111n); const big = await f.mk({ amountIn: THRESH + 1n });
+    await expect(f.run(big)).to.emit(f.guard, "ActionExecuted").withArgs(big.nonce, await f.guard.decisionHash(big), big.router, big.tokenIn, big.tokenOut, big.amountIn, big.amountIn, 30n, true);
+    const big2 = await f.mk({ amountIn: THRESH + 2n });
+    const chainId = (await ethers.provider.getNetwork()).chainId;
+    const dh = await f.guard.decisionHash(big2); const exp = BigInt(await time.latest()) + 900n;
+    const T = { HumanApproval: [{ name: "decisionHash", type: "bytes32" }, { name: "expiry", type: "uint256" }] };
+    const wrong = await f.human.signTypedData({ name: "ReignGuardT2", version: "1", chainId, verifyingContract: f.g }, T, { decisionHash: dh, expiry: exp });
+    await failCode(f.run(big2, { hu: { exp, sig: wrong } }), 12);                       // signed under the Tachi chainId: not accepted by this variant
+    const other = await f.human.signTypedData({ name: "ReignGuardT2", version: "1", chainId: 11155111n, verifyingContract: f.outsider.address }, T, { decisionHash: dh, expiry: exp });
+    await failCode(f.run(big2, { hu: { exp, sig: other } }), 12);                        // another guard address in the domain: refused
+    const f2 = await fx(11155111n);
+    await failCode(f2.run(await f2.mk({ amountIn: THRESH + 1n }), { hu: await f2.hSig(await f2.mk({ amountIn: THRESH + 1n }), undefined, f2.analyst) }), 12);
+    const A = await ethers.getContractFactory("ApprovalsHumanChainT");
+    await failCode(A.deploy(f.analyst.address, f.human.address, RISK, DIV, 0n), 16);
   });
   it("constructors refuse bad config (16)", async () => {
     const f = await fx(); const z = ethers.ZeroAddress;

@@ -1,0 +1,187 @@
+{
+ "at": "2026-12-04T17:52:54.093Z",
+ "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+ "expected": {
+  "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+  "maxPerAction": "50000000",
+  "maxPerDay": "150000000",
+  "approvalThreshold": "20000000",
+  "riskThreshold": "70",
+  "maxScoreDivergence": "15",
+  "minDelay": "600",
+  "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+  "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+  "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+  "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da"
+ },
+ "note": "Parity of mandate hash, limits and roles. Units differ: Hedera amounts are WHBAR tinybar, Tachi amounts are demo-token units. Tachi guards are variants, not identical code.",
+ "guards": [
+  {
+   "chain": "Hedera testnet",
+   "name": "ReignGuardV3",
+   "address": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+   "values": {
+    "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+    "maxPerAction": "50000000",
+    "maxPerDay": "150000000",
+    "approvalThreshold": "20000000",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "minDelay": "600",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true
+   }
+  },
+  {
+   "chain": "Tachi signet",
+   "name": "ReignGuardT (first variant)",
+   "address": "0x37748582554764b58dc5b3b9583e54433c4fd2b1",
+   "values": {
+    "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+    "maxPerAction": "50000000",
+    "approvalThreshold": "20000000",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "riskThreshold": "70",
+    "maxPerDay": "150000000",
+    "maxScoreDivergence": "15",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
+    "minDelay": "600"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true
+   }
+  },
+  {
+   "chain": "Tachi signet",
+   "name": "ReignGuardT2 (split)",
+   "address": "0x5fcfe0b14d115a2713a573442ac567d3035d44cc",
+   "values": {
+    "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+    "maxPerAction": "50000000",
+    "approvalThreshold": "20000000",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
+    "minDelay": "600",
+    "maxPerDay": "150000000"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true
+   }
+  },
+  {
+   "chain": "Tachi signet",
+   "name": "ReignGuardT2 (demo AMM instance)",
+   "address": "0x132bf029a015650692e0f8bcb4ad5220e1d9b57e",
+   "values": {
+    "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+    "maxPerAction": "50000000",
+    "approvalThreshold": "20000000",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
+    "minDelay": "600",
+    "maxPerDay": "150000000"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true
+   }
+  },
+  {
+   "chain": "Tachi signet",
+   "name": "ReignGuardT2 (human-chain instance)",
+   "address": "0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8",
+   "values": {
+    "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+    "maxPerAction": "50000000",
+    "approvalThreshold": "20000000",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
+    "minDelay": "600",
+    "maxPerDay": "150000000"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true
+   }
+  }
+ ],
+ "ens": {
+  "name": "reign-regent.eth",
+  "reign.mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+  "reign.guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "reign.guard.hedera": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "reign.guard.tachi": "0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8",
+  "reign.guard.tachi.split": "0x5fcfe0b14d115a2713a573442ac567d3035d44cc",
+  "reign.guard.tachi.amm": "0x132bf029a015650692e0f8bcb4ad5220e1d9b57e",
+  "reign.guard.tachi.first": "0x37748582554764b58dc5b3b9583e54433c4fd2b1",
+  "reign.parity": "Same mandate hash 0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd, limits and roles on Hedera testnet and Tachi signet guards (Tachi guards are smaller variants, not identical code). Check: node scripts/verify-parity.mjs"
+ },
+ "failures": 0
+}

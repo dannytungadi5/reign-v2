@@ -1,0 +1,35 @@
+{
+ "name": "reign-regent.eth",
+ "records": {
+  "reign.guard.hedera": {
+   "value": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+   "tx": "0xd908ecde5f118571fb2edbb5051d31c9065d03b3abd43b48b0773b60c36cee18",
+   "status": "success"
+  },
+  "reign.guard.tachi": {
+   "value": "0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8",
+   "tx": "0x7ea02378e8fb32703dbba73ebd7a92d66f8077334314b910cc1a82dd7cd3ff2c",
+   "status": "success"
+  },
+  "reign.guard.tachi.split": {
+   "value": "0x5fcfe0b14d115a2713a573442ac567d3035d44cc",
+   "tx": "0xf5392ffbeed13290cf6baaee20c314a5c70faa3f9370caad018c3f2a6b472668",
+   "status": "success"
+  },
+  "reign.guard.tachi.amm": {
+   "value": "0x132bf029a015650692e0f8bcb4ad5220e1d9b57e",
+   "tx": "0x099034cf752c275b61f5f1a6f971a4d4a7d278103370f67c217cbfd5fbbfb976",
+   "status": "success"
+  },
+  "reign.guard.tachi.first": {
+   "value": "0x37748582554764b58dc5b3b9583e54433c4fd2b1",
+   "tx": "0xd7f54f144888373fadfa175f75d0a8e1ed8ad581731695e81ecc4304103e4944",
+   "status": "success"
+  },
+  "reign.parity": {
+   "value": "Same mandate hash 0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd, limits and roles on Hedera testnet and Tachi signet guards (Tachi guards are smaller variants, not identical code). Check: node scripts/verify-parity.mjs",
+   "tx": "0x5f972f9da71671019b731c12030876225cce2fe76728c746d15ac7122244546f",
+   "status": "success"
+  }
+ }
+}

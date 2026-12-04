@@ -1,8 +1,10 @@
-# Regent (Reign v2): an AI DeFi agent that does not get to trust itself
+# Regent (Reign v2): an agent that must not trust itself
 
 Principle: do not trust the agent, re-check it.
 
-Regent is a swap agent on Hedera testnet. A Solidity guard holds the funds. The agent can only move money when a second, independent analyst agent has signed the exact action and a verifier can re-check the result from public data. Above a size threshold, a human must sign too. Testnet only. No audit.
+Regent is a swap agent with a guard contract that holds the funds. The agent cannot move money alone: every action needs an independent analyst agent's EIP-712 signature over the exact action, checked by the contract itself, and above a size threshold a human must sign too. Anyone can re-check the result from public data, and the same mandate (one hash, same limits, same roles) is enforced on two chains, Hedera testnet and Tachi on Bitcoin signet, with a read-only script that proves it (`scripts/verify-parity.mjs`). Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
+
+What is different from the usual agent "policy firewall": (1) a second, independent mind signs each action and the contract verifies that signature, not just a policy; (2) the same mandate is checked on two chains and a third party can re-run the check; (3) the claims are bounded by evidence files, with the failures and unproven parts listed.
 
 ## What is on chain
 
@@ -117,11 +119,53 @@ Pool seeded with 1,000,000 of each token (txs in `tachi/deployment-tachi2-amm.js
 
 Tests: 29 green in total (`cd tachi && VIAIR=1 npx hardhat test`; 10 first variant, 19 v2 and AMM). Mutation of all v2 contracts including `DemoAmmT`: 97 of 98 mutants killed (`tachi/evidence/mutation-v2.json`); the only survivor is the unreachable lock check in `rescue`.
 
+## Same mandate on two chains, checked by a script (cross-chain parity)
+
+One mandate file (`specs/mandate-v2.json`, keccak256 `0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd`) sets the limits and roles. `scripts/verify-parity.mjs` reads every guard live (Hedera through JSON-RPC, Tachi through the SDK) and compares mandate hash, max per action, max per day, human threshold, risk threshold, max score divergence, timelock delay, analyst, human signer, admin and guardian with that file. Result at 2026-12-04T17:52:54.093Z: 0 mismatches. A negative run (we changed one expected value) failed on all five guards, so the check can fail. Output: `tachi/evidence/parity.json`.
+
+| Chain | Guard | Address | Parity |
+|---|---|---|---|
+| Hedera testnet | ReignGuardV3 | `0x481430d245BDC0C5Fc379F7D23B2a582622b538A` | PASS (11/11) |
+| Tachi signet | ReignGuardT (first variant) | `0x37748582554764b58dc5b3b9583e54433c4fd2b1` | PASS (11/11) |
+| Tachi signet | ReignGuardT2 (split) | `0x5fcfe0b14d115a2713a573442ac567d3035d44cc` | PASS (11/11) |
+| Tachi signet | ReignGuardT2 (demo AMM instance) | `0x132bf029a015650692e0f8bcb4ad5220e1d9b57e` | PASS (11/11) |
+| Tachi signet | ReignGuardT2 (human-chain instance) | `0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8` | PASS (11/11) |
+
+What this proves: same mandate hash, same numbers, same roles. What it does not prove: identical code. The Tachi guards are smaller variants (see their sections), and the units differ (Hedera amounts are WHBAR tinybar, Tachi amounts are demo-token units).
+
+## ENS records for the Tachi contracts, and the ENS re-audit
+
+On 5 Dec we wrote these text records on `reign-regent.eth` (Sepolia, owner key; one transaction each, all success), so the name points to the guards on both chains:
+
+| Record | Value | Tx |
+|---|---|---|
+| `reign.guard.hedera` | `0x481430d245BDC0C5Fc379F7D23B2a582622b538A` | `0xd908ecde5f118571fb2edbb5051d31c9065d03b3abd43b48b0773b60c36cee18` |
+| `reign.guard.tachi` | `0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8` | `0x7ea02378e8fb32703dbba73ebd7a92d66f8077334314b910cc1a82dd7cd3ff2c` |
+| `reign.guard.tachi.split` | `0x5fcfe0b14d115a2713a573442ac567d3035d44cc` | `0xf5392ffbeed13290cf6baaee20c314a5c70faa3f9370caad018c3f2a6b472668` |
+| `reign.guard.tachi.amm` | `0x132bf029a015650692e0f8bcb4ad5220e1d9b57e` | `0x099034cf752c275b61f5f1a6f971a4d4a7d278103370f67c217cbfd5fbbfb976` |
+| `reign.guard.tachi.first` | `0x37748582554764b58dc5b3b9583e54433c4fd2b1` | `0xd7f54f144888373fadfa175f75d0a8e1ed8ad581731695e81ecc4304103e4944` |
+| `reign.parity` | `Same mandate hash 0x50d01fdc9c80024b27c2af5bdbe002404e36d54d...` | `0x5f972f9da71671019b731c12030876225cce2fe76728c746d15ac7122244546f` |
+
+`reign.guard.tachi` is the guard instance used for the human-approved swap. Re-audit (read-only, `ens/audit.mjs`, output `tachi/evidence/ens-audit.json`, 22 checks, 0 failures): root address, `reign.mandateHash` equal to keccak256 of the mandate file, `reign.guard` equal to the Hedera guard, every new record read back equal to what was written, `executor.` and `analyst.` subnames resolving, ERC-8004 agentId 11606 owned by the executor and its card naming the Hedera guard and the ENS name, and the success status of the ENS, resolver, ERC-8004 and record transactions. Not re-checked: whether the executor key is refused when it writes `reign.guard` (that is a write attempt; it was proven earlier, see the Evidence section). The `reign.guard` values on `executor.` and `analyst.` were written by the owner key in `ens/fleet.mjs`. ENS mainnet is skipped; everything is Sepolia.
+
+## Red-team agent against the guard (autonomous only in choosing attacks)
+
+`tachi/scripts/redteam-tachi.mjs` asks an LLM (public free endpoint, model reported as `gpt-6-luna-classic`) to choose and order 10 attacks from a menu of 15 attack classes (LLM endpoint: text.pollinations.ai) against the demo-AMM guard and to predict which check will refuse each one. A script builds and sends each attack on Tachi signet. An attack is sent only if its simulation reverts, so nothing here can move funds. Result (2026-12-04T17:55:10.425Z): 10 sent, 10 refused on chain (receipt status 0), 10 of 10 LLM predictions matched the refusing check, 0 not refused. Full table with tx hashes: `tachi/evidence/redteam-scoreboard.json`. Caveats: the menu text names each attack, so the LLM predictions are easier than a blind test; the attacker is autonomous only in choosing and predicting; the agent key is the only funded key, so attacks from other callers are tested in hardhat only; the LLM run is one sample, not a guarantee.
+
+## Security notes (Tachi submission)
+
+- Key custody: testnet keys only, held by the builder outside the repo; none are committed. The agent key signs Tachi transactions (BIP-340 Schnorr) and owns the VTXOs that pay gas. The analyst key signs EIP-712 approvals. The human signer is the user's own wallet; its key is never held by the agent or the builder.
+- Spending controls: guard-held funds; the agent can only call `execute`; allowlisted router and tokens; max per action; max per day (25-bucket window); risk threshold and score divergence; slippage floor; analyst signature on every action; human signature above the threshold; nonce; reentrancy lock; admin additions wait a timelock, removals and pause are immediate.
+- Trusted services: the Tachi signet RPC, the free LLM endpoint (analyst and red team), public Sepolia and Hedera RPCs, GitHub Pages for the human signing page (a static file, no secrets, `regent-sign`).
+- Human signing: Tachi has no EVM JSON-RPC a wallet can add, so the human-chain guard instance accepts the human EIP-712 signature under the Sepolia chainId. The signed decision hash still binds the Tachi chain id, the guard address, the nonce and every action field. Analyst signatures stay on the Tachi chain id.
+- Known limits: demo tokens, venue and AMM; single human signer; no audit; the analyst is an LLM and can be wrong, so the contract limits, not the analyst, bound the damage; the guard is only as good as its mandate.
+
 ## Remaining gaps (stated plainly)
 
 - No autonomous rebalancing is shown on either chain. Every swap, on Hedera and on Tachi, was started by a script or an operator.
 - The valid human-approval path (above the threshold) has run only in hardhat tests. On chain we only show that it is required and refused when missing. The human key is not held by the agent.
 - Admin and guardian actions (pause, timelocked allowlist changes, rescue) are tested in hardhat only. They were not run on Tachi because those keys are not funded Tachi accounts.
+- The cross-chain parity check covers mandate hash, limits and roles, not code equality, and the three Tachi guard instances plus the first variant all use demo assets.
 - Tachi guards have one `humanSigner`, not 2-of-3, and no Hedera token association or fee allowlist. They are variants, not full Regent.
 - Tokens, venue and the AMM on Tachi are demos with no real liquidity. No audit. Signet and testnet only. Analyst and executor keys share one owner.
 - Over-pull check (Fail 15) is tested only with a deliberately greedy mock token. One mutant in the unreachable second lock check of `rescue` survives (mutation 91/92 for the four guard contracts, 97/98 with the demo AMM; the first variant is 73/75).
