@@ -1,0 +1,41 @@
+{
+ "guard": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313",
+ "proposalSeq": 19,
+ "analyst1": {
+  "verdict": "approve",
+  "llm": {
+   "model": "gpt-6-luna-classic",
+   "provider": "text.pollinations.ai (model openai-fast)",
+   "verdict": "approve",
+   "why": "Small swap with zero price impact; executor risk 30 and analyst risk 25 are below 70 and within 15."
+  },
+  "seqA": 14,
+  "signer": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019"
+ },
+ "analyst2": {
+  "verdict": "approve",
+  "llm": {
+   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "provider": "integrate.api.nvidia.com",
+   "verdict": "approve",
+   "why": "All mandate conditions met: risks 30/25 within limits, price impact 0, swap size 0.1 WHBAR approved."
+  },
+  "seqA": 15,
+  "signer": "0x93F4b307b9CDaf3788660391F3cDc69006fF1CE2"
+ },
+ "oneOfTwo": {
+  "tx": "0xa519d9f9284ec700fdce45b0e1d65469b76dbaee7219731d673d81ea38934e8a",
+  "status": 0,
+  "gasUsed": "58945",
+  "expected": "revert analyst2 sig"
+ },
+ "result": "executed",
+ "tx": "0x30c62c84713e73ca9a019e8712e6700cbce83b720f7c99551bb5a895ecfe5468",
+ "amountOut": "4918622",
+ "resultSeq": 20,
+ "decisionHash": "0x9568bb657c5aecf9ff5dd986d74de65dc995c86bb0470d81d375382f580621c2",
+ "effectiveRisk": "30",
+ "mandate": "specs/mandate-v4.json",
+ "deployTx": "0x00d321c06d40fa6c3eae62d29da698d112d2c4f52a09ff864d3305301adb9582",
+ "priorAttempts": "Four earlier runs on the same guard stopped at analyst 1 before any signature: HCS analyst topic seq 9 (pollinations model mistral returned http 404, treated as reject), seq 10, 11, 12, 13 (LLM rejected the executor reasoning; the prompt then said \"reject if anything looks unsafe\"). The prompt was changed once to state the mandate and to reject only for a nameable problem, then the successful run was made. Their proposals are on the executor topic (seq 14-18). Nothing executed in those runs."
+}

@@ -1,0 +1,7 @@
+{
+ "tool": "scripts/mutate.py (own, line operator mutations + require removal)",
+ "mutants": 29,
+ "killed": 29,
+ "score": 100.0,
+ "survivors": []
+}
