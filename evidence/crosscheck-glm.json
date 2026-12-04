@@ -1,0 +1,34 @@
+{
+  "model": "glm-5.3-flash",
+  "requested": "glm-5.3-flash",
+  "via": "api.kelontongai.id (reseller; upstream operator not independently verified)",
+  "verdict": "approve",
+  "why": "Risks 30/25 (<70, within 15), price impact 0, size 0.1 WHBAR small — within mandate.",
+  "usage": {
+    "prompt_tokens": 307,
+    "completion_tokens": 77,
+    "total_tokens": 384,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": 0,
+      "audio_tokens": 0,
+      "reasoning_tokens": 38,
+      "rejected_prediction_tokens": 0,
+      "cached_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "accepted_prediction_tokens": 0,
+      "audio_tokens": 0,
+      "reasoning_tokens": 0,
+      "rejected_prediction_tokens": 0,
+      "cached_tokens": 0
+    },
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cached_tokens": 0
+  },
+  "hcsSeq": 16,
+  "hcsTx": "0.0.11725140@1796409341.291357032",
+  "decisionHash": "0x9568bb657c5aecf9ff5dd986d74de65dc995c86bb0470d81d375382f580621c2",
+  "swapTx": "0x30c62c84713e73ca9a019e8712e6700cbce83b720f7c99551bb5a895ecfe5468",
+  "note": "Advisory third reviewer run after the swap on the same inputs; not a signer. Same operator and script."
+}
