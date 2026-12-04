@@ -18,7 +18,7 @@ Regent is a swap agent on Hedera testnet. A Solidity guard holds the funds. The 
 - Guard swaps: nonce 2 `0xcb871f0f2bc35308fa94e58198d284a69ca2fa842b706a976104aa626b7c9e32`, nonce 4 `0x033ad060bc8e0b5fe16bfc0ab0caa162455248ea7ed6731979f5e17c166fe806` (0.1 WHBAR to 4,819,672 SAUCE). Nonce 1 and 3 were test runs of the signing path.
 - Six attacks that revert on chain, each with its reason (`evidence/attacks.json`): no analyst signature, agent signing as analyst, replay, minOut raised tenfold, expired analyst approval, size above the human threshold without a human.
 - `evidence/verify.json`: verifier result VERIFIED on the executor/analyst records.
-- Mutation testing (`scripts/mutate.py`, own tool, `evidence/mutation.json`): 84 of 91 mutants killed, 92.3 percent, using 28 hardhat tests. Survivors are listed, including mutants we judge equivalent (the replay check is shadowed by the nonce check, the overspend check cannot trigger because allowance equals amountIn). A later test closed the two survivors on cancelChange auth.
+- Mutation testing (`scripts/mutate.py`, own tool, `evidence/mutation.json`): 87 of 91 mutants killed, 95.6 percent, using 29 hardhat tests. This is not one full run: 84 of 91 came from a full run with 28 tests, then the 3 mutants on the pause and cancelChange auth lines were re-run one by one (`scripts/mut-one.py`) after new tests and are now killed. The other 88 results are carried over (contract unchanged); a full re-run was not repeated. Survivors are listed, including mutants we judge equivalent (the replay check is shadowed by the nonce check, the overspend check cannot trigger because allowance equals amountIn). The pause and cancelChange auth gaps are closed by tests.
 - ENS (Sepolia ENSv2): `reign-regent.eth` with an own resolver, subnames `executor.` and `analyst.`. Each agent writes only its own record. The executor wrote `reign.status` and was refused when writing `reign.guard`. Records are read back through the UniversalResolver (`ens/check.mjs`).
 - ERC-8004 identity: agentId 11606 on `0x8004A818BFB912233c491871b3d84c89A494BD9e` (Sepolia).
 
@@ -46,4 +46,6 @@ node agent2/cycle.mjs --dry          # decide without sending
 node agent2/verify.mjs               # re-check from public data
 python3 scripts/mutate.py 0 30       # mutation slice (keep slices short)
 ```
+`node scripts/mk-dashboard.mjs` builds `docs/dashboard.html`, a static page from `evidence/*.json` (verifier, swaps labelled as operator-forced, attacks, mutation). Not hosted; the repo is private.
+
 `docs/sign.html` decodes an action, recomputes its decision hash, and signs the human approval in a wallet. Keys are never in the repo.

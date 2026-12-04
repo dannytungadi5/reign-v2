@@ -1,8 +1,8 @@
 {
  "tool": "scripts/mutate.py: own line-level mutation (operator flips, require->true) over contracts/ReignGuardV3.sol, run against the hardhat suite",
  "mutants": 91,
- "killed": 84,
- "score": 92.3,
+ "killed": 87,
+ "score": 95.6,
  "survivors": [
   [
    97,
@@ -23,22 +23,7 @@
    208,
    "require(ok && r.length > 32, \"assoc call\");",
    "SURVIVED"
-  ],
-  [
-   244,
-   "require(msg.sender != admin || msg.sender == guardian, \"auth\");",
-   "SURVIVED"
-  ],
-  [
-   244,
-   "require(true, \"auth\");",
-   "SURVIVED"
-  ],
-  [
-   245,
-   "require(true, \"none\");",
-   "SURVIVED"
   ]
  ],
- "note": "Survivors are equivalent or unreachable mutants: \"replay\" is shadowed by the nonce check, \"overspend\" cannot trigger because the allowance equals amountIn, nonReentrant require(true) is masked because the hostile router is not the agent. Lines 244-245 (pause/cancel auth) are real test gaps and are listed as survivors."
+ "note": "Survivors are equivalent or unreachable mutants: replay is shadowed by the nonce check, overspend cannot trigger because the allowance equals amountIn, nonReentrant require(true) is masked because the hostile router is not the agent, and the assoc call length check. The two earlier real gaps (pause and cancelChange auth, lines 244-245) were closed by new tests and re-run individually (scripts/mut-one.py): all 3 mutants on those lines are now killed. The other 88 results are carried over from the earlier full run on the same contract (contract unchanged); a full re-run was not repeated."
 }
