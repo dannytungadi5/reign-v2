@@ -23,10 +23,15 @@
      "SURVIVED"
     ]
    ]
+  },
+  "DemoAmmT": {
+   "mutants": 6,
+   "killed": 6,
+   "note": "first pass left 3 survivors (only one swap direction and the pair check were untested); a second test closed them, then full rerun"
   }
  },
  "total": {
-  "mutants": 92,
-  "killed": 91
+  "mutants": 98,
+  "killed": 97
  }
 }
