@@ -2,6 +2,7 @@
 // KEYS=... node agent2/cycle.mjs [--dry] [--force-amount N]   (--dry: nothing is sent or logged)
 import { ethers } from 'ethers';
 import { provider, loadKeys, guardAbi, dep, T, GP, quote, hcsWrite, topics, capBytes, domain, HUMAN_T } from './lib.mjs';
+import { traceHash } from './trace.mjs';
 import { gate } from './gate.mjs'; import { fetchLiveData } from './data.mjs'; import { computeRisk } from './risk.mjs'; import { askJson } from './llm.mjs'; import { analyze } from './analyst.mjs';
 const argv = process.argv.slice(2); const fr = argv.indexOf('--force-risk'); const FORCE_RISK = fr >= 0 ? Number(argv[fr + 1]) : null; const DRY = argv.includes('--dry'); const fi = argv.indexOf('--force-amount');
 export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi + 1]) : null, humanSigFile = process.env.HUMAN_SIG_FILE } = {}) {
@@ -20,10 +21,10 @@ export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi 
     if (risk.score >= Number(riskMax)) { amount = 0n; why = 'risk ' + risk.score + ' >= limit; hold'; }
     if (amount > thr) amount = thr; if (amount > whbar) amount = 0n;
   }
-  if (amount <= 0n) { const r = await E({ t: 'hold', v: 2, riskA: risk.score, why, model }); return { ...out, result: 'hold', riskA: risk.score, why, log: r }; }
+  if (amount <= 0n) { const r = await E({ t: 'hold', v: 2, riskA: risk.score, why, model, dataA: data.source, reasoningHash: traceHash({ why, model, riskA: risk.score, dataA: data.source }) }); return { ...out, result: 'hold', riskA: risk.score, why, log: r }; }
   const qt = await quote(p, amount); const minOut = qt * 985n / 1000n;
   const now = BigInt((await p.getBlock('latest')).timestamp);
-  const action = { router: T.ROUTER, tokenIn: T.WHBAR, tokenOut: T.SAUCE, fee: 3000, amountIn: amount, minOut, riskScore: BigInt(risk.score), reasoningHash: ethers.keccak256(ethers.toUtf8Bytes(why)), nonce, deadline: now + 900n };
+  const action = { router: T.ROUTER, tokenIn: T.WHBAR, tokenOut: T.SAUCE, fee: 3000, amountIn: amount, minOut, riskScore: BigInt(risk.score), reasoningHash: traceHash({ why, model, riskA: risk.score, dataA: data.source }), nonce, deadline: now + 900n };
   const dh = await g.decisionHash(action);
   const prop = await E({ t: 'proposal', v: 2, nonce: Number(nonce), decisionHash: dh, amountIn: amount.toString(), minOut: minOut.toString(), riskA: risk.score, dataA: data.source, model, why });
   const proposal = { action: { ...action, amountIn: amount.toString(), minOut: minOut.toString(), riskScore: risk.score }, decisionHash: dh, reasoning: why, crossRef: { seq: prop.seq } };

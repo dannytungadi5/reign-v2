@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "local mandate file hash == guard.mandateHash",
+      "ok": true,
+      "detail": "0x50d01fdc9c"
+    },
+    {
+      "name": "executor chain intact",
+      "ok": true,
+      "detail": "13 msgs"
+    },
+    {
+      "name": "analyst chain intact",
+      "ok": true,
+      "detail": "8 msgs"
+    },
+    {
+      "name": "genesis executor binds mandate+guard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "genesis analyst binds mandate+guard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result seq 3 (tx 0xcb871f0f...)",
+      "ok": true,
+      "detail": "note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)"
+    },
+    {
+      "name": "result seq 6 (tx 0x033ad060...)",
+      "ok": true,
+      "detail": "note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)"
+    },
+    {
+      "name": "result seq 13 (tx 0x91f8c483...)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hold seq 9 bound to its reasoning and reviewed by the analyst",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "results": [
+    {
+      "seqE": 3,
+      "tx": "0xcb871f0f2bc35308fa94e58198d284a69ca2fa842b706a976104aa626b7c9e32",
+      "ok": true,
+      "notes": [
+        "note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)"
+      ],
+      "analystSigner": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+      "reasoningBound": false,
+      "reasoningHash": "0x2f60c89932844cf939a78a56371683290f2a5495b2270dccb8026d93b67f8fbf",
+      "amountIn": "10000000",
+      "amountOut": "4820725",
+      "riskA": 39,
+      "riskB": 25,
+      "humanApproved": false
+    },
+    {
+      "seqE": 6,
+      "tx": "0x033ad060bc8e0b5fe16bfc0ab0caa162455248ea7ed6731979f5e17c166fe806",
+      "ok": true,
+      "notes": [
+        "note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)"
+      ],
+      "analystSigner": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+      "reasoningBound": false,
+      "reasoningHash": "0x2f60c89932844cf939a78a56371683290f2a5495b2270dccb8026d93b67f8fbf",
+      "amountIn": "10000000",
+      "amountOut": "4819672",
+      "riskA": 38,
+      "riskB": 25,
+      "humanApproved": false
+    },
+    {
+      "seqE": 13,
+      "tx": "0x91f8c4830d51993f909a816b7b64c52b3fce363e8fc85679263e216e06f26ecd",
+      "ok": true,
+      "notes": [],
+      "analystSigner": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+      "reasoningBound": true,
+      "reasoningHash": "0x8119787ccc2833bdaac7620d9d1d2063054bb06b8ebd18928cad1e76c5cd49b4",
+      "amountIn": "10000000",
+      "amountOut": "4918674",
+      "riskA": 30,
+      "riskB": 25,
+      "humanApproved": false
+    }
+  ],
+  "verified": true,
+  "guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "at": "2026-12-04T18:05:52.252Z"
+}
