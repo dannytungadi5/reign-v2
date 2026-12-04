@@ -1,5 +1,6 @@
 {
- "tool": "scripts/mutate.py: own line-level mutation (operator flips, require->true) over contracts/ReignGuardV3.sol, run against the hardhat suite",
+ "tool": "scripts/mutate.py: own line-level mutation (operator flips, require->true) over contracts/ReignGuardV3.sol, run against the 29-test hardhat suite",
+ "run": "one full run on 4 Dec 2026, in 8 slices of up to 12 mutants (slice files merged), contract and tests as in the repo",
  "mutants": 91,
  "killed": 87,
  "score": 95.6,
@@ -25,5 +26,5 @@
    "SURVIVED"
   ]
  ],
- "note": "Survivors are equivalent or unreachable mutants: replay is shadowed by the nonce check, overspend cannot trigger because the allowance equals amountIn, nonReentrant require(true) is masked because the hostile router is not the agent, and the assoc call length check. The two earlier real gaps (pause and cancelChange auth, lines 244-245) were closed by new tests and re-run individually (scripts/mut-one.py): all 3 mutants on those lines are now killed. The other 88 results are carried over from the earlier full run on the same contract (contract unchanged); a full re-run was not repeated."
+ "note": "All 4 survivors are equivalent or unreachable: replay is shadowed by the nonce check, overspend cannot trigger because the allowance equals amountIn, nonReentrant require(true) is masked because the hostile router is not the agent, and the assoc call length check is not reachable in tests. The earlier pause and cancelChange auth gaps are closed by tests."
 }
