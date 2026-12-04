@@ -18,6 +18,6 @@ const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <h2>Guarded swaps (operator-forced)</h2><table><tr><th>Tx</th><th>In</th><th>Out</th><th>Risk agent / analyst</th><th>Human signed</th><th>Verifier</th></tr>${swaps}</table>
 <h2>Attacks refused on chain (${a.attacks.length})</h2><table><tr><th>Attack</th><th>Revert reason</th><th>Tx</th></tr>${atk}</table>
 <h2>Mutation testing: ${m.killed}/${m.mutants} killed (${m.score}%)</h2><p>${esc(m.note)}</p><table><tr><th>Line</th><th>Surviving mutant</th></tr>${surv}</table>
-<p>HCS topics: executor 0.0.11725231, analyst 0.0.11725233. ENS (Sepolia): reign-regent.eth. ERC-8004 agentId 11606.</p>`;
+<p><b>Tachi:</b> Regent is not deployed on Tachi. The Tachi leg is v1 (Reign). Reasons: the guard needs 2,248,499 gas to deploy and Tachi caps one EVM call at 1,000,000 gas; it also uses Hedera-only precompiles (HTS association).</p><p>HCS topics: executor 0.0.11725231, analyst 0.0.11725233. ENS (Sepolia): reign-regent.eth. ERC-8004 agentId 11606.</p>`;
 fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html);
 console.log('ok', html.length);
