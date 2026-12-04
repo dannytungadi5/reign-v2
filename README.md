@@ -195,3 +195,10 @@ python3 scripts/mutate.py 0 30       # mutation slice (keep slices short)
 `node scripts/mk-dashboard.mjs` builds `docs/dashboard.html`, a static page from `evidence/*.json` (verifier, swaps labelled as operator-forced, attacks, mutation). Not hosted; the repo is private.
 
 `docs/sign.html` decodes an action, recomputes its decision hash, and signs the human approval in a wallet. Keys are never in the repo.
+
+## Reasoning bound to the HCS record (branch idea2-trace-binding)
+
+`reasoningHash` in the signed action is now the keccak256 of a canonical reasoning record (`why`, `model`, `riskA`, `dataA`; `agent2/trace.mjs`) that the executor also publishes on its HCS topic. The analyst signs the action hash that contains it and the guard rejects any change. `agent2/verify.mjs` recomputes the hash from the public HCS message and compares it with the executed calldata. The contract cannot read HCS; the binding is hash plus an off-chain re-check by anyone.
+- Natural HOLD (5 Dec 02:03 WITA): the executor chose HOLD by itself (risk 47, drawdown flag), HCS topic E seq 9, tx `0.0.11725082@1796407407.304019200`; the analyst logged an agree review on topic A (`agent2/review-hold.mjs`, seq 6); the verifier confirms the hash and the review. First autonomous decision is "not acting, the analyst agrees". Not autonomous trading. A HOLD moves no funds, so the review is an HCS log, not an EIP-712 signature.
+- One swap with bound reasoning: tx `0x91f8c4830d51993f909a816b7b64c52b3fce363e8fc85679263e216e06f26ecd`, 0.1 WHBAR to 4,918,674 SAUCE, HCS proposal seq 12, result seq 13, verifier PASS with `reasoningBound: true` (`evidence/verify-trace.json`). This swap was operator-triggered: amount forced (`--force-amount`) and the executor risk forced to 30 (`--force-risk`), because the first attempt (risk 47 vs analyst 25) was correctly rejected by the analyst for score divergence (HCS seq 11). It shows the binding, not market judgement.
+- The two earlier swaps keep their label hashes; the verifier marks them as legacy, not bound.

@@ -1,6 +1,7 @@
 // verify v2: no keys needed. node agent2/verify.mjs [--json-out file]   exit 0 = verified, 1 = a check failed, 2 = could not check
 import { ethers } from 'ethers'; import fs from 'fs';
 import { provider, guardAbi, dep, topics, readTopic, verifyChain, domain, ANALYST_T, path as swapPath, T } from './lib.mjs';
+import { traceHash } from './trace.mjs';
 import { mandateHashLocal } from './gate.mjs';
 const jo = process.argv.indexOf('--json-out'); const rep = { checks: [], results: [] };
 const chk = (name, ok, detail = '') => { rep.checks.push({ name, ok: !!ok, detail }); console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? '  ' + detail : '')); return !!ok; };
@@ -25,6 +26,8 @@ try {
       if (!ev) bad('no ActionExecuted event'); else {
         const call = iface.parseTransaction({ data: tx.data }); const a = call.args[0].toObject();
         const dh = await g.decisionHash(a); if (dh !== o.decisionHash || ev.args.decisionHash !== o.decisionHash) bad('decisionHash mismatch between log, calldata and event');
+        // reasoning binding: the signed action's reasoningHash must equal the hash of the reasoning record published on HCS (topic E proposal)
+        if (prop) { const th = traceHash({ why: prop.why, model: prop.model, riskA: prop.riskA, dataA: prop.dataA }); r.reasoningBound = th === a.reasoningHash; r.reasoningHash = a.reasoningHash; if (!r.reasoningBound) r.notes.push('note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)'); }
         const params = { path: swapPath(), recipient: dep.guard, deadline: a.deadline, amountIn: a.amountIn, amountOutMinimum: a.minOut };
         const rIface = new ethers.Interface(['function exactInput((bytes path,address recipient,uint256 deadline,uint256 amountIn,uint256 amountOutMinimum) params) returns (uint256)']);
         const cdh = ethers.keccak256(rIface.encodeFunctionData('exactInput', [params])); if (cdh !== ev.args.calldataHash) bad('calldataHash does not match the recomputed router call (recipient = guard)');
@@ -34,6 +37,12 @@ try {
       }
     }
     chk(`result seq ${m.seq} (tx ${o.tx.slice(0, 10)}...)`, r.ok, r.notes.join('; ')); rep.results.push(r);
+  }
+  for (const m of E) { // traced HOLD decisions: reasoning record hashes to the published reasoningHash and the analyst logged a review
+    const o = JSON.parse(m.raw); if (o.t !== 'hold' || !o.reasoningHash) continue; const notes = [];
+    if (traceHash({ why: o.why, model: o.model, riskA: o.riskA, dataA: o.dataA }) !== o.reasoningHash) notes.push('reasoningHash does not match the record');
+    const rv = A.map((x) => JSON.parse(x.raw)).find((x) => x.t === 'hold-review' && x.crossRef?.seq === m.seq && x.reasoningHash === o.reasoningHash); if (!rv) notes.push('no analyst hold-review'); else if (rv.verdict !== 'agree') notes.push('analyst did not agree');
+    chk(`hold seq ${m.seq} bound to its reasoning and reviewed by the analyst`, notes.length === 0, notes.join('; '));
   }
   rep.verified = rep.checks.every((c) => c.ok); rep.guard = dep.guard; rep.at = new Date().toISOString();
   if (jo >= 0) fs.writeFileSync(process.argv[jo + 1], JSON.stringify(rep, null, 2));
