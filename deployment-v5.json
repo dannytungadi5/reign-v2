@@ -1,0 +1,17 @@
+{
+  "guard": "0x970A73629e3CAEf33aE3b0F15B5ff1Cb29d30407",
+  "mandateHash": "0x4dc6e4f5d6444bb9ae39ab163de036baf91fb2fc2b2c43630dae756e984bb305",
+  "deployTx": "0x69b64e7a740aa66cb46cc7819139169f853b5614998e904a4ee76ac193400f13",
+  "assocWHBAR": {
+    "tx": "0x40942e8d590054dedbc06ced8e9c74d87252de7ad995eedb213b7297006f97b4",
+    "gas": "732932"
+  },
+  "assocSAUCE": {
+    "tx": "0xc02d7dd35f3b5b5af115c0ab426e0459f17870ca3d06377495e994362de113ae",
+    "gas": "732944"
+  },
+  "wrap1": {
+    "tx": "0xc30316e1e31524cf6348d6952dcf25923285ee94a68a64ccc38ef75ec692ffbf",
+    "gas": "76273"
+  }
+}
