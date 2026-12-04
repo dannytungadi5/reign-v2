@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent: verify a guard transaction</title>
+<style>body{font:16px system-ui;max-width:820px;margin:1rem auto;padding:0 1rem}code{background:#f4f4f4;padding:1px 4px;word-break:break-all}table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}.p{color:#0a7a2f;font-weight:700}.f{color:#b00020;font-weight:700}.i{color:#666;font-weight:700}input{width:100%;font:14px monospace;padding:6px}</style>
+<h2>Regent: verify a guard transaction (Hedera testnet)</h2>
+<p>Paste the hash of an <code>execute</code> transaction on the Regent guard. This page runs in your browser, holds no keys and sends nothing: it reads the public Hedera JSON-RPC and mirror node and re-checks the chain <b>action, analyst signature, HCS reasoning trace, result</b>. It checks what the public data can show. It does not prove the analyst or executor is wise, and the contract cannot read HCS: the reasoning binding is a hash that this page recomputes.</p>
+<p><input id="tx" placeholder="0x... transaction hash"><br><button onclick="run()">Verify</button> Examples: <a href="#0x91f8c4830d51993f909a816b7b64c52b3fce363e8fc85679263e216e06f26ecd">trace-bound swap</a> | <a href="#0xcb871f0f2bc35308fa94e58198d284a69ca2fa842b706a976104aa626b7c9e32">earlier swap (legacy hash)</a></p>
+<table id="out"></table><p id="sum"></p>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script>
+const GUARD='0x481430d245BDC0C5Fc379F7D23B2a582622b538A', RPC='https://testnet.hashio.io/api', MIRROR='https://testnet.mirrornode.hedera.com/api/v1', TE='0.0.11725231', TA='0.0.11725233', CHAIN=296;
+const ABI=['function execute((address router,address tokenIn,address tokenOut,uint24 fee,uint256 amountIn,uint256 minOut,uint256 riskScore,bytes32 reasoningHash,uint256 nonce,uint256 deadline) a,uint256 analystRisk,uint256 analystExpiry,bytes analystSig,uint256 humanExpiry,bytes humanSig)','event ActionExecuted(uint256 indexed nonce,bytes32 indexed decisionHash,address router,address tokenIn,address tokenOut,uint256 amountIn,uint256 amountOut,uint256 effectiveRisk,bytes32 calldataHash,address analyst,bool humanApproved)','function analyst() view returns (address)'];
+const I=new ethers.Interface(ABI), $=id=>document.getElementById(id); let bad=0;
+const row=(k,name,detail)=>{ if(k==='f')bad++; $('out').insertAdjacentHTML('beforeend',`<tr><td class="${k}">${k==='p'?'PASS':k==='f'?'FAIL':'INFO'}</td><td>${name}<br><small>${detail||''}</small></td></tr>`); };
+const rpc=async(m,p)=>{const r=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})}); const j=await r.json(); if(j.error)throw new Error(j.error.message); return j.result;};
+async function topic(t){ let url=`${MIRROR}/topics/${t}/messages?limit=100&order=asc`, out=[]; while(url){ const j=await (await fetch(url)).json(); for(const m of j.messages||[]) out.push({seq:+m.sequence_number,raw:Uint8Array.from(atob(m.message),c=>c.charCodeAt(0))}); url=j.links&&j.links.next?'https://testnet.mirrornode.hedera.com'+j.links.next:null;} return out; }
+const sha=async b=>'0x'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function chainOk(M){ try{ if(JSON.parse(new TextDecoder().decode(M[0].raw)).t!=='genesis')return false; for(let i=1;i<M.length;i++){ if(M[i].seq!==M[i-1].seq+1)return false; if(JSON.parse(new TextDecoder().decode(M[i].raw)).prevHash!==await sha(M[i-1].raw))return false;} return true;}catch(e){return false;} }
+const traceHash=o=>ethers.keccak256(ethers.toUtf8Bytes(JSON.stringify({why:String(o.why),model:String(o.model),riskA:Number(o.riskA),dataA:String(o.dataA)})));
+async function run(){ $('out').innerHTML=''; $('sum').textContent=''; bad=0; const h=$('tx').value.trim(); if(!/^0x[0-9a-fA-F]{64}$/.test(h)){row('f','Not a transaction hash');return;}
+ try{
+  const [tx,rc]=await Promise.all([rpc('eth_getTransactionByHash',[h]),rpc('eth_getTransactionReceipt',[h])]);
+  if(!tx||!rc){row('f','Transaction found on the Hedera JSON-RPC');return;}
+  row(tx.to&&tx.to.toLowerCase()===GUARD.toLowerCase()?'p':'f','Sent to the Regent guard',`to ${tx.to}, guard ${GUARD}`);
+  row(rc.status==='0x1'?'p':'f','Transaction succeeded on chain',`block ${parseInt(rc.blockNumber,16)}, gas ${parseInt(rc.gasUsed,16)}`);
+  const call=I.parseTransaction({data:tx.input}); if(!call||call.name!=='execute'){row('f','Call is guard.execute');return;}
+  const a=call.args[0], an={risk:call.args[1],exp:call.args[2],sig:call.args[3],humanSig:call.args[5]};
+  row('i','Action',`swap ${a.amountIn} of ${a.tokenIn} to ${a.tokenOut} via ${a.router}, minOut ${a.minOut}, executor risk ${a.riskScore}, nonce ${a.nonce}`);
+  const enc=ethers.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint24','uint256','uint256','uint256','bytes32','uint256','uint256'],[ethers.keccak256(ethers.toUtf8Bytes('reign.regent.action.v3')),CHAIN,GUARD,a.router,a.tokenIn,a.tokenOut,a.fee,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline]);
+  const dh2=ethers.keccak256(enc);
+  const logs=rc.logs.filter(l=>l.address.toLowerCase()===GUARD.toLowerCase()).map(l=>{try{return I.parseLog(l);}catch(e){return null;}}).filter(Boolean).find(x=>x.name==='ActionExecuted');
+  if(!logs){row('f','ActionExecuted event emitted by the guard');return;}
+  row(logs.args.decisionHash===dh2?'p':'f','Decision hash recomputed from the calldata equals the one the guard logged',dh2);
+  row('i','Result',`amountOut ${logs.args.amountOut}, human approval used: ${logs.args.humanApproved}`);
+  const guardAnalyst=ethers.getAddress('0x'+(await rpc('eth_call',[{to:GUARD,data:I.encodeFunctionData('analyst')},'latest'])).slice(26));
+  const rec=ethers.verifyTypedData({name:'ReignGuardV3',version:'3',chainId:CHAIN,verifyingContract:GUARD},{AnalystApproval:[{name:'decisionHash',type:'bytes32'},{name:'riskScore',type:'uint256'},{name:'expiry',type:'uint256'}]},{decisionHash:dh2,riskScore:an.risk,expiry:an.exp},an.sig);
+  row(rec===guardAnalyst?'p':'f','Analyst EIP-712 signature over this exact decision recovers to the guard\'s analyst address',`recovered ${rec}, guard.analyst() ${guardAnalyst}`);
+  const [E,A]=await Promise.all([topic(TE),topic(TA)]);
+  row((await chainOk(E))?'p':'f','HCS executor topic hash chain intact',`${TE}, ${E.length} messages`); row((await chainOk(A))?'p':'f','HCS analyst topic hash chain intact',`${TA}, ${A.length} messages`);
+  const dec=M=>M.map(m=>{try{return {seq:m.seq,o:JSON.parse(new TextDecoder().decode(m.raw))};}catch(e){return null;}}).filter(Boolean);
+  const EE=dec(E), AA=dec(A);
+  const prop=EE.find(x=>x.o.t==='proposal'&&x.o.decisionHash===dh2), res=EE.find(x=>x.o.t==='result'&&x.o.tx&&x.o.tx.toLowerCase()===h.toLowerCase()), ana=AA.find(x=>x.o.t==='analysis'&&x.o.decisionHash===dh2);
+  row(prop?'p':'f','Executor proposal for this decision hash on HCS',prop?`seq ${prop.seq}`:'none');
+  row(ana&&ana.o.verdict==='approve'&&ana.o.sig===an.sig?'p':'f','Analyst approval on HCS carries the same signature that the contract accepted',ana?`seq ${ana.seq}`:'none');
+  row(res?'p':'f','Result logged on HCS with this tx hash',res?`seq ${res.seq}`:'none');
+  if(prop){ const th=traceHash(prop.o); if(th===a.reasoningHash) row('p','reasoningHash in the signed action equals the hash of the reasoning record on HCS',`why: ${prop.o.why} | model ${prop.o.model}`); else row('i','reasoningHash is not the hash of an HCS record (legacy label hash, from before the binding)',`signed ${a.reasoningHash}`); }
+  $('sum').innerHTML=bad?`<b class="f">${bad} check(s) FAILED</b>`:'<b class="p">All checks passed.</b> This shows the chain of action, signature and trace is consistent. It does not show the decision was wise.';
+ }catch(e){row('f','Could not complete the check',String(e.message||e).slice(0,200));}}
+if(location.hash.length>10){$('tx').value=location.hash.slice(1);run();}
+addEventListener('hashchange',()=>{if(location.hash.length>10){$('tx').value=location.hash.slice(1);run();}});
+</script>
