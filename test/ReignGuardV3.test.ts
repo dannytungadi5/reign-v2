@@ -211,3 +211,84 @@ describe("ReignGuardV3", function () {
     const f = await fx(); await expect(f.guard.associate(f.outsider.address)).to.be.revertedWith("token");
   });
 });
+
+// Boundary and governance tests added after mutation testing (scripts/mutate.py) showed which checks had no test.
+describe("ReignGuardV3 boundaries", function () {
+  it("limits are inclusive: amountIn == maxPerAction, minOut == amountOut, divergence == max, risk just under the threshold", async () => {
+    const f = await fx();
+    const m = await mk(f, { a: { amountIn: THRESH, minOut: THRESH, riskScore: 20n }, analystRisk: 20n + DIV });
+    await expect(run(f, m)).to.emit(f.guard, "ActionExecuted"); // minOut == amountOut (1:1 mock), divergence == 15
+    const m2 = await mk(f, { a: { amountIn: 400_000n, minOut: 390_000n, riskScore: 69n }, analystRisk: 69n });
+    await expect(run(f, m2)).to.emit(f.guard, "ActionExecuted"); // risk 69 < 70
+    const m3 = await mk(f, { a: { amountIn: 400_000n, minOut: 390_000n, riskScore: 70n }, analystRisk: 70n });
+    await expect(run(f, m3)).to.be.revertedWith("risk"); // 70 is not below 70
+    const m4 = await mk(f, { a: { amountIn: MAX_ACTION, minOut: MAX_ACTION }, humanSigner: undefined });
+    await expect(run(f, m4, f.agent, m4.hSig)).to.emit(f.guard, "ActionExecuted"); // exactly maxPerAction with human approval
+  });
+  it("expiry is inclusive at the block timestamp, and a human approval can expire", async () => {
+    const f = await fx(); const m = await mk(f);
+    await time.setNextBlockTimestamp(m.exp); // block time == analyst expiry: still valid
+    await expect(run(f, m)).to.emit(f.guard, "ActionExecuted");
+    const big = await mk(f, { a: { amountIn: 800_000n, minOut: 790_000n } });
+    const hs = big.hSig; const stale = { ...big, hExp: BigInt(await time.latest()) - 1n };
+    await expect(run(f, stale, f.agent, hs)).to.be.revertedWith("human expired");
+    const big2 = await mk(f, { a: { amountIn: 800_000n, minOut: 790_000n } });
+    await time.setNextBlockTimestamp(big2.hExp);
+    await expect(run(f, big2, f.agent, big2.hSig)).to.emit(f.guard, "ActionExecuted");
+  });
+  it("window edge: a spend exactly 24 hours of buckets old still counts, 25 does not", async () => {
+    const f = await fx(); const o = (n: bigint) => ({ a: { amountIn: n, minOut: n - 10_000n } });
+    const start = Math.floor((await time.latest()) / 3600) * 3600 + 3600;
+    await time.increaseTo(start + 5);
+    for (let i = 0; i < 5; i++) await run(f, await mk(f, o(500_000n))); // fill 2.5M in hour h
+    expect(await f.guard.spentInWindow()).to.equal(2_500_000n);
+    await time.increaseTo(start + 24 * 3600 + 5); // h+24: still inside
+    await expect(run(f, await mk(f, o(100_000n)))).to.be.revertedWith("daily");
+    expect(await f.guard.spentInWindow()).to.equal(2_500_000n);
+    await time.increase(3600); // h+25: outside
+    expect(await f.guard.spentInWindow()).to.equal(0n);
+    await expect(run(f, await mk(f, o(100_000n)))).to.emit(f.guard, "ActionExecuted");
+    expect(await f.guard.spentInWindow()).to.equal(100_000n);
+  });
+  it("one empty bucket does not hide others (bucket hour 0 is skipped, real buckets are summed)", async () => {
+    const f = await fx(); const o = (n: bigint) => ({ a: { amountIn: n, minOut: n - 10_000n } });
+    await run(f, await mk(f, o(300_000n))); await time.increase(3600); await run(f, await mk(f, o(200_000n)));
+    expect(await f.guard.spentInWindow()).to.equal(500_000n);
+  });
+  it("governance: kind range, admin-only unpause and execute, exact eta, auth for pause, associate failure reason", async () => {
+    const f = await fx(); const ta = await f.tin.getAddress();
+    await expect(f.guard.connect(f.admin).scheduleChange(0, ta, 0)).to.be.revertedWith("kind");
+    await expect(f.guard.connect(f.admin).scheduleChange(5, ta, 0)).to.be.revertedWith("kind");
+    await expect(f.guard.connect(f.admin).scheduleChange(4, ta, 0)).to.not.be.reverted;
+    const seq = await f.guard.changeSeq(); const id = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["uint8", "address", "uint24", "uint256"], [4, ta, 0, seq]));
+    await expect(f.guard.connect(f.outsider).executeChange(id, 4, ta, 0, seq)).to.be.revertedWith("admin");
+    const eta = await f.guard.pendingEta(id);
+    await time.setNextBlockTimestamp(eta - 1n);
+    await expect(f.guard.connect(f.admin).executeChange(id, 4, ta, 0, seq)).to.be.revertedWith("too early");
+    await time.setNextBlockTimestamp(eta);
+    await expect(f.guard.connect(f.admin).executeChange(id, 4, ta, 0, seq)).to.emit(f.guard, "ChangeExecuted");
+    await expect(f.guard.connect(f.admin).executeChange(id, 4, ta, 0, seq)).to.be.revertedWith("none"); // consumed
+    await expect(f.guard.connect(f.admin).pause()).to.not.be.reverted; // admin may pause too
+    await expect(f.guard.connect(f.agent).pause()).to.be.revertedWith("auth"); // the operator key may not
+    await expect(f.guard.connect(f.agent).unpause()).to.be.revertedWith("admin");
+    await expect(f.guard.associate(ta)).to.be.revertedWith("assoc call"); // no HTS precompile on hardhat
+  });
+  it("constructor refuses every zero role", async () => {
+    const [a, b, c, d, e] = await ethers.getSigners(); const G = await ethers.getContractFactory("ReignGuardV3");
+    const z = ethers.ZeroAddress;
+    const base = { tokens: [], routers: [], fees: [], agent: a.address, analyst: b.address, humanSigner: c.address, admin: d.address, guardian: e.address, mandateHash: MANDATE, maxPerAction: 10n, maxPerDay: 20n, approvalThreshold: 5n, riskThreshold: 70n, maxScoreDivergence: 15n, minDelay: 600n, wrappedHbar: a.address };
+    for (const k of ["agent", "analyst", "humanSigner", "admin", "guardian"]) await expect(G.deploy({ ...base, [k]: z })).to.be.revertedWith("zero role");
+    await expect(G.deploy(base)).to.not.be.reverted;
+  });
+  it("limit relations are exact: maxPerDay == maxPerAction is allowed, 9 < 10 refused, approvalThreshold == maxPerAction is allowed, deadline is inclusive", async () => {
+    const [a, b, c, d, e] = await ethers.getSigners(); const G = await ethers.getContractFactory("ReignGuardV3");
+    const base = { tokens: [], routers: [], fees: [], agent: a.address, analyst: b.address, humanSigner: c.address, admin: d.address, guardian: e.address, mandateHash: MANDATE, maxPerAction: 10n, maxPerDay: 20n, approvalThreshold: 5n, riskThreshold: 70n, maxScoreDivergence: 15n, minDelay: 600n, wrappedHbar: a.address };
+    await expect(G.deploy({ ...base, maxPerDay: 10n })).to.not.be.reverted; await expect(G.deploy({ ...base, maxPerDay: 9n })).to.be.revertedWith("limits");
+    await expect(G.deploy({ ...base, maxPerAction: 0n })).to.be.revertedWith("limits");
+    await expect(G.deploy({ ...base, approvalThreshold: 10n })).to.not.be.reverted;
+    await expect(G.deploy({ ...base, approvalThreshold: 11n })).to.be.revertedWith("limits");
+    const f = await fx(); const m = await mk(f, { a: { deadline: BigInt(await time.latest()) + 100n } });
+    await time.setNextBlockTimestamp(m.a.deadline); // block time == deadline: still valid
+    await expect(run(f, m)).to.emit(f.guard, "ActionExecuted");
+  });
+});
