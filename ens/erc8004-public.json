@@ -1,0 +1,29 @@
+{
+  "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "agentId": "11606",
+  "owner": "0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB",
+  "tx": "0x6f5aca4eac79bdf79221b923cf9534b5164c18ee7af01a4cb6cf20adfc96dbcd",
+  "uriKind": "data-uri",
+  "card": {
+    "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+    "name": "Regent (reign-regent.eth)",
+    "description": "Executor agent whose every swap is built by its guard contract and signed off by an independent analyst. Hedera testnet guard 0x481430d245BDC0C5Fc379F7D23B2a582622b538A. Verify with agent2/verify.mjs.",
+    "services": [
+      {
+        "name": "ENS",
+        "endpoint": "reign-regent.eth",
+        "version": "v2"
+      },
+      {
+        "name": "HCS-executor",
+        "endpoint": "0.0.11725231"
+      },
+      {
+        "name": "HCS-analyst",
+        "endpoint": "0.0.11725233"
+      }
+    ],
+    "active": true,
+    "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd"
+  }
+}

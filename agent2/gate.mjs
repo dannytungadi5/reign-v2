@@ -1,5 +1,6 @@
 // Anchor gate: the agent refuses to act unless every anchor agrees. An unreadable anchor is a refusal, same as a mismatch.
 import { ethers } from 'ethers'; import fs from 'fs';
+import { ensText, ensInfo } from './ens.mjs';
 import { mandate, dep, topics, provider, guardAbi, readTopic, verifyChain } from './lib.mjs';
 export const mandateHashLocal = () => ethers.keccak256(fs.readFileSync(new URL('../specs/mandate-v2.json', import.meta.url)));
 export async function gate() {
@@ -10,6 +11,7 @@ export async function gate() {
     const onchain = await g.mandateHash();
     add('guard.mandateHash == dep file', onchain.toLowerCase() === dep.mandateHash.toLowerCase(), onchain);
     add('local mandate file hash == guard.mandateHash', local.toLowerCase() === onchain.toLowerCase(), local);
+    try { const [em, eg] = await Promise.all([ensText(ensInfo.name, 'reign.mandateHash'), ensText(ensInfo.name, 'reign.guard')]); add('ENS reign.mandateHash == guard.mandateHash', em.toLowerCase() === onchain.toLowerCase(), ensInfo.name); add('ENS reign.guard == deployed guard', eg.toLowerCase() === dep.guard.toLowerCase(), ''); } catch (e) { add('ENS anchor readable', false, String(e.message).slice(0, 80)); }
     add('guard not paused', !(await g.paused()), '');
     for (const [n, topic] of [['executor', topics.topicExecutor], ['analyst', topics.topicAnalyst]]) {
       const msgs = await readTopic(topic); const g0 = JSON.parse(msgs[0].raw.toString());
