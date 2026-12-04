@@ -1,0 +1,21 @@
+{
+  "guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+  "deployTx": "0x0e7bb0614cfc5428f332ae966f9def80a1bdebee1ca87146629c63127e855c8f",
+  "assocWHBAR": {
+    "tx": "0xe50097722cf45dbadb4dc96921eae64854a99b1d20ce97852d7f9ae2e293788d",
+    "gas": "732888"
+  },
+  "assocSAUCE": {
+    "tx": "0x7f180a6de9a52a36b47d4f8aff2a5afc58ee75eae6955bd636e1dc6bb94f8e99",
+    "gas": "732900"
+  },
+  "wrap1": {
+    "tx": "0x799eef357ea4836dc5aa5492a665e26d4392315c46019278d7e6be44424f30e8",
+    "gas": "76229"
+  },
+  "genesis": {
+    "executor": "0.0.11725082@1796371102.721155133",
+    "analyst": "0.0.11725082@1796371101.188192568"
+  }
+}
