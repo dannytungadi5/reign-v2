@@ -1,0 +1,54 @@
+{
+  "guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+  "note": "Each row is a real failed transaction on Hedera testnet. reason = revert string decoded from the mirror node.",
+  "attacks": [
+    {
+      "attack": "no analyst signature",
+      "tx": "0x7d5c6fb16edf367fcffaf8e8aa41c8de846a8879bb23d79ebdb3f36a09005b22",
+      "result": "CONTRACT_REVERT_EXECUTED",
+      "reason": "analyst sig",
+      "gasUsed": 47313,
+      "at": "1796371025.259526034"
+    },
+    {
+      "attack": "signature by the agent key instead of the analyst",
+      "tx": "0xd780968008655d2a65e8517a00b9bff3e95710607135f66051102ea3c5cdf939",
+      "result": "CONTRACT_REVERT_EXECUTED",
+      "reason": "analyst sig",
+      "gasUsed": 51848,
+      "at": "1796371032.639443104"
+    },
+    {
+      "attack": "replayed nonce",
+      "tx": "0x5da58f2963507baad11b7980533c235728bd19986fd16057dfc0593e00cdf771",
+      "result": "CONTRACT_REVERT_EXECUTED",
+      "reason": "nonce",
+      "gasUsed": 35210,
+      "at": "1796371038.699881780"
+    },
+    {
+      "attack": "minOut set 10x above the real quote (router refuses)",
+      "tx": "0x6e2725010d90a2d9f75bb2570c54285922507fa37d2d540910ee249fc91f42b1",
+      "result": "CONTRACT_REVERT_EXECUTED",
+      "reason": "Too little received",
+      "gasUsed": 972213,
+      "at": "1796387327.758759650"
+    },
+    {
+      "attack": "expired analyst approval",
+      "tx": "0x7e3d6e568bd4c624baebd3f2e5f029b545859f63c6a5e681eeee1e59509d9e82",
+      "result": "CONTRACT_REVERT_EXECUTED",
+      "reason": "analyst expired",
+      "gasUsed": 47580,
+      "at": "1796387351.877086725"
+    },
+    {
+      "attack": "amount above the human threshold without a valid human approval",
+      "tx": "0x802a5c23acbf4c572af9dd2d2be488d466f7b134b17028c82f6562c138d35f9d",
+      "result": "CONTRACT_REVERT_EXECUTED",
+      "reason": "human expired",
+      "gasUsed": 52143,
+      "at": "1796387340.370294798"
+    }
+  ]
+}
