@@ -111,7 +111,7 @@ Pool seeded with 1,000,000 of each token (txs in `tachi/deployment-tachi2-amm.js
 | Call | Tx | Receipt | Result |
 |---|---|---|---|
 | swap 1,000 A, minOut = quote | `9ee10996ecbdad132b1858a2292e8d7fb0cd6abaf427b1f88a68fc442c6e0a41` | status 1, gas 230,107 | received 996 B (quote 996) |
-| swap 100,000 A, minOut = fresh quote | `7fd103988d521126d73cfd279e6276e945a3776d0882b8e4abf699ecd49d4dce` | status 1, gas 175,666 | received 90,488 B: price impact visible (a 100x bigger trade got 90.9 B per 100 A instead of 99.6 B) |
+| swap 100,000 A, minOut = fresh quote | `7fd103988d521126d73cfd279e6276e945a3776d0882b8e4abf699ecd49d4dce` | status 1, gas 175,666 | received 90,488 B: price impact visible (a 100x bigger trade got 90.5 B per 100 A instead of 99.6 B) |
 | swap 100,000 A, minOut from a stale quote | `2a269e07c29250bd33bc3aa94dea0d4bf7322f2eab0b1a0da955e104e4b4e1f3` | status 0, gas 194,638 | guard Fail(14): the pool had moved after swap 1. This was our script's stale quote, not an attack, and shows real slippage being refused |
 | swap 100,000 A, minOut 99,000 (above what the pool pays) | `a77450301833d5380bb128f145ed515b76a23e13eb7b59d26f24e54af08a2281` | status 0, gas 194,613 | guard Fail(14): this proves the guard slippage floor on chain |
 
