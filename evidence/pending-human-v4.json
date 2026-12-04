@@ -1,0 +1,41 @@
+{
+  "guard": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313",
+  "chainId": 296,
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "action": {
+    "router": "0x0000000000000000000000000000000000159398",
+    "tokenIn": "0x0000000000000000000000000000000000003aD2",
+    "tokenOut": "0x0000000000000000000000000000000000120f46",
+    "fee": 3000,
+    "amountIn": "30000000",
+    "minOut": "14534218",
+    "riskScore": "30",
+    "reasoningHash": "0xcf920631ebff49d15cfdfad6e17a578ed99dcbb10f8e5dcc1bb2cf4e6067ff06",
+    "nonce": "2",
+    "deadline": "1796421930"
+  },
+  "decisionHash": "0x8cba0e56ef65cfd0b862e3c69ee9fe5406b73a159aab5cd63a6952821d932e8d",
+  "analystRisk": 25,
+  "analyst1": {
+    "risk": 25,
+    "expiry": 1796421130,
+    "sig": "0x11fd8ff9961d0266d23fd5bd728ef96cc1c94cc94941e387473887d2fec77bd541704cf16bc003990c6756843d5e41c6fb96a0fb2e58393f5c24955da15ce1111c",
+    "seq": 17,
+    "model": "gpt-6-luna-classic"
+  },
+  "analyst2": {
+    "risk": 25,
+    "expiry": 1796421130,
+    "sig": "0x400a3b8959790b81f03d35f8f0f9c48dc43a753b3de72612a3e09c71183ca21a75b1f1299b2a355ba2a9b55637d8a959a9915ec5cf28ec9401315aa6156f31091c",
+    "seq": 18,
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+  },
+  "humanExpiry": 1796421130,
+  "seqE": 21,
+  "noHumanRefusal": {
+    "tx": "0x159e38c4c724626f468c8cc849a1e75f8ff9097f1fdef132c84926c5d46222f9",
+    "status": 0,
+    "gasUsed": "59180"
+  },
+  "threshold": "20000000"
+}
