@@ -1,0 +1,100 @@
+{
+  "deployer": "0x2e563894754afead65febe2d970e4f4e72552826",
+  "pubKey": "773b8e53589f9f6f2fa6d74773516f1fc57dd6351004a3cc937a6cd5ef72f09f",
+  "tokenA": "0x41a2df739362a4f4c395b54c4c219a5b7adc0d48",
+  "tokenB": "0xfcd833115c5450b1318e3a48e74103283c3c1f02",
+  "venue": "0xa070b44fba4e0c4d9298f666d41b9f41813847ac",
+  "txs": {
+    "approvals": {
+      "hash": "b2692441e8bc169cb2389e3d237fc717887ae02efe98371a11d1c3778cf13331",
+      "status": 1,
+      "gasUsed": 401961,
+      "address": "0x7c69f4e092bb34f6799e6184fe9336d25d75e51a",
+      "maxFeeSats": "483"
+    },
+    "window": {
+      "hash": "cced7875f65c0e6a992255ecb5da9053c585973ec19e01f494e38d3ffcd8cbe7",
+      "status": 1,
+      "gasUsed": 198912,
+      "address": "0xe4391ff35a581849447f3cae609d9f19899a9422",
+      "maxFeeSats": "239"
+    },
+    "registry": {
+      "hash": "6b869f31cdad2293c8f04a6ecc9e38c51f5c96ec63318ea6f2cbe7b9b0fa46e7",
+      "status": 1,
+      "gasUsed": 732058,
+      "address": "0xdffca9e26e3e066c6e0227ccb32bcd7ad30a57c6",
+      "maxFeeSats": "879"
+    },
+    "guard": {
+      "hash": "12f42beb6351558e4f1aa1a3fc253946a5fd43f16703eb50e8ccff35e54c621d",
+      "status": 1,
+      "gasUsed": 871585,
+      "address": "0x5fcfe0b14d115a2713a573442ac567d3035d44cc",
+      "maxFeeSats": "1000"
+    }
+  },
+  "baseNonce": "7",
+  "approvals": "0x7c69f4e092bb34f6799e6184fe9336d25d75e51a",
+  "window": "0xe4391ff35a581849447f3cae609d9f19899a9422",
+  "registry": "0xdffca9e26e3e066c6e0227ccb32bcd7ad30a57c6",
+  "guard": "0x5fcfe0b14d115a2713a573442ac567d3035d44cc",
+  "live": {
+    "mintTokenAToGuard": {
+      "hash": "c4cc0728932dc8e58b60daa97c45edfa918fed6f80dcec0a5a3049fa0bc2a1f6",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 44136
+    },
+    "1_allowedSwap": {
+      "hash": "2c1ce9ef672e4ca5c3c0bfa2e6540f66cf724e1e98872cd40822b7125ee4abd4",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 216195
+    },
+    "2_replaySameAction": {
+      "hash": "742cf18463ba5244418941d147d8f20fd2eaf41d715df06ed40a6792973cb5e8",
+      "expected": "Fail(3)",
+      "simReason": "Fail(3)",
+      "receiptStatus": 0,
+      "gasUsed": 33430
+    },
+    "3_noValidAnalystSig": {
+      "hash": "7d4729183b9e04d27997390bb49fad129694fbf453e8fe2ee0a783c66f33e1ec",
+      "expected": "Fail(8)",
+      "simReason": "Fail(8)",
+      "receiptStatus": 0,
+      "gasUsed": 51030
+    },
+    "4_agentSignsAsAnalyst": {
+      "hash": "6793e939661a25545381334fe110ec975b7d0ad2c29cd81cd1ed3774809d41b0",
+      "expected": "Fail(8)",
+      "simReason": "Fail(8)",
+      "receiptStatus": 0,
+      "gasUsed": 54826
+    },
+    "5_minOutTooHigh": {
+      "hash": "49038298db6328538534fcc91310737e267b3305634ddc0ce7ca7374731f05cd",
+      "expected": "Fail(14)",
+      "simReason": "Fail(venue slippage)",
+      "receiptStatus": 0,
+      "gasUsed": 173337
+    },
+    "6_expiredApproval": {
+      "hash": "67ea79effb879baf25fd8da4523dc07ed764cad7cb0226b4833c6bd4ea6b6d8c",
+      "expected": "Fail(7)",
+      "simReason": "Fail(7)",
+      "receiptStatus": 0,
+      "gasUsed": 50511
+    },
+    "7_aboveThresholdNoHuman": {
+      "hash": "55d766ac3625851b5cb4f5a0015df49263d28175e216c12ef6f2bf2370549c8e",
+      "expected": "Fail(11)",
+      "simReason": "Fail(11)",
+      "receiptStatus": 0,
+      "gasUsed": 55004
+    }
+  }
+}

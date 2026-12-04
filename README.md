@@ -38,13 +38,13 @@ Regent is a swap agent on Hedera testnet. A Solidity guard holds the funds. The 
 - Tachi: full Regent (`ReignGuardV3`) is not on Tachi: it needs 2,248,499 gas to deploy (hardhat) against the 1,000,000 gas SDK cap per call, and it uses the Hedera token-association precompile (0x167) and a SaucerSwap router. What is on Tachi is a smaller variant, described below. It is not full Regent.
 - Hedera gas is about 1.8 HBAR per 1M gas; a guarded swap costs about 3.2 HBAR.
 
-## Regent-Tachi: a variant, not full Regent
+## Regent-Tachi: a variant, not full Regent (first version; see v2 below)
 
 `tachi/` holds a cut-down guard that fits Tachi's 1,000,000 gas limit per call. It keeps the guard core and drops the rest. It is deployed on Tachi signet from the agent v2 account (x-only key `773b8e53...f09f`, EVM `0x2e563894754afead65febe2d970e4f4e72552826`).
 
 Kept: single agent role, allowlisted router and tokens, max per action, max per day, risk threshold, max score divergence, slippage floor (Fail 14), analyst EIP-712 signature with expiry, human EIP-712 signature above a threshold, per-call nonce (also blocks replay), timelock on allowlist additions, immediate removals and pause for admin or guardian, an event with the audit fields. ecrecover works on Tachi (probe in `tachi/scripts/probe-ecrecover.mjs`).
 
-Dropped or changed, so do not read it as Regent: no Hedera HTS association, no fee allowlist, no rescue function, no reentrancy lock. Errors are one `Fail(code)` instead of named errors. The daily limit is a fixed 24 hour window, which can allow up to 2 times the daily maximum across a window edge (Regent uses a 25-bucket window). The venue is `TachiVenue`, a demo contract that mints a demo token at a constant rate. It is not a DEX and there is no real liquidity. Tokens are demo `MockToken`s that anyone can mint.
+Dropped or changed, so do not read it as Regent: no Hedera HTS association, no fee allowlist, no rescue function, no reentrancy lock (all three are added in v2 below). Errors are one `Fail(code)` instead of named errors. The daily limit is a fixed 24 hour window, which can allow up to 2 times the daily maximum across a window edge (Regent uses a 25-bucket window). The venue is `TachiVenue`, a demo contract that mints a demo token at a constant rate. It is not a DEX and there is no real liquidity. Tokens are demo `MockToken`s that anyone can mint.
 
 On Tachi (signet, measured):
 
@@ -61,6 +61,39 @@ The guard uses 973,201 of the 1,000,000 gas cap, a margin of about 2.7 percent.
 Live use so far: one demo-token mint to the guard (`40a90efd80767590ae446ca73123dfc82ad8c3c6d309f23162446ec28b42cef4`) and one guarded swap of 1,000 units with a valid analyst signature (`2274d3180d32be4ad0d0ca8a874c289f3f8b3b9bbc7ec5a66b24c8b462a6b6e3`, gas 170,520), signed by the agent key and by the analyst key. That is one successful call, nothing more. The refusal cases and the human-approval path were run only in the hardhat tests (10 tests, `cd tachi && VIAIR=1 npx hardhat test`), not on Tachi. Nothing here shows autonomous rebalancing: the swap was started by a script.
 
 Mutation testing of the variant (`tachi/evidence/mutation.json`): 73 of 75 mutants killed, 97.3 percent, full run on 5 Dec. Both survivors are the over-pull check `Fail(15)`, which a standard ERC20 with an exact allowance cannot trigger, so we keep it as defence in depth and say it is untested. Deploy and live-call scripts: `tachi/scripts/deploy-tachi.mjs`, `tachi/scripts/live-tachi.mjs`.
+
+## Regent-Tachi v2: split contracts (closer to Regent, still not full Regent)
+
+The first variant above stays deployed and untouched. On 5 Dec we added a second guard that restores three things the first one dropped: a **reentrancy lock** (Fail 17), the **25-bucket daily window** (Fail 13, same scheme as Regent) and a **rescue** path. To stay under Tachi's 1,000,000 gas per call it is split into four contracts. Tokens and venue are the same demo `RGT-A`, `RGT-B` and `TachiVenue` as above.
+
+| Contract | Address | Deploy tx | Gas used |
+|---|---|---|---|
+| ApprovalsT (analyst and human EIP-712 checks) | `0x7c69f4e092bb34f6799e6184fe9336d25d75e51a` | `b2692441e8bc169cb2389e3d237fc717887ae02efe98371a11d1c3778cf13331` | 401,961 |
+| SpendWindowT (25 hourly buckets) | `0xe4391ff35a581849447f3cae609d9f19899a9422` | `cced7875f65c0e6a992255ecb5da9053c585973ec19e01f494e38d3ffcd8cbe7` | 198,912 |
+| TachiRegistry2 (allowlist, pause, timelock, rescue kind) | `0xdffca9e26e3e066c6e0227ccb32bcd7ad30a57c6` | `6b869f31cdad2293c8f04a6ecc9e38c51f5c96ec63318ea6f2cbe7b9b0fa46e7` | 732,058 |
+| ReignGuardT2 | `0x5fcfe0b14d115a2713a573442ac567d3035d44cc` | `12f42beb6351558e4f1aa1a3fc253946a5fd43f16703eb50e8ccff35e54c621d` | 871,585 |
+
+Each deploy was simulated first with `tachi_evmCall` and is under the 1,000,000 cap; the guard has about 12.8 percent margin. A single contract with lock and 25 buckets did not fit (simulated: it hit the 1,000,000 cap).
+
+Rescue: only the registry can call `rescue`, and only after the admin schedules a kind 3 change and waits the timelock (600 s in this mandate). It sends the guard's balance of one token to the admin. The guardian can cancel.
+
+Still not Regent: single `humanSigner` (no 2-of-3), no Hedera HTS association, no fee allowlist, `Fail(code)` errors, demo tokens and a demo venue, no real liquidity. The human-approval path above the threshold is covered by hardhat tests only; it was not run on Tachi because the human key is not held by the agent.
+
+On-chain proof against ReignGuardT2 (agent account `0x2e56...2826`; the first call is a control, the rest are attacks that were sent on-chain and reverted; failed calls still paid gas). Detail in `tachi/deployment-tachi2.json`.
+
+| Call | Tx | Receipt | Reason |
+|---|---|---|---|
+| valid swap of 1,000 units, analyst signature | `2c1ce9ef672e4ca5c3c0bfa2e6540f66cf724e1e98872cd40822b7125ee4abd4` | status 1, gas 216,195 | allowed |
+| replay of the same signed action | `742cf18463ba5244418941d147d8f20fd2eaf41d715df06ed40a6792973cb5e8` | status 0, gas 33,430 | Fail(3) nonce already used |
+| garbage analyst signature | `7d4729183b9e04d27997390bb49fad129694fbf453e8fe2ee0a783c66f33e1ec` | status 0, gas 51,030 | Fail(8) bad analyst signature |
+| agent key signs the approval itself | `6793e939661a25545381334fe110ec975b7d0ad2c29cd81cd1ed3774809d41b0` | status 0, gas 54,826 | Fail(8) signer is not the analyst |
+| minOut above what the venue pays | `49038298db6328538534fcc91310737e267b3305634ddc0ce7ca7374731f05cd` | status 0, gas 173,337 | reverted by the venue's own slippage check ("venue slippage") before the guard check; guard Fail(14) is covered in hardhat only |
+| expired analyst approval | `67ea79effb879baf25fd8da4523dc07ed764cad7cb0226b4833c6bd4ea6b6d8c` | status 0, gas 50,511 | Fail(7) approval expired |
+| 20,000,001 units, above the 20,000,000 threshold, no human signature | `55d766ac3625851b5cb4f5a0015df49263d28175e216c12ef6f2bf2370549c8e` | status 0, gas 55,004 | Fail(11) human approval required |
+
+Also live: a demo-token mint to the guard (`c4cc0728932dc8e58b60daa97c45edfa918fed6f80dcec0a5a3049fa0bc2a1f6`). After the control swap the guard's window shows 1,000 spent and tokenB balance 1,000. Nothing here shows autonomous rebalancing: every call was started by a script.
+
+Tests: `cd tachi && VIAIR=1 npx hardhat test` runs 27 tests (10 for the first variant, 17 for v2: all Fail codes, reentrancy through a hostile venue, window edge, rescue, role checks). Mutation of the v2 contracts (`tachi/evidence/mutation-v2.json`): 91 of 92 mutants killed. The one survivor is a second reentrancy check inside `rescue`, which is unreachable in practice (only the registry can call it, and only an admin transaction can trigger that); we keep it as defence in depth and say it is untested. Scripts: `tachi/scripts/deploy-tachi2.mjs`, `live-tachi2.mjs`, `sim-tachi2.mjs`.
 
 ## Run
 
