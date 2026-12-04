@@ -16,7 +16,7 @@ node agent2/cycle.mjs --dry
 ```
 
 `--dry` reads public data only (Hedera testnet RPC, the SaucerSwap pool quote, public market data, the guard's on-chain limits), runs the gate, the executor decision and the analyst checks, and prints the decision. It signs nothing, writes nothing to HCS and needs no keys and no funds. The decision is whatever the market data says at that moment, usually HOLD with its reasoning. Checked from a clean checkout on 5 Dec 03:36 WITA: result HOLD, risk 46 (drawdown flag).
-Then: `npx hardhat test` (70 tests), `node agent2/verify.mjs` (re-checks the recorded swaps and HCS chains from public records; exit 0 means verified), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
+Then: `npx hardhat test` (70 tests), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V4 swaps are listed as SKIP there and are checked by the verifier page), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
 
 ## What is on chain
 
