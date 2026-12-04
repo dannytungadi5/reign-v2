@@ -1,0 +1,22 @@
+{
+  "guard": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313",
+  "tx": "0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2",
+  "status": 1,
+  "gasUsed": "1734365",
+  "amountOut": "14755552",
+  "humanApproved": true,
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "decisionHash": "0x8cba0e56ef65cfd0b862e3c69ee9fe5406b73a159aab5cd63a6952821d932e8d",
+  "noHumanRefusal": {
+    "tx": "0x159e38c4c724626f468c8cc849a1e75f8ff9097f1fdef132c84926c5d46222f9",
+    "status": 0,
+    "gasUsed": "59180"
+  },
+  "resultSeq": 22,
+  "proposalSeq": 21,
+  "approvalSeqs": [
+    17,
+    18
+  ],
+  "note": "Operator chose the action and amount (0.3 WHBAR, above the 0.2 WHBAR threshold); the human signature is real; executor risk 30 forced by the operator."
+}

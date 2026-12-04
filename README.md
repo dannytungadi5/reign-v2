@@ -42,7 +42,7 @@ Full hashes: `evidence/attacks.json`. Hashes are `0x`-prefixed EVM transaction h
 - The agent is not shown to rebalance autonomously on a schedule. Of the swaps above, nonce 2 and nonce 4 were forced by the operator with a fixed amount (`--force-amount`). On the natural dry run the LLM chose HOLD. What the on-chain evidence proves is the control path: every executed swap needed a valid independent analyst signature, and every attack was refused.
 - Risk score forced for a test is marked in the log as forced.
 - The analyst can only reject, never propose. Its LLM (a different model family from the executor's) is free tier and rate limited. Fallbacks are logged.
-- The human-approval path above the threshold ran on chain once, on Tachi (tx `75382b8d...`, see "Human-approved swap on Tachi"). On Hedera (V3 and V4) it is still covered by hardhat tests only.
+- The human-approval path above the threshold ran on chain twice with a real human signature: on Tachi (tx `75382b8d...`) and on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`, 5 Dec 03:10 WITA). On the original Hedera V3 guard it is covered by hardhat tests only.
 
 ## Limits we state plainly
 
@@ -92,7 +92,7 @@ Each deploy was simulated first with `tachi_evmCall` and is under the 1,000,000 
 
 Rescue: only the registry can call `rescue`, and only after the admin schedules a kind 3 change and waits the timelock (600 s in this mandate). It sends the guard's balance of one token to the admin. The guardian can cancel.
 
-Still not Regent: single `humanSigner` (no 2-of-3), no Hedera HTS association, no fee allowlist, `Fail(code)` errors, demo tokens and a demo venue, no real liquidity. The human-approval path above the threshold was first covered by hardhat tests only; it has since run once on Tachi with a real human signature (tx `75382b8d61684cd513360168ce17d4dee5808dfc93420b12190bcca2d84aeeb4`, human-chain guard instance, see the section below). It has not run on Hedera.
+Still not Regent: single `humanSigner` (no 2-of-3), no Hedera HTS association, no fee allowlist, `Fail(code)` errors, demo tokens and a demo venue, no real liquidity. The human-approval path above the threshold was first covered by hardhat tests only; it has since run once on Tachi with a real human signature (tx `75382b8d61684cd513360168ce17d4dee5808dfc93420b12190bcca2d84aeeb4`, human-chain guard instance, see the section below). It also ran later on the Hedera V4 guard (see the human-approved section for Hedera V4).
 
 On-chain proof against ReignGuardT2 (agent account `0x2e56...2826`; the first call is a control, the rest are attacks that were sent on-chain and reverted; failed calls still paid gas). Detail in `tachi/deployment-tachi2.json`.
 
@@ -281,6 +281,17 @@ What is independent, and what is not (read this before believing "two models"):
 - The demo is operator-triggered: amount fixed and executor risk forced to 30. Four earlier attempts stopped at analyst 1 without any signature: analyst topic seq 9 (the model name `mistral` returned http 404 and was treated as a reject) and seq 10-13 (the LLM rejected under a prompt that said to reject if anything looks unsafe). The prompt was then rewritten once to state the mandate and to reject only for a nameable problem, and the run succeeded. The same prompt was given to both analysts. That is prompt tuning to obtain a demo, and is stated here for that reason.
 - Verifier screenshots (V3, V4, fake hash, desktop and mobile) are in `evidence/verifier-screens/`. The verifier page (`docs/verify.html`, live at https://dannytungadi5.github.io/regent-sign/verify.html) checks both V3 and V4 transactions; for V4 it recovers both analyst signers and reports this independence limit.
 
+## Human-approved swap on Hedera V4 (5 Dec 03:10 WITA)
+
+Same action, with and without the human signature, on the V4 guard `0xddd63204B17C73451b8db8aa76a8C5fFdB047313`. The swap is 0.3 WHBAR (30,000,000 tinybar) to SAUCE, above the 0.2 WHBAR approval threshold. The operator chose the action and amount and forced executor risk 30 (labelled in the HCS log); both analyst models approved (analyst 1 `gpt-6-luna-classic`, analyst 2 `nvidia/nemotron-3.5-lightning-30b-a3b`, HCS proposal seq 21, approvals seq 17 and 18). The human approval is real: the account `0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE` signed `HumanApproval(decisionHash, expiry)` from a phone wallet on `docs/sign-hedera.html`; the script recovered the signature to that address before sending.
+
+| Step | Result | Tx |
+|---|---|---|
+| Same action, no human signature | refused on chain, revert "human expired", status 0, 59,180 gas | [0x159e38c4...](https://hashscan.io/testnet/transaction/0x159e38c4c724626f468c8cc849a1e75f8ff9097f1fdef132c84926c5d46222f9) |
+| Same action with the human signature | success, status 1, 1,734,365 gas, 14,755,552 SAUCE out, `humanApproved` true, HCS result seq 22 | [0xd081008d...](https://hashscan.io/testnet/transaction/0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2) |
+
+Evidence: `evidence/human-v4.json`, `evidence/pending-human-v4.json`; scripts `agent2/human4.mjs`. The verifier page passes this transaction (13 of 13) but does not itself recover the human signature (stated above). Scope: operator-triggered, testnet, same admin and human key limitation as above.
+
 ## Known weaknesses and trust assumptions (found by an outside review on 5 Dec; checked against the code)
 
 - **One key can drain the guard after a delay.** `admin` and `humanSigner` are the same address in the mandate (`specs/mandate-v2.json`, `specs/mandate-v4.json`). Admin can schedule a rescue (to itself) or an allowlist addition, executed after `minDelaySeconds` = 600 (10 minutes), on Hedera V3 and V4 (`scheduleChange` kind 4) and on Tachi. The only stop is the guardian, a separate key, which must notice and cancel within the delay. So "do not trust the agent" holds, but the admin key is fully trusted, and the human-approval key and the admin key are not separated. For a demo this is accepted; for real money the keys should be split and the delay should be hours or days. The guardian is a separate address in the mandate; no monitoring is running for it.
@@ -290,12 +301,12 @@ What is independent, and what is not (read this before believing "two models"):
 - **Verifier scope.** `docs/verify.html` recovers the analyst signatures, checks the HCS hash chains and the reasoning hash. It does not recover the human signature, does not re-check on-chain limits, reads `analyst()` at the latest block, and does not check that the proposal came before the execution. VERIFIED means signatures and trace are consistent, not full mandate compliance. The reasoning binding is optional in practice (the contract cannot read HCS), and the HCS `result` message is written by the executor.
 - **Supply chain of the two static pages.** Both pages load `ethers@6.13.4` from a CDN. A pinned-hash (SRI) version of `verify.html` and the sign page is prepared in `docs/hardened-draft/` (tested headless: verifier still shows VERIFIED 13 of 13). It is not yet on the public repo. Until then, a compromised CDN could change what the pages show or sign.
 - **Analyst signs when its LLM is down.** In the trace-bound swap the analyst LLM returned 404 and approval rested on its own pool-quote checks; the log says `llm-unavailable`. The analyst prompt was rewritten once for the quorum demo. Both are disclosed above.
-- **Not tested:** the human-approval path on Hedera on chain (needs the human signature; only on Tachi so far), attacks from callers other than the agent key on chain, admin and guardian actions on chain, malleability beyond the hardhat tests.
+- **Not tested:** the human-approval path on the original Hedera V3 guard on chain (it ran on Tachi and on Hedera V4), attacks from callers other than the agent key on chain, admin and guardian actions on chain, malleability beyond the hardhat tests.
 
 ## Remaining gaps (stated plainly)
 
 - No autonomous rebalancing is shown on either chain. Every swap, on Hedera and on Tachi, was started by a script or an operator.
-- The valid human-approval path (above the threshold) has run on chain once, on Tachi (tx `75382b8d...`, a real phone-wallet signature on an action the operator chose, demo tokens). On Hedera V3 and V4 it is covered by hardhat tests only; there we only show on chain that it is required and refused when missing. The human key is not held by the agent.
+- The valid human-approval path (above the threshold) has run on chain on Tachi (tx `75382b8d...`) and on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`): real phone-wallet signatures on actions the operator chose. On the original Hedera V3 guard it is covered by hardhat tests only. The human key is not held by the agent.
 - Admin and guardian actions (pause, timelocked allowlist changes, rescue) are tested in hardhat only. They were not run on Tachi because those keys are not funded Tachi accounts.
 - The cross-chain parity check covers mandate hash, limits and roles, not code equality, and the three Tachi guard instances plus the first variant all use demo assets.
 - Tachi guards have one `humanSigner`, not 2-of-3, and no Hedera token association or fee allowlist. They are variants, not full Regent.
