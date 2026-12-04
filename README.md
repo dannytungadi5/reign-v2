@@ -35,7 +35,7 @@ Regent is a swap agent on Hedera testnet. A Solidity guard holds the funds. The 
 - Analyst and executor are two keys with one owner. Independence is key and model separation, not separate organisations.
 - Venue is a SaucerSwap-style testnet router and pool with thin liquidity. Only the WHBAR to SAUCE direction is allowed.
 - ENS mainnet was skipped. Everything ENS is on Sepolia.
-- Tachi: v1 has the Bitcoin Signet leg. Regent has no Tachi deployment yet.
+- Tachi: Regent is not deployed on Tachi, and nothing here claims it. The Tachi story belongs to v1 (the Reign PolicyGuard on Tachi Signet, in the v1 repo). Two reasons, both checked: `ReignGuardV3` needs 2,248,499 gas to deploy (measured in hardhat) while the Tachi SDK caps one EVM call at 1,000,000 gas (`MAX_GAS_PER_EVM_CALL`); and it calls the Hedera token-association precompile (0x167) and a SaucerSwap router, which do not exist on Tachi. A Tachi variant would be a different contract. We stopped there because of the time left.
 - Hedera gas is about 1.8 HBAR per 1M gas; a guarded swap costs about 3.2 HBAR.
 
 ## Run
