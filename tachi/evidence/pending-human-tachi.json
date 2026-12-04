@@ -1,0 +1,24 @@
+{
+ "network": "Tachi signet",
+ "tachiChainId": "1413695561",
+ "signingChainId": 11155111,
+ "guard": "0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8",
+ "approvals": "0x3b1c6256da9697c5127906cb8eb3b38f919cd8f9",
+ "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+ "action": {
+  "router": "0xa070b44fba4e0c4d9298f666d41b9f41813847ac",
+  "tokenIn": "0x41a2df739362a4f4c395b54c4c219a5b7adc0d48",
+  "tokenOut": "0xfcd833115c5450b1318e3a48e74103283c3c1f02",
+  "amountIn": "25000000",
+  "minOut": "24000000",
+  "riskScore": "30",
+  "reasoningHash": "0xaf3f8f1ef5a1416c67921ea23723e1719d025ad313dd2c4c64e2aeb4a59aed8a",
+  "nonce": "1",
+  "deadline": "1796428081"
+ },
+ "analystRisk": "30",
+ "analystExpiry": "1796428081",
+ "analystSig": "0x9c1d793c0360a34d74d308ab0dcac5410cbdf8717088a265319523773fefb4b73ba1609222ff6d3f5183a846f2399d35900ea69165a46eb8f63d5bc0f7ab6df71b",
+ "decisionHash": "0xe7c908a34b23b2d924d5f8c73180fd9eb7c5bed35f9353be75212ea811be2d48",
+ "humanExpiry": 1796428081
+}

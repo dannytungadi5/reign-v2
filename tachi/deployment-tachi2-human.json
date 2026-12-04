@@ -1,0 +1,51 @@
+{
+  "deployer": "0x2e563894754afead65febe2d970e4f4e72552826",
+  "pubKey": "773b8e53589f9f6f2fa6d74773516f1fc57dd6351004a3cc937a6cd5ef72f09f",
+  "tokenA": "0x41a2df739362a4f4c395b54c4c219a5b7adc0d48",
+  "tokenB": "0xfcd833115c5450b1318e3a48e74103283c3c1f02",
+  "venue": "0xa070b44fba4e0c4d9298f666d41b9f41813847ac",
+  "txs": {
+    "approvals": {
+      "hash": "66153d59af6aaf13b4816ea9215abd192bcfeacb3c254c4b5563ed6532d35b01",
+      "status": 1,
+      "gasUsed": 429160,
+      "address": "0x3b1c6256da9697c5127906cb8eb3b38f919cd8f9",
+      "maxFeeSats": "515"
+    },
+    "window": {
+      "hash": "ed85d52f68f10947adace61291b419f97554cd94f6a91aeaae1423e7a6505828",
+      "status": 1,
+      "gasUsed": 198912,
+      "address": "0x7b48b0e414aae33897184bec9e3043c4a111086c",
+      "maxFeeSats": "239"
+    },
+    "registry": {
+      "hash": "e94ab08d30d3209833f907c3b0117e28578cb93f1791fc5fcd628248ba3829e7",
+      "status": 1,
+      "gasUsed": 732058,
+      "address": "0x0518cb736e5c68e15321c824b3e76911c072e3da",
+      "maxFeeSats": "879"
+    },
+    "guard": {
+      "hash": "8b7e7e83c050d51cb49b67dd43b0429ba24166ddea2cf39818f7fb5fac984b97",
+      "status": 1,
+      "gasUsed": 903373,
+      "address": "0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8",
+      "maxFeeSats": "1000"
+    }
+  },
+  "baseNonce": "32",
+  "approvals": "0x3b1c6256da9697c5127906cb8eb3b38f919cd8f9",
+  "window": "0x7b48b0e414aae33897184bec9e3043c4a111086c",
+  "registry": "0x0518cb736e5c68e15321c824b3e76911c072e3da",
+  "guard": "0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8",
+  "live": {
+    "mintTokenAToGuard": {
+      "hash": "7ceb8764bac1aa2bc1e38973ae1469a460269d204c30eecf897e53d1b8f9e9e9",
+      "expected": "ok",
+      "simReason": "ok",
+      "receiptStatus": 1,
+      "gasUsed": 44136
+    }
+  }
+}

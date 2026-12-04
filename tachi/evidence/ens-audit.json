@@ -1,0 +1,129 @@
+{
+ "at": "2026-12-04T17:52:43.695Z",
+ "network": "Ethereum Sepolia (ENSv2)",
+ "checks": [
+  {
+   "name": "root addr resolves to the executor agent",
+   "ok": true,
+   "detail": "0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB"
+  },
+  {
+   "name": "reign.mandateHash equals keccak256(specs/mandate-v2.json)",
+   "ok": true,
+   "detail": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd"
+  },
+  {
+   "name": "reign.guard equals the Hedera guard in deployment-public.json",
+   "ok": true
+  },
+  {
+   "name": "reign.guard.hedera readback equals what was written",
+   "ok": true,
+   "detail": "0xd908ecde5f118571fb2edbb5051d31c9065d03b3abd43b48b0773b60c36cee18"
+  },
+  {
+   "name": "reign.guard.tachi readback equals what was written",
+   "ok": true,
+   "detail": "0x7ea02378e8fb32703dbba73ebd7a92d66f8077334314b910cc1a82dd7cd3ff2c"
+  },
+  {
+   "name": "reign.guard.tachi.split readback equals what was written",
+   "ok": true,
+   "detail": "0xf5392ffbeed13290cf6baaee20c314a5c70faa3f9370caad018c3f2a6b472668"
+  },
+  {
+   "name": "reign.guard.tachi.amm readback equals what was written",
+   "ok": true,
+   "detail": "0x099034cf752c275b61f5f1a6f971a4d4a7d278103370f67c217cbfd5fbbfb976"
+  },
+  {
+   "name": "reign.guard.tachi.first readback equals what was written",
+   "ok": true,
+   "detail": "0xd7f54f144888373fadfa175f75d0a8e1ed8ad581731695e81ecc4304103e4944"
+  },
+  {
+   "name": "reign.parity readback equals what was written",
+   "ok": true,
+   "detail": "0x5f972f9da71671019b731c12030876225cce2fe76728c746d15ac7122244546f"
+  },
+  {
+   "name": "executor.reign-regent.eth resolves",
+   "ok": true,
+   "detail": "{\"addr\":\"0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB\",\"reign.status\":\"cycle-ok (written by the executor key itself)\",\"reign.guard\":\"0x481430d245BDC0C5Fc379F7D23B2a582622b538A\"}"
+  },
+  {
+   "name": "analyst.reign-regent.eth resolves",
+   "ok": true,
+   "detail": "{\"addr\":\"0x9f1097AD417061A952067a3aCDf72Ef9fa791019\",\"reign.status\":\"registered\",\"reign.guard\":\"0x481430d245BDC0C5Fc379F7D23B2a582622b538A\"}"
+  },
+  {
+   "name": "ERC-8004 agentId owner is the executor agent",
+   "ok": true,
+   "detail": "0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB"
+  },
+  {
+   "name": "8004 card mentions the Hedera guard and the ENS name",
+   "ok": true
+  },
+  {
+   "name": "tx ENS register status success",
+   "ok": true,
+   "detail": "0x5f818f332b86ec8367452d6e0a7a462958f0847e75d56d7e2bdcf3df6ca57628 block 12269550"
+  },
+  {
+   "name": "tx set resolver status success",
+   "ok": true,
+   "detail": "0xe096627e0f15bbaad88b97e73390295471e964cfcf707f73c7434ff088f60550 block 12269554"
+  },
+  {
+   "name": "tx ERC-8004 register status success",
+   "ok": true,
+   "detail": "0x6f5aca4eac79bdf79221b923cf9534b5164c18ee7af01a4cb6cf20adfc96dbcd block 12269628"
+  },
+  {
+   "name": "tx record reign.guard.hedera status success",
+   "ok": true,
+   "detail": "0xd908ecde5f118571fb2edbb5051d31c9065d03b3abd43b48b0773b60c36cee18 block 12270945"
+  },
+  {
+   "name": "tx record reign.guard.tachi status success",
+   "ok": true,
+   "detail": "0x7ea02378e8fb32703dbba73ebd7a92d66f8077334314b910cc1a82dd7cd3ff2c block 12270946"
+  },
+  {
+   "name": "tx record reign.guard.tachi.split status success",
+   "ok": true,
+   "detail": "0xf5392ffbeed13290cf6baaee20c314a5c70faa3f9370caad018c3f2a6b472668 block 12270947"
+  },
+  {
+   "name": "tx record reign.guard.tachi.amm status success",
+   "ok": true,
+   "detail": "0x099034cf752c275b61f5f1a6f971a4d4a7d278103370f67c217cbfd5fbbfb976 block 12270948"
+  },
+  {
+   "name": "tx record reign.guard.tachi.first status success",
+   "ok": true,
+   "detail": "0xd7f54f144888373fadfa175f75d0a8e1ed8ad581731695e81ecc4304103e4944 block 12270949"
+  },
+  {
+   "name": "tx record reign.parity status success",
+   "ok": true,
+   "detail": "0x5f972f9da71671019b731c12030876225cce2fe76728c746d15ac7122244546f block 12270950"
+  }
+ ],
+ "executor.reign-regent.eth": {
+  "addr": "0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB",
+  "reign.status": "cycle-ok (written by the executor key itself)",
+  "reign.guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A"
+ },
+ "analyst.reign-regent.eth": {
+  "addr": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+  "reign.status": "registered",
+  "reign.guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A"
+ },
+ "notChecked": [
+  "Whether the executor key is REFUSED when it tries to write reign.guard (a write attempt; not re-run in this read-only audit). The reign.guard values on executor. and analyst. were written by the owner key in ens/fleet.mjs, which is why they are set.",
+  "ENS mainnet: skipped on purpose; everything is Sepolia."
+ ],
+ "failures": 0
+}
