@@ -8,12 +8,12 @@
     {
       "name": "executor chain intact",
       "ok": true,
-      "detail": "3 msgs"
+      "detail": "6 msgs"
     },
     {
       "name": "analyst chain intact",
       "ok": true,
-      "detail": "2 msgs"
+      "detail": "4 msgs"
     },
     {
       "name": "genesis executor binds mandate+guard",
@@ -27,6 +27,11 @@
     },
     {
       "name": "result seq 3 (tx 0xcb871f0f...)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result seq 6 (tx 0x033ad060...)",
       "ok": true,
       "detail": ""
     }
@@ -43,9 +48,21 @@
       "riskA": 39,
       "riskB": 25,
       "humanApproved": false
+    },
+    {
+      "seqE": 6,
+      "tx": "0x033ad060bc8e0b5fe16bfc0ab0caa162455248ea7ed6731979f5e17c166fe806",
+      "ok": true,
+      "notes": [],
+      "analystSigner": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+      "amountIn": "10000000",
+      "amountOut": "4819672",
+      "riskA": 38,
+      "riskB": 25,
+      "humanApproved": false
     }
   ],
   "verified": true,
   "guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
-  "at": "2026-12-04T12:20:46.715Z"
+  "at": "2026-12-04T12:56:48.660Z"
 }

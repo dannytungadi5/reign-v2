@@ -3,6 +3,8 @@
 import { ethers } from 'ethers';
 import { provider, quote, loadKeys, domain, ANALYST_T, hcsWrite, topics, capBytes } from './lib.mjs';
 import { askJson } from './llm.mjs';
+import { discoverExecutor } from './ens.mjs';
+import { dep, guardAbi } from './lib.mjs';
 const clamp = (x) => Math.max(0, Math.min(100, x));
 export async function riskB(p, amountIn) {
   const probe = 1_000_000n; // 0.01 WHBAR reference
@@ -18,6 +20,7 @@ export async function analyze(proposal, opts = {}) { const write = opts.write ??
   const a = proposal.action; const amountIn = BigInt(a.amountIn);
   const rb = await riskB(p, amountIn);
   const reasons = [];
+  let disc = null; try { const gd = new ethers.Contract(dep.guard, guardAbi, p); disc = await discoverExecutor(await gd.agent(), dep.guard); if (!disc.ok) reasons.push('executor not confirmed via ENS'); } catch (e) { reasons.push('ENS discovery failed'); }
   const claimed = BigInt(a.minOut); const floor = rb.quote * 985n / 1000n;
   if (claimed < floor * 99n / 100n) reasons.push('minOut too loose vs own quote');
   if (rb.score >= 70) reasons.push('riskB >= 70');
@@ -32,7 +35,7 @@ export async function analyze(proposal, opts = {}) { const write = opts.write ??
   const expiry = BigInt((await p.getBlock('latest')).timestamp) + BigInt(opts.ttl || 600);
   let sig = null;
   if (approve) sig = await wallet.signTypedData(domain(), ANALYST_T, { decisionHash: proposal.decisionHash, riskScore: rb.score, expiry });
-  const body = { t: 'analysis', v: 2, crossRef: { topic: topics.topicExecutor, seq: proposal.crossRef?.seq }, decisionHash: proposal.decisionHash, verdict: approve ? 'approve' : 'reject', riskB: rb.score, impact: rb.impact, expiry: Number(expiry), why: reasons.join('; ').slice(0, 100), llm, sig };
+  const body = { t: 'analysis', v: 2, crossRef: { topic: topics.topicExecutor, seq: proposal.crossRef?.seq }, decisionHash: proposal.decisionHash, verdict: approve ? 'approve' : 'reject', riskB: rb.score, impact: rb.impact, expiry: Number(expiry), why: reasons.join('; ').slice(0, 100), llm, ens: disc ? disc.name : null, sig };
   let log = null;
   if (write) log = await hcsWrite({ topic: topics.topicAnalyst, payerId: '0.0.11725140', payerKeyHex: keys.analyst.privateKey, logKeyHex: keys.logA.privateKey }, body);
   return { approve, riskB: rb.score, expiry, sig, body, log, reasons };
