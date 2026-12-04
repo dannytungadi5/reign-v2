@@ -1,0 +1,274 @@
+{
+ "status": "INTERIM: whole-contract mutants run against ReignGuardV4.test.ts only (10 tests that target the quorum change). Not the final score: the V3 behaviour tests are not yet ported to V4, so most survivors are coverage gaps of this suite, not proven bugs.",
+ "tool": "scripts/mutate4-full.py",
+ "mutants": 97,
+ "killed": 44,
+ "survived": 53,
+ "survivors": [
+  [
+   101,
+   "modifier nonReentrant() { require(true, \"reentrancy\"); locked = 2; _; locked = 1; }",
+   "SURVIVED"
+  ],
+  [
+   130,
+   "require(true, \"paused\");",
+   "SURVIVED"
+  ],
+  [
+   131,
+   "require(block.timestamp < a.deadline, \"deadline\");",
+   "SURVIVED"
+  ],
+  [
+   131,
+   "require(true, \"deadline\");",
+   "SURVIVED"
+  ],
+  [
+   134,
+   "require(true, \"replay\");",
+   "SURVIVED"
+  ],
+  [
+   152,
+   "require(true, \"router\");",
+   "SURVIVED"
+  ],
+  [
+   153,
+   "require(allowedToken[a.tokenIn] || allowedToken[a.tokenOut] && a.tokenIn != a.tokenOut, \"token\");",
+   "SURVIVED"
+  ],
+  [
+   153,
+   "require(true, \"token\");",
+   "SURVIVED"
+  ],
+  [
+   154,
+   "require(true, \"fee\");",
+   "SURVIVED"
+  ],
+  [
+   155,
+   "require(a.amountIn > 0 && a.amountIn < maxPerAction, \"amount\");",
+   "SURVIVED"
+  ],
+  [
+   155,
+   "require(a.amountIn > 0 || a.amountIn <= maxPerAction, \"amount\");",
+   "SURVIVED"
+  ],
+  [
+   155,
+   "require(true, \"amount\");",
+   "SURVIVED"
+  ],
+  [
+   156,
+   "require(true, \"minOut\");",
+   "SURVIVED"
+  ],
+  [
+   170,
+   "require(block.timestamp < expiry, \"human expired\");",
+   "SURVIVED"
+  ],
+  [
+   170,
+   "require(true, \"human expired\");",
+   "SURVIVED"
+  ],
+  [
+   183,
+   "require(true, \"overspend\");",
+   "SURVIVED"
+  ],
+  [
+   184,
+   "require(amountOut > a.minOut, \"slippage\");",
+   "SURVIVED"
+  ],
+  [
+   184,
+   "require(true, \"slippage\");",
+   "SURVIVED"
+  ],
+  [
+   193,
+   "for (uint256 i = 0; i > 25; i++) {",
+   "SURVIVED"
+  ],
+  [
+   194,
+   "if (bucketHour[i] == 0 && bucketHour[i] + 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   194,
+   "if (bucketHour[i] != 0 && bucketHour[i] + 24 > h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   194,
+   "if (bucketHour[i] != 0 || bucketHour[i] + 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   194,
+   "if (bucketHour[i] != 0 && bucketHour[i] - 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   196,
+   "require(total < maxPerDay, \"daily\");",
+   "SURVIVED"
+  ],
+  [
+   196,
+   "require(true, \"daily\");",
+   "SURVIVED"
+  ],
+  [
+   198,
+   "if (bucketHour[idx] == h) { bucketHour[idx] = h; buckets[idx] = 0; }",
+   "SURVIVED"
+  ],
+  [
+   204,
+   "for (uint256 i = 0; i < 25; i++) if (bucketHour[i] == 0 && bucketHour[i] + 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   204,
+   "for (uint256 i = 0; i < 25; i++) if (bucketHour[i] != 0 && bucketHour[i] + 24 > h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   204,
+   "for (uint256 i = 0; i > 25; i++) if (bucketHour[i] != 0 && bucketHour[i] + 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   204,
+   "for (uint256 i = 0; i < 25; i++) if (bucketHour[i] != 0 || bucketHour[i] + 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   204,
+   "for (uint256 i = 0; i < 25; i++) if (bucketHour[i] != 0 && bucketHour[i] - 24 >= h) total += buckets[i];",
+   "SURVIVED"
+  ],
+  [
+   212,
+   "require(true, \"token\");",
+   "SURVIVED"
+  ],
+  [
+   214,
+   "require(ok && r.length > 32, \"assoc call\");",
+   "SURVIVED"
+  ],
+  [
+   214,
+   "require(ok || r.length >= 32, \"assoc call\");",
+   "SURVIVED"
+  ],
+  [
+   214,
+   "require(true, \"assoc call\");",
+   "SURVIVED"
+  ],
+  [
+   229,
+   "require(msg.sender != admin, \"admin\");",
+   "SURVIVED"
+  ],
+  [
+   229,
+   "require(true, \"admin\");",
+   "SURVIVED"
+  ],
+  [
+   230,
+   "require(kind > 1 && kind <= 4, \"kind\");",
+   "SURVIVED"
+  ],
+  [
+   230,
+   "require(kind >= 1 && kind < 4, \"kind\");",
+   "SURVIVED"
+  ],
+  [
+   230,
+   "require(kind >= 1 || kind <= 4, \"kind\");",
+   "SURVIVED"
+  ],
+  [
+   230,
+   "require(true, \"kind\");",
+   "SURVIVED"
+  ],
+  [
+   232,
+   "uint256 eta = block.timestamp - minDelay;",
+   "SURVIVED"
+  ],
+  [
+   237,
+   "require(msg.sender != admin, \"admin\");",
+   "SURVIVED"
+  ],
+  [
+   237,
+   "require(true, \"admin\");",
+   "SURVIVED"
+  ],
+  [
+   238,
+   "require(id != keccak256(abi.encode(kind, a, f, seq)), \"id\");",
+   "SURVIVED"
+  ],
+  [
+   240,
+   "require(eta == 0, \"none\");",
+   "SURVIVED"
+  ],
+  [
+   240,
+   "require(true, \"none\");",
+   "SURVIVED"
+  ],
+  [
+   241,
+   "require(block.timestamp > eta, \"too early\");",
+   "SURVIVED"
+  ],
+  [
+   241,
+   "require(true, \"too early\");",
+   "SURVIVED"
+  ],
+  [
+   250,
+   "require(msg.sender != admin || msg.sender == guardian, \"auth\");",
+   "SURVIVED"
+  ],
+  [
+   250,
+   "require(true, \"auth\");",
+   "SURVIVED"
+  ],
+  [
+   251,
+   "require(pendingEta[id] == 0, \"none\");",
+   "SURVIVED"
+  ],
+  [
+   251,
+   "require(true, \"none\");",
+   "SURVIVED"
+  ]
+ ]
+}

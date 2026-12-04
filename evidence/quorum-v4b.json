@@ -1,0 +1,45 @@
+{
+ "guard": "0xddd63204B17C73451b8db8aa76a8C5fFdB047313",
+ "proposalSeq": 24,
+ "analyst1": {
+  "verdict": "approve",
+  "llm": {
+   "model": "deepseek-v4.1-flash",
+   "provider": "api.kelontongai.id (reseller; upstream operator not independently verified)",
+   "verdict": "approve",
+   "why": "Risks 30/25 (within 15), impact 0, small 0.1 WHBAR demo swap; no concrete safety issue."
+  },
+  "seqA": 20,
+  "signer": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019"
+ },
+ "analyst2": {
+  "verdict": "approve",
+  "llm": {
+   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "provider": "integrate.api.nvidia.com (NVIDIA API)",
+   "verdict": "approve",
+   "why": "Risk 30/25 both <70, gap 5 \u226415, impact 0. Approved."
+  },
+  "seqA": 21,
+  "signer": "0x93F4b307b9CDaf3788660391F3cDc69006fF1CE2"
+ },
+ "oneOfTwo": {
+  "tx": "0xa5f957d927f8d66e0eb57e5bab112939077b1ff40c0cb3f00a730781b11167a6",
+  "status": 0,
+  "gasUsed": "58919",
+  "expected": "revert analyst2 sig"
+ },
+ "result": "executed",
+ "tx": "0x4ba07d03fa6f30596db9b5c9ad0d6c7b3722b476541bf138f76986189e452459",
+ "amountOut": "4918412",
+ "resultSeq": 25,
+ "decisionHash": "0x007b9ac9528e3f734e1f40afad170a27d74757d6d23d1c647ab364be89c15e61",
+ "effectiveRisk": "30",
+ "run": "B: analyst 1 = deepseek-v4.1-flash (KelontongAI reseller), analyst 2 = nvidia/nemotron-3.5-lightning-30b-a3b (NVIDIA API). Operator-triggered demo (executor risk forced at 30, fixed 0.1 WHBAR), shows the quorum, not market judgement.",
+ "models": {
+  "analyst1": "deepseek-v4.1-flash",
+  "analyst2": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "executor_in_live_cycles": "gpt-6-luna-classic"
+ },
+ "honesty": "Three different model families (DeepSeek, NVIDIA Nemotron; executor GPT-class). Same operator, same script, same pool quote; DeepSeek is reached through a reseller whose upstream is not independently verified. Not \"independent AIs\"."
+}

@@ -274,12 +274,26 @@ Red-team attack transactions are listed in `tachi/evidence/redteam-scoreboard.js
 - ENS: records `reign.guard.hedera.quorum` (tx `0xafbc8203c919e9d81abc57a4a1a7dd64ef5032d320e911577f458c03208ed0db`) and `reign.quorum` (tx `0xca658ee2e4b143bd0e66981e1da6dfca8b6b5ccd8249158b935b75e40c848aff`) on `reign-regent.eth` (Sepolia), read back equal (`ens/quorum-record-public.json`). Parity: `tachi/evidence/parity.json` now has 6 guards, 0 mismatches.
 - Tests: `test/ReignGuardV4.test.ts`, 10 tests. Mutation on the lines the quorum change touches only: 29 of 29 killed (`evidence/mutation-v4.json`; first pass 20 of 29, the survivors were boundary cases closed with tests). This is not a score for the whole contract.
 
-What is independent, and what is not (read this before believing "two models"):
+What is independent, and what is not (read this before believing "two models"). Update 5 Dec 03:23: the newest 2-of-2 run (section "run B" below) uses `deepseek-v4.1-flash` as analyst 1 instead of `gpt-6-luna-classic`, so the two signing analysts and the executor are three different model families. The bullets that follow describe the first run (analyst 1 on the executor's model) and still apply to the operator, script and data.
 - Analyst 1 = model `gpt-6-luna-classic` (the name the model reports; requested as `openai-fast`). The executor runs the same model. Analyst 2 = model `nvidia/nemotron-3.5-lightning-30b-a3b` (Nemotron), a different model from the executor. Both models are reached through API endpoints or resellers (a public endpoint and a hosted API), not run by us, and the operator is the same for both analysts. Training data may overlap, so their errors can be correlated.
 - Advisory third review (not a signer, not needed by the guard): after the swap, model `glm-5.3-flash` re-read the same inputs and the same analyst prompt and answered approve (`evidence/crosscheck-glm.json`, logged on the analyst HCS topic as seq 16, `t: crosscheck`; script `agent2/crosscheck.mjs`). It was reached through the KelontongAI API reseller, so the upstream operator is not independently verified. Same operator, same script, run once after the swap, so it adds a different model family but no independence. The verifier page shows it as an INFO row. Cost: 384 tokens.
 - Both analysts are run by the same operator on the same machine with one script. The three keys are separate, but this is not three independent parties. Both analysts read the same pool quote (`riskB`), so their data is not independent either. The analyst 2 HCS message is submitted through the analyst 1 payer account (labelled `by: analyst2` with its own signer address); the on-chain signature check is what proves who signed.
 - The demo is operator-triggered: amount fixed and executor risk forced to 30. Four earlier attempts stopped at analyst 1 without any signature: analyst topic seq 9 (the model name `mistral` returned http 404 and was treated as a reject) and seq 10-13 (the LLM rejected under a prompt that said to reject if anything looks unsafe). The prompt was then rewritten once to state the mandate and to reject only for a nameable problem, and the run succeeded. The same prompt was given to both analysts. That is prompt tuning to obtain a demo, and is stated here for that reason.
 - Verifier screenshots (V3, V4, fake hash, desktop and mobile) are in `evidence/verifier-screens/`. The verifier page (`docs/verify.html`, live at https://dannytungadi5.github.io/regent-sign/verify.html) checks both V3 and V4 transactions; for V4 it recovers both analyst signers and reports this independence limit.
+
+## 2-of-2 quorum, run B: different model families (5 Dec 03:23 WITA)
+
+Same V4 guard (`0xddd63204B17C73451b8db8aa76a8C5fFdB047313`), new swap, new HCS records. Analyst 1 now runs model `deepseek-v4.1-flash` (DeepSeek family, called through the KelontongAI reseller API, upstream operator not independently verified). Analyst 2 runs `nvidia/nemotron-3.5-lightning-30b-a3b` (NVIDIA API). The live executor model is `gpt-6-luna-classic`, so the three roles use three different model families. Evidence: `evidence/quorum-v4b.json`.
+
+| Step | Result |
+|---|---|
+| Proposal | executor HCS seq 24 |
+| Analyst 1 (deepseek-v4.1-flash, signer `0x9f1097AD...1019`) approve | analyst HCS seq 20 |
+| Analyst 2 (nemotron, signer `0x93F4b307...1CE2`) approve | analyst HCS seq 21 |
+| Only one analyst key, sent for real | reverted on chain, status 0, 58,919 gas, [0xa5f957d9...](https://hashscan.io/testnet/transaction/0xa5f957d927f8d66e0eb57e5bab112939077b1ff40c0cb3f00a730781b11167a6) |
+| Both analyst signatures | success, status 1, 4,918,412 SAUCE out, effective risk 30, result seq 25, [0x4ba07d03...](https://hashscan.io/testnet/transaction/0x4ba07d03fa6f30596db9b5c9ad0d6c7b3722b476541bf138f76986189e452459) |
+
+The live verifier page shows VERIFIED 13 of 13 for this tx (`evidence/verifier-screens/vf-quorum-b-desktop.png`). Limits as before: the demo is operator-triggered (executor risk forced to 30, fixed 0.1 WHBAR), both analysts are run by one operator with one script and read the same pool quote. Different model families make a shared model blind spot less likely; they do not make the analysts independent parties.
 
 ## Human-approved swap on Hedera V4 (5 Dec 03:10 WITA)
 
