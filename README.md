@@ -58,7 +58,7 @@ On Tachi (signet, measured):
 
 The guard uses 973,201 of the 1,000,000 gas cap, a margin of about 2.7 percent.
 
-Live use so far: one demo-token mint to the guard (`40a90efd80767590ae446ca73123dfc82ad8c3c6d309f23162446ec28b42cef4`) and one guarded swap of 1,000 units with a valid analyst signature (`2274d3180d32be4ad0d0ca8a874c289f3f8b3b9bbc7ec5a66b24c8b462a6b6e3`, gas 170,520), signed by the agent key and by the analyst key. That is one successful call, nothing more. The refusal cases and the human-approval path were run only in the hardhat tests (10 tests, `cd tachi && VIAIR=1 npx hardhat test`), not on Tachi. Nothing here shows autonomous rebalancing: the swap was started by a script.
+Live use so far: one demo-token mint to the guard (`40a90efd80767590ae446ca73123dfc82ad8c3c6d309f23162446ec28b42cef4`) and one guarded swap of 1,000 units with a valid analyst signature (`2274d3180d32be4ad0d0ca8a874c289f3f8b3b9bbc7ec5a66b24c8b462a6b6e3`, gas 170,520), signed by the agent key and by the analyst key. That is one successful call, nothing more. For this first guard, the refusal cases and the human-approval path were run only in the hardhat tests (10 tests, `cd tachi && VIAIR=1 npx hardhat test`), not on Tachi. Nothing here shows autonomous rebalancing: the swap was started by a script.
 
 Mutation testing of the variant (`tachi/evidence/mutation.json`): 73 of 75 mutants killed, 97.3 percent, full run on 5 Dec. Both survivors are the over-pull check `Fail(15)`, which a standard ERC20 with an exact allowance cannot trigger, so we keep it as defence in depth and say it is untested. Deploy and live-call scripts: `tachi/scripts/deploy-tachi.mjs`, `tachi/scripts/live-tachi.mjs`.
 
@@ -116,6 +116,17 @@ Pool seeded with 1,000,000 of each token (txs in `tachi/deployment-tachi2-amm.js
 | swap 100,000 A, minOut 99,000 (above what the pool pays) | `a77450301833d5380bb128f145ed515b76a23e13eb7b59d26f24e54af08a2281` | status 0, gas 194,613 | guard Fail(14): this proves the guard slippage floor on chain |
 
 Tests: 29 green in total (`cd tachi && VIAIR=1 npx hardhat test`; 10 first variant, 19 v2 and AMM). Mutation of all v2 contracts including `DemoAmmT`: 97 of 98 mutants killed (`tachi/evidence/mutation-v2.json`); the only survivor is the unreachable lock check in `rescue`.
+
+## Remaining gaps (stated plainly)
+
+- No autonomous rebalancing is shown on either chain. Every swap, on Hedera and on Tachi, was started by a script or an operator.
+- The valid human-approval path (above the threshold) has run only in hardhat tests. On chain we only show that it is required and refused when missing. The human key is not held by the agent.
+- Admin and guardian actions (pause, timelocked allowlist changes, rescue) are tested in hardhat only. They were not run on Tachi because those keys are not funded Tachi accounts.
+- Tachi guards have one `humanSigner`, not 2-of-3, and no Hedera token association or fee allowlist. They are variants, not full Regent.
+- Tokens, venue and the AMM on Tachi are demos with no real liquidity. No audit. Signet and testnet only. Analyst and executor keys share one owner.
+- Over-pull check (Fail 15) is tested only with a deliberately greedy mock token. One mutant in the unreachable second lock check of `rescue` survives (mutation 91/92 for the four guard contracts, 97/98 with the demo AMM; the first variant is 73/75).
+- One Tachi attack (minOut too high on the first v2 guard) was stopped by the demo venue's own check, not the guard. Guard Fail 14 on chain is shown in the demo AMM section.
+- The ENS records do not mention the Tachi contracts.
 
 ## Run
 
