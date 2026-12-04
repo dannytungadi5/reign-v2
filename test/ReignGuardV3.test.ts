@@ -291,4 +291,13 @@ describe("ReignGuardV3 boundaries", function () {
     await time.setNextBlockTimestamp(m.a.deadline); // block time == deadline: still valid
     await expect(run(f, m)).to.emit(f.guard, "ActionExecuted");
   });
+  it("cancelChange: only admin or guardian, and only a pending change", async () => {
+    const f = await fx(); const ta = await f.tin.getAddress();
+    const tx = await f.guard.connect(f.admin).scheduleChange(1, ta, 0); const id = f.guard.interface.parseLog((await tx.wait())!.logs[0] as any)!.args.id;
+    await expect(f.guard.connect(f.outsider).cancelChange(id)).to.be.revertedWith("auth");
+    await expect(f.guard.connect(f.agent).cancelChange(id)).to.be.revertedWith("auth");
+    await expect(f.guard.connect(f.guardian).cancelChange(ethers.keccak256("0x02"))).to.be.revertedWith("none");
+    await expect(f.guard.connect(f.admin).cancelChange(id)).to.emit(f.guard, "ChangeCancelled");
+    await expect(f.guard.connect(f.admin).cancelChange(id)).to.be.revertedWith("none");
+  });
 });
