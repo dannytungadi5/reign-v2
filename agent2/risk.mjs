@@ -5,6 +5,7 @@ const sd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m
 export function computeRisk(data) {
   const p = data.prices, v = data.volumes;
   if (!Array.isArray(p) || p.length < 20 || !Array.isArray(v) || v.length < 3) throw new Error('insufficient-data: need at least 20 price points and 3 volume points');
+  if (!p.every((x) => Number.isFinite(x) && x > 0) || !v.every((x) => Number.isFinite(x) && x >= 0)) throw new Error('insufficient-data: a price or volume is missing, not finite or not positive'); // added 5 Dec 21:2x WITA: fail closed on bad data (the cycle turns this into a logged HOLD)
   const rets = p.slice(1).map((x, i) => Math.log(x / p[i]));
   const recent = rets.slice(-7), base = rets.slice(0, -7);
   const volRecent = sd(recent), volBase = Math.max(sd(base), 1e-6);
@@ -16,6 +17,7 @@ export function computeRisk(data) {
   const ret7 = p[p.length - 1] / p[p.length - 8] - 1;
   const mom = clamp(50 - 250 * ret7); // sharp drawdown = riskier
   const score = Math.round(0.4 * vol + 0.3 * liq + 0.3 * mom);
+  if (!Number.isFinite(score)) throw new Error('insufficient-data: risk score is not finite');
   const flags = [];
   if (vol > 65) flags.push('high-vol'); if (liq > 65) flags.push('thin-liquidity'); if (mom > 65) flags.push('drawdown');
   return { score, components: { vol: Math.round(vol), liq: Math.round(liq), mom: Math.round(mom) }, flags, inputs: { price: p[p.length - 1], ret7d: +ret7.toFixed(4), vol7d: +volRecent.toFixed(4), vol24h: Math.round(v[v.length - 1]) } };

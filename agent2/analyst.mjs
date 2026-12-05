@@ -1,7 +1,7 @@
 // Analyst: its own key, its own on-chain pool quote, optional LLM check (default alias openai-fast on the default endpoint; the endpoint reports the model name, logged in the HCS record). Same operator as the executor.
 // It never trusts the executor's numbers: it re-quotes the pool itself, and only its EIP-712 signature lets the guard act.
 import { ethers } from 'ethers';
-import { provider, quote, loadKeys, domain, ANALYST_T, hcsWrite, topics, capBytes } from './lib.mjs';
+import { provider, quote, loadKeys, domain, ANALYST_T, hcsWrite, topics, capBytes, T } from './lib.mjs';
 import { askJson } from './llm.mjs';
 import { discoverExecutor } from './ens.mjs';
 import { dep, guardAbi } from './lib.mjs';
@@ -31,6 +31,9 @@ export async function analyze(proposal, opts = {}) { const write = opts.write ??
   const rb = await riskB(p, amountIn);
   const reasons = [];
   let disc = null; try { const gd = new ethers.Contract(dep.guard, guardAbi, p); disc = await discoverExecutor(await gd.agent(), dep.guard); if (!disc.ok) reasons.push('executor not confirmed via ENS'); } catch (e) { reasons.push('ENS discovery failed'); }
+  // Added 5 Dec 21:2x WITA (fail-closed checks, no change to thresholds): the analyst no longer signs a hash it did not check.
+  if (String(a.router).toLowerCase() !== T.ROUTER.toLowerCase() || String(a.tokenIn).toLowerCase() !== T.WHBAR.toLowerCase() || String(a.tokenOut).toLowerCase() !== T.SAUCE.toLowerCase() || Number(a.fee) !== 3000) reasons.push('router, token pair or fee is not the expected one');
+  try { const gd2 = new ethers.Contract(dep.guard, guardAbi, p); const h2 = await gd2.decisionHash(a); if (String(h2).toLowerCase() !== String(proposal.decisionHash).toLowerCase()) reasons.push('decision hash does not match the action'); } catch (e) { reasons.push('could not recompute the decision hash'); }
   const claimed = BigInt(a.minOut); const floor = rb.quote * 985n / 1000n;
   if (claimed < floor * 99n / 100n) reasons.push('minOut too loose vs own quote');
   if (rb.score >= 70) reasons.push('riskB >= 70');
