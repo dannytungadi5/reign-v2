@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent: approve one swap</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://ethereum-sepolia-rpc.publicnode.com https://testnet.mirrornode.hedera.com https://testnet.hashio.io; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent: approve one swap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#14110F;--cream:#FFF4E4;--lilac:#D8CCFF;--mint:#B5EFCF;--peach:#FFCDB8;--butter:#FFE680;--coral:#FF8F7E;--sky:#BFE3FF}
@@ -54,13 +54,14 @@ h2{font-weight:800;font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
 <script>
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); class Raw{constructor(s){this.s=s}} const H=(s,...v)=>s.reduce((a,x,i)=>a+x+(i<v.length?(v[i] instanceof Raw?v[i].s:esc(v[i])):''),'');
 let REQ=null; const $=id=>document.getElementById(id);
 const NAMES={'0x0000000000000000000000000000000000003ad2':'WHBAR (0.0.15058)','0x0000000000000000000000000000000000120f46':'SAUCE (0.0.1183558)','0x0000000000000000000000000000000000159398':'SaucerSwap V2 router (0.0.1414040)'};
-const nm=x=>(NAMES[x.toLowerCase()]||'')+' <code>'+x+'</code>';
+const nm=x=>new Raw(esc(NAMES[String(x).toLowerCase()]||'')+' <code>'+esc(x)+'</code>');
 function dhOf(r){ const a=r.action,U=ethers; return U.keccak256(U.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint24','uint256','uint256','uint256','bytes32','uint256','uint256'],[U.keccak256(U.toUtf8Bytes('reign.regent.action.v4')),r.chainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.fee,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline])); }
 function show(r){ REQ=r; const a=r.action; const dh=dhOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
  $('paste').style.display='none'; $('req').style.display='block'; const d=t=>new Date(t*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
- $('req').innerHTML=`<h2>What you are approving</h2><div class="kv">
+ $('req').innerHTML=H`<h2>What you are approving</h2><div class="kv">
  <b>Guard</b><span><code>${r.guard}</code> (Hedera testnet, chain ${r.chainId}, two-analyst V4)</span>
  <b>Sell</b><span><b>${Number(a.amountIn)/1e8} WHBAR</b> (${a.amountIn} tinybar), above the ${Number(r.threshold)/1e8} WHBAR limit that needs you</span>
  <b>Buy at least</b><span>${a.minOut} base units of ${nm(a.tokenOut)}</span>

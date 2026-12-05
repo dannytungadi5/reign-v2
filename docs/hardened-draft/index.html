@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent-Tachi: human approval</title>
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://ethereum-sepolia-rpc.publicnode.com https://testnet.mirrornode.hedera.com https://testnet.hashio.io; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent-Tachi: human approval</title>
 <style>body{font:16px system-ui;max-width:760px;margin:1rem auto;padding:0 1rem}code,pre{background:#f4f4f4;padding:2px 4px;word-break:break-all;white-space:pre-wrap}table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}.bad{color:#b00020;font-weight:700}.ok{color:#0a7d2c;font-weight:700}button{font-size:18px;padding:12px 18px;margin:6px 0}textarea{width:100%}</style>
 <h2>Regent-Tachi: approve one action</h2>
 <p>You sign one decision for a guard contract on Tachi signet (testnet). Nothing is sent from your wallet and no funds move from it. Your wallet must be on <b>Sepolia</b> (the page switches it). Read the values, check that the page says MATCH, then sign.</p>
@@ -6,6 +6,7 @@
 <div id="out"></div>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
 <script>
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); class Raw{constructor(s){this.s=s}} const H=(s,...v)=>s.reduce((a,x,i)=>a+x+(i<v.length?(v[i] instanceof Raw?v[i].s:esc(v[i])):''),'');
 let REQ=null; const $=id=>document.getElementById(id);
 const TACHI_NAMES={};
 function decisionHashOf(r){ const a=r.action,U=ethers;
@@ -13,7 +14,7 @@ function decisionHashOf(r){ const a=r.action,U=ethers;
    [U.keccak256(U.toUtf8Bytes('reign.regent.tachi.v2')),r.tachiChainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline])); }
 function show(r){ REQ=r; const a=r.action; const dh=decisionHashOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
   const iso=t=>new Date(Number(t)*1000).toISOString();
-  $('out').innerHTML=`<table>
+  $('out').innerHTML=H`<table>
   <tr><td>Guard</td><td><code>${r.guard}</code> (Tachi signet, chain ${r.tachiChainId})</td></tr>
   <tr><td>Swap</td><td><b>${a.amountIn}</b> units of demo token <code>${a.tokenIn}</code> into at least <b>${a.minOut}</b> units of <code>${a.tokenOut}</code></td></tr>
   <tr><td>Venue</td><td><code>${a.router}</code></td></tr>
