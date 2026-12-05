@@ -19,13 +19,13 @@ git clone <this repo> && cd reign-v2 && npm install
 npm run demo
 ```
 
-`npm run demo` runs one dry decision cycle, re-checks the V3-guard swaps and HCS hash chains from public records, and runs the cross-chain parity script. Then open the verifier page (`docs/verify.html`, also hosted at https://dannytungadi5.github.io/regent-sign/verify.html) and paste a swap hash. The verifier covers V3, V4 and V5, including the human signatures on V4 and V5.
+`npm run demo` runs one dry decision cycle, re-checks the V3-guard swaps and HCS hash chains from public records, and runs the cross-chain parity script. Then open the verifier page (`docs/verify.html`, also hosted at https://dannytungadi5.github.io/regent-sign/verify.html) and paste a swap hash. The verifier covers V3, V4, V5 and V6, including the human signatures on V4, V5 and V6.
 
 ## What is shown and what is not
 
 | | Shown | Not shown |
 |---|---|---|
-| Control path | Analyst and human signatures are checked by the contract; six attacks on the V3 guard plus the no-human and one-signer refusals on V5, all refused on chain | Behaviour of the admin and guardian paths on chain (hardhat only) |
+| Control path | Analyst and human signatures are checked by the contract; six attacks on the V3 guard plus the no-human and one-signer refusals on V5 and V6, all refused on chain | Behaviour of the admin and guardian paths on chain (hardhat only) |
 | Re-checking | Verifier recovers signatures, decision hash and HCS chains from public data | It shows keys, not people; it does not re-check limits or the proposal-before-execution order |
 | Independence | Separate keys and separate models | Same operator, script, machine and pool quote; analyst 1 and the executor share a model family in V5 |
 | Autonomy | A scheduler timer makes unforced decisions | It has only produced HOLD, with one timer run logged so far |
@@ -45,7 +45,7 @@ node agent2/cycle.mjs --dry   # same as step 1 of npm run demo
 ```
 
 `--dry` reads public data only (Hedera testnet RPC, the SaucerSwap pool quote, public market data, the guard's on-chain limits), runs the gate, the executor decision and the analyst checks, and prints the decision. It signs nothing, writes nothing to HCS and needs no keys and no funds. The decision is whatever the market data says at that moment, usually HOLD with its reasoning. Checked from a clean checkout on 5 Dec 03:36 WITA: result HOLD, risk 46 (drawdown flag).
-Then: `npx hardhat test` (109 tests, all passing as of 5 Dec 12:42 WITA), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V3, V4 and V5 swaps are all checked, roles are read at each transaction's own block), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
+Then: `npx hardhat test` (109 tests, all passing as of 5 Dec 12:42 WITA), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V3, V4, V5 and V6 swaps are all checked, roles are read at each transaction's own block), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
 
 ## Architecture and how the agent decides
 
