@@ -11,7 +11,8 @@
   "dependencies": {
     "@tachibtc/tachi-sdk-ts": "^0.3.0",
     "ethers": "^6.17.0",
-    "@hiero-ledger/sdk": "^2.91.0"
+    "@hiero-ledger/sdk": "^2.91.0",
+    "viem": "^2.58.10"
   },
   "scripts": {
     "demo": "node scripts/demo.mjs",
