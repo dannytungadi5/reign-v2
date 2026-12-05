@@ -1,0 +1,33 @@
+{
+  "guard": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+  "tx": "0x255167c7f01bed8aeca75b1e6100d6a411614d7ee3fc93b1fedd9018b74c82b2",
+  "status": 1,
+  "gasUsed": "1688341",
+  "amountOut": "14732405",
+  "humanApproved": true,
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "humanSigner2": "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5",
+  "signaturesRecovered": [
+    "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+    "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5"
+  ],
+  "decisionHash": "0x6f3b3aef01b20d8fdbc5f6db24b52f171580057851bafd7bce94ba6edd13dda2",
+  "noHumanRefusal": {
+    "tx": "0x44793f6e11cf30a9a2c21f7115a38ec389e4f21b6dea9944ab1a4d89d74a7514",
+    "status": 0,
+    "gasUsed": "59850"
+  },
+  "oneHumanRefusal": {
+    "tx": "0x7a7635d7773ae7ebb4d889e156706c8948a106789857701a6be459aff8185c09",
+    "status": 0,
+    "gasUsed": "66218",
+    "expected": "revert human2 sig"
+  },
+  "resultSeq": 44,
+  "proposalSeq": 42,
+  "approvalSeqs": [
+    37,
+    2
+  ],
+  "note": "Operator chose the action and amount (0.3 WHBAR, above the 0.2 WHBAR threshold) and forced executor risk 30. Both human signatures were made in a wallet by the humans named. Analyst 1 is run by the project operator; analyst 2 is run by a second party with their own key, code, model and HCS topic."
+}

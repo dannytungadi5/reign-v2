@@ -1,0 +1,50 @@
+{
+  "guard": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+  "chainId": 296,
+  "action": {
+    "router": "0x0000000000000000000000000000000000159398",
+    "tokenIn": "0x0000000000000000000000000000000000003aD2",
+    "tokenOut": "0x0000000000000000000000000000000000120f46",
+    "fee": 3000,
+    "amountIn": "30000000",
+    "minOut": "14513126",
+    "riskScore": "30",
+    "reasoningHash": "0xcf920631ebff49d15cfdfad6e17a578ed99dcbb10f8e5dcc1bb2cf4e6067ff06",
+    "nonce": "2",
+    "deadline": "1796451237"
+  },
+  "decisionHash": "0x6f3b3aef01b20d8fdbc5f6db24b52f171580057851bafd7bce94ba6edd13dda2",
+  "analystRisk": 25,
+  "analyst1": {
+    "risk": 25,
+    "expiry": 1796451237,
+    "sig": "0x716e91fff7e94be9d907c5f51d1ec59c58e2e078c426a22ccbc5ce0d1fcec7061d22d098c442674bb63063c1e17a1382298bc7c9849afce1dc3d4cb88c2e48401c",
+    "seq": 37,
+    "model": "deepseek-v4.1-flash"
+  },
+  "humanExpiry": 1796451117,
+  "seqE": 42,
+  "seqAction": 43,
+  "analyst2Address": "0xB32Ca359ae2d0a32E051305BC9209ffD1b741870",
+  "analyst2Topic": "0.0.11739827",
+  "threshold": "20000000",
+  "models": [
+    "deepseek-v4.1-flash",
+    "Claude, Anthropic"
+  ],
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "humanSigner2": "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5",
+  "analyst2": {
+    "risk": 30,
+    "expiry": 1796455753,
+    "sig": "0xd8939610079118e415fdaf5aa8c0bcb36dd2fc95cba1c511920d7c7b7edf259e3c025a9c584b39f00a5cc5d12b2541198aa22f579ae5c591f840844148a5cc261b",
+    "seq": 2,
+    "model": "Claude, Anthropic",
+    "topic": "0.0.11739827"
+  },
+  "noHumanRefusal": {
+    "tx": "0x44793f6e11cf30a9a2c21f7115a38ec389e4f21b6dea9944ab1a4d89d74a7514",
+    "status": 0,
+    "gasUsed": "59850"
+  }
+}

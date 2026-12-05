@@ -63,5 +63,13 @@ const html4 = html3.replace('</body>', '') + `
 <tr><td>Only signer 1</td><td>refused: ${esc(h6.oneHumanRefusal.expected)}</td><td><a href="${HS}${h6.oneHumanRefusal.tx}">${h6.oneHumanRefusal.tx.slice(0,12)}…</a></td></tr>
 <tr><td>Both humans + both analysts</td><td>executed, status ${h6.status}, ${h6.amountOut} SAUCE out</td><td><a href="${HS}${h6.tx}">${h6.tx.slice(0,12)}…</a> (<a href="${VER}${h6.tx}">verify</a>)</td></tr></table>
 `;
-fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html4);
+const h6b = rd('human-v6-swap2.json');
+const html5 = html4 + `<h3>V6, second swap (analyst 1 on a different model family)</h3>
+<div class="n">Analyst 1 used <code>${esc(rd('pending-human-v6-swap2.json').models[0])}</code> (name as reported by the endpoint, through a third-party reseller). Same guard, nonce 2. Three one-signer refusals were sent for this action (two extra because a command was run twice); all reverted with "human2 sig". The swap first stalled because the guard held less WHBAR than the amount; the operator topped it up (no contract change).</div>
+<table><tr><th>Step</th><th>Result</th><th>Tx</th></tr>
+<tr><td>No human approval</td><td>refused on chain (status ${h6b.noHumanRefusal.status})</td><td><a href="${HS}${h6b.noHumanRefusal.tx}">${h6b.noHumanRefusal.tx.slice(0,12)}…</a></td></tr>
+<tr><td>Only signer 1</td><td>refused: ${esc(h6b.oneHumanRefusal.expected)}</td><td><a href="${HS}${h6b.oneHumanRefusal.tx}">${h6b.oneHumanRefusal.tx.slice(0,12)}…</a></td></tr>
+<tr><td>Both humans + both analysts</td><td>executed, status ${h6b.status}, ${h6b.amountOut} SAUCE out</td><td><a href="${HS}${h6b.tx}">${h6b.tx.slice(0,12)}…</a> (<a href="${VER}${h6b.tx}">verify</a>)</td></tr></table>
+`;
+fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html5);
 console.log('ok', html.length);
