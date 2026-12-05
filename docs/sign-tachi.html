@@ -12,7 +12,8 @@ const TACHI_NAMES={};
 function decisionHashOf(r){ const a=r.action,U=ethers;
   return U.keccak256(U.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint256','uint256','uint256','bytes32','uint256','uint256'],
    [U.keccak256(U.toUtf8Bytes('reign.regent.tachi.v2')),r.tachiChainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline])); }
-function show(r){ REQ=r; const a=r.action; const dh=decisionHashOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
+function badChain(r){ if(String(r.tachiChainId)!=='1413695561'||Number(r.signingChainId)!==11155111){ $('out').textContent='Do not sign: this request is not for Tachi signet (1413695561) signed on Sepolia (11155111).'; return true; } return false; }
+function show(r){ if(badChain(r)) return; REQ=r; const a=r.action; const dh=decisionHashOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
   const iso=t=>new Date(Number(t)*1000).toISOString();
   $('out').innerHTML=H`<table>
   <tr><td>Guard</td><td><code>${r.guard}</code> (Tachi signet, chain ${r.tachiChainId})</td></tr>
