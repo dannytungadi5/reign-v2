@@ -135,6 +135,8 @@ h1{font-size:clamp(34px,6vw,84px)}
 
 <div class="kicker">ETHGlobal Agentic Markets &middot; testnet only &middot; no audit</div>
 <h1>An agent that <em>must not</em> trust itself.</h1>
+<p class="tagline" style="margin:14px 0 4px;font-size:clamp(20px,3vw,28px);font-weight:800;line-height:1.2">The agent proposes. <span style="color:#ff4a00">The contract checks.</span></p>
+<p class="tagsub" style="margin:0 0 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.02em">Don't trust the agent. Re-check it.</p>
 <p class="lede">Regent is a guard contract between an AI agent and its funds. The agent can propose a swap. The contract runs it only if the signatures it requires are valid, and anyone can re-check that from public records with no keys.</p>
 <div class="claim"><b class="l">The one claim, as narrowly as we can state it</b>
 A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. <b>This is about swaps.</b> Funds can also leave through the admin rescue path, and the 0.2 WHBAR human rule is per action. Both are listed under <a href="#limits">Known limitations</a>.</div>
