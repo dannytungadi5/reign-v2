@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:43:23.455Z",
+ "at": "2026-12-05T06:02:59.176Z",
  "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
  "expected": {
   "mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
@@ -126,6 +126,56 @@
     "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
     "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
     "analyst2": "0x93f4b307b9cdaf3788660391f3cdc69006ff1ce2",
+    "humanSigner2": "0x11e8bc82fbb03936ef7fc610158d931626a4a1a5"
+   },
+   "checks": {
+    "mandateHash": true,
+    "maxPerAction": true,
+    "maxPerDay": true,
+    "approvalThreshold": true,
+    "riskThreshold": true,
+    "maxScoreDivergence": true,
+    "minDelay": true,
+    "analyst": true,
+    "humanSigner": true,
+    "admin": true,
+    "guardian": true,
+    "analyst2": true,
+    "humanSigner2": true
+   }
+  },
+  {
+   "chain": "Hedera testnet",
+   "name": "V6: ReignGuardV5 code, analyst 2 run by a second party (mandate-v6)",
+   "address": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+   "values": {
+    "mandateHash": "0x3aa8e6384e9167e65e5ef4a8e55f57cce50dc05cfdbaddd50e5bc86406064ea9",
+    "maxPerAction": "50000000",
+    "maxPerDay": "150000000",
+    "approvalThreshold": "20000000",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "minDelay": "600",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "analyst2": "0xb32ca359ae2d0a32e051305bc9209ffd1b741870",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "humanSigner2": "0x11e8bc82fbb03936ef7fc610158d931626a4a1a5",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da"
+   },
+   "exp": {
+    "mandateHash": "0x3aa8e6384e9167e65e5ef4a8e55f57cce50dc05cfdbaddd50e5bc86406064ea9",
+    "maxPerAction": "50000000",
+    "maxPerDay": "150000000",
+    "approvalThreshold": "20000000",
+    "riskThreshold": "70",
+    "maxScoreDivergence": "15",
+    "minDelay": "600",
+    "analyst": "0x9f1097ad417061a952067a3acdf72ef9fa791019",
+    "humanSigner": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "admin": "0xcb8d1b14caaa07de28a89d19efe4ffd797f3b2ae",
+    "guardian": "0x827554787ced978c419d682e13ad7eb4fd4a46da",
+    "analyst2": "0xb32ca359ae2d0a32e051305bc9209ffd1b741870",
     "humanSigner2": "0x11e8bc82fbb03936ef7fc610158d931626a4a1a5"
    },
    "checks": {

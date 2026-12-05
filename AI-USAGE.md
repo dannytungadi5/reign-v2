@@ -12,6 +12,7 @@ Model names below are what the endpoint reported in the logged records. "Reporte
 | Analyst 1 in V4 and V5 demos | `gpt-6-luna-classic` (same model family as the executor) | alias `openai-fast`, same endpoint |
 | Analyst 2 in V4 and V5 demos | `nvidia/nemotron-3.5-lightning-30b-a3b` | NVIDIA API endpoint, operator key |
 | Analyst 1 in V4 run B | `deepseek-v4.1-flash` | through the Kelontong reseller; the upstream provider is not verified |
+| Analyst 1 in the V6 demos | swap 1 (5 Dec 13:23 WITA): `gpt-6-luna-classic`; swap 2 (13:58 WITA): `deepseek-v4.1-flash` | same endpoints as above; the swap 2 model was a deliberate change (see Lever B below) |
 | Advisory code review (not part of the system) | `glm-5.3-flash` | through a reseller; see `evidence/crosscheck-glm.json` |
 | Analyst 2 in the V6 demo | stated as Claude (Anthropic) by the second party; we did not verify the model | the second party's own endpoint, key, code and HCS topic |
 
@@ -49,6 +50,8 @@ The assistant wrote code and text. The project's direction, every approval and t
 - Accounts: the reseller account and its API access (used only within the existing balance, no top-ups), the GitHub account, the Drive folder used for backups, and an offer of a free LLM endpoint.
 - Time and workflow: the review loop (assistant audit and fix, then outside reviewers, then a merged fix queue), the rule to back up each milestone to Drive, and the rule that private process details stay out of the public repo.
 - Guard iterations V3 to V6 were built in that loop on his instructions. That he drove "guard 1 through guard 2" and every V6 decision is consistent with the records above; the exact split of ideas between him and his reviewers is stated by the owner and not otherwise recorded.
+- 5 Dec 13:40 ("Lever B"): chose, among options offered, to switch analyst 1 to a different model family for a second V6 swap, to reduce the same-family overlap with the executor. 13:43: approved spending gas for that swap. The swap ran at 13:58 WITA (tx `0x255167c7f01bed8aeca75b1e6100d6a411614d7ee3fc93b1fedd9018b74c82b2`). Executor risk 30 and the action were operator-chosen and labelled as such. Executor and analyst 1 are still one operator; this lowers model overlap, it does not make them independent.
+- 5 Dec 13:55: required that pre-flight checks (guard token balance against the amount, limits, links, units, a dry gas estimate) run before any signature is requested. The process rule is in the README.
 
 **Still to come**
 - The demo video (a hackathon requirement, narrated by a human, no synthetic voice) will be recorded by the owner. It had not been recorded at the time of writing.

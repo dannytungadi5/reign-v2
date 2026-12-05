@@ -30,6 +30,16 @@
       "tx": null,
       "forced": false,
       "review": "analyst rejected"
+    },
+    {
+      "at": "2026-12-05T06:00:36.598Z",
+      "result": "hold",
+      "riskA": 53,
+      "why": "Hold: high volatility and drawdown flags indicate elevated risk. The score is below the 70 limit, but the autonomous cap and guard balance do not provide enough",
+      "seqE": 45,
+      "tx": null,
+      "forced": false,
+      "review": "0366f7c28feaf87d26c9ebcf\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":53,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":38,\"tx\":\"0.0.11725140@1796450429.951553237\"}"
     }
   ]
 }
