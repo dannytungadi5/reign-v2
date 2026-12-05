@@ -2,13 +2,18 @@
 
 Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
 
+## What existed before
+- A separate earlier project, Reign v1 (`github.com/dannytungadi5/reign`), exists. This repository is Reign v2 / Regent: the guard contracts V3 to V6, `agent2/`, the Tachi contracts, the verifier pages and the evidence here are the v2 work. Only the name and the principle ("do not trust the agent, re-check it") come from v1.
+- Creation dates are in each repository's git history; this README does not restate them.
+- Process and specs: see `docs/process/README.md`.
+
 ## The one claim
 
 **A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. Anyone can re-check this from public records with no keys.**
 
 Shown on Hedera testnet: a V5 swap with 2 analyst and 2 human signer keys ([tx `0x982e24e9...`](https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c), 16 of 16 checks on the verifier page), the same action refused with no human approval ([`0x4181df58...`](https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104)) and with only one signer ([`0x8faa9686...`](https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465)), and six attacks on the V3 guard refused on chain (see Evidence).
 
-What this does **not** claim: that the agent trades or rebalances on its own (every executed swap here was started by the operator, and the scheduler has only ever held), that the analysts or the signers are independent of the project (one operator, one script, one machine; the second human signer key was operated by a second person from the owner's circle), that any trade is wise, or that the contracts are audited.
+What this does **not** claim: that the agent trades or rebalances on its own (every executed swap here was started by the operator, and no scheduled run has ever executed a swap: they held, or the analyst vetoed a proposal), that the analysts or the signers are independent of the project (one operator, one script, one machine; the second human signer key was operated by a second person from the owner's circle), that any trade is wise, or that the contracts are audited.
 
 ![Regent architecture: who signs what and where trust stops](docs/architecture.svg)
 
@@ -400,6 +405,12 @@ Disclosures: (1) Two earlier V6 proposals were published and superseded before e
 A timer on the operator's side runs `agent2/scheduled.mjs` every six hours. Each run is one unforced decision cycle (no `--force-amount`, no `--force-risk`) with the agent's testnet key. If the decision is HOLD, the analyst key reviews it with `review-hold.mjs` (code, not an LLM: own risk from on-chain quotes plus the reasoning-hash check) and logs the verdict. The log is `evidence/scheduler-log.json`. At this commit it holds two runs: one manual run of the same unforced script (4 Dec 19:13 UTC) and one run from the timer (4 Dec 23:55 UTC), 4 h 41 min apart. Both were HOLD and the review agreed with both. The timer is active (next run 5 Dec 05:55 UTC), but with only one timer run in the log this is not a track record. No swap was executed by the scheduler. Nothing here claims that the agent trades or rebalances on its own: every executed swap in this repo was started by the operator, and the scheduler has only ever held.
 
 **Run with a second model family (5 Dec 13:42 WITA).** One unforced cycle was run with the analyst's LLM check set to `deepseek-v4.1-flash` (name as reported by the endpoint) through a third-party reseller's API, using the owner's existing balance. Outcome: HOLD. The executor's own fallback risk score diverged from the analyst's on-chain-quote score by more than 15, so the analyst's code rule rejected it ("score divergence > 15", HCS analyst topic seq 36); the LLM check itself answered approve. Nothing was swapped. The scheduler and the analyst's code rules are unchanged; only `agent2/llm.mjs` gained an optional key-file header. The reseller's upstream operator is not independently verified.
+
+### Executor mandate and an LLM-decided proposal that the analyst vetoed (5 Dec 15:15 WITA)
+The executor's sizing prompt (`agent2/cycle.mjs`) now carries a written mandate: hold a SAUCE position of about 60% of the vault value, buy toward it in steps no larger than the autonomous cap (0.2 WHBAR), smaller as risk rises, hold if risk is at or above the limit or the position is at target. The 60% target is an operator choice. A first target of 20% made the LLM hold, correctly, because the vault already held about 49.6% SAUCE by value (0.5 WHBAR plus 24,200,304 SAUCE units, measured through the SaucerSwap quoter). The target was raised to 60% before the real run and not tuned afterwards.
+- One unforced run (no `--force-amount`, no `--force-risk`), 5 Dec 07:14:56Z: the executor LLM proposed a swap (executor topic 0.0.11725231 seq 48, nonce 6). The analyst rejected it: risk 25 against the executor's 53 (divergence over 15) and its own LLM check (`gpt-6-luna-classic`, name as reported by the endpoint) rejected too (analyst topic 0.0.11725233). Executor HOLD record seq 49. Nothing was executed. No swap here counts as decided and executed by the LLM.
+- Orphans: two earlier attempts the same minute wrote proposals (seq 46 and 47, nonce 6) and then failed before the analyst could log, because the analyst's fee account was almost empty. The operator sent it 1 HBAR from the agent account (tx `0xb82a10ae10227bfad9f646f383593ba9c725fff6dec00825be6ddb0925b483b3`). Those two proposals have no analyst record.
+- Log: `evidence/scheduler-log.json`.
 
 ### V6, second swap: analyst 1 on a different model family (5 Dec 13:58 WITA)
 
