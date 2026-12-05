@@ -195,7 +195,7 @@ On-chain proof against ReignGuardT2 (agent account `0x2e56...2826`; the first ca
 
 Also live: a demo-token mint to the guard (`c4cc0728932dc8e58b60daa97c45edfa918fed6f80dcec0a5a3049fa0bc2a1f6`). After the control swap the guard's window shows 1,000 spent and tokenB balance 1,000. Nothing here shows autonomous rebalancing: every call was started by a script.
 
-Tests: `cd tachi && VIAIR=1 npx hardhat test` runs 29 tests (10 for the first variant, 19 for v2 and the demo AMM: all Fail codes, reentrancy through a hostile venue, window edge, rescue, role checks). Mutation of the v2 contracts (`tachi/evidence/mutation-v2.json`): 91 of 92 mutants killed in the four guard contracts (97 of 98 with the demo AMM, see below). The one survivor is a second reentrancy check inside `rescue`, which is unreachable in practice (only the registry can call it, and only an admin transaction can trigger that); we keep it as defence in depth and say it is untested. Scripts: `tachi/scripts/deploy-tachi2.mjs`, `live-tachi2.mjs`, `sim-tachi2.mjs`.
+Tests: `cd tachi && VIAIR=1 npx hardhat test` runs 30 tests (10 for the first variant, 20 for v2 and the demo AMM: all Fail codes, reentrancy through a hostile venue, window edge, rescue, role checks). Mutation of the v2 contracts (`tachi/evidence/mutation-v2.json`): 91 of 92 mutants killed in the four guard contracts (97 of 98 with the demo AMM, see below). The one survivor is a second reentrancy check inside `rescue`, which is unreachable in practice (only the registry can call it, and only an admin transaction can trigger that); we keep it as defence in depth and say it is untested. Scripts: `tachi/scripts/deploy-tachi2.mjs`, `live-tachi2.mjs`, `sim-tachi2.mjs`.
 
 ## Demo AMM on Tachi (labelled demo, testnet only)
 
@@ -217,7 +217,7 @@ Pool seeded with 1,000,000 of each token (txs in `tachi/deployment-tachi2-amm.js
 | swap 100,000 A, minOut from a stale quote | `2a269e07c29250bd33bc3aa94dea0d4bf7322f2eab0b1a0da955e104e4b4e1f3` | status 0, gas 194,638 | guard Fail(14): the pool had moved after swap 1. This was our script's stale quote, not an attack, and shows real slippage being refused |
 | swap 100,000 A, minOut 99,000 (above what the pool pays) | `a77450301833d5380bb128f145ed515b76a23e13eb7b59d26f24e54af08a2281` | status 0, gas 194,613 | guard Fail(14): this proves the guard slippage floor on chain |
 
-Tests: 29 green in total (`cd tachi && VIAIR=1 npx hardhat test`; 10 first variant, 19 v2 and AMM). Mutation of all v2 contracts including `DemoAmmT`: 97 of 98 mutants killed (`tachi/evidence/mutation-v2.json`); the only survivor is the unreachable lock check in `rescue`.
+Tests: 30 green in total (`cd tachi && VIAIR=1 npx hardhat test`; 10 first variant, 20 v2 and AMM). Mutation of all v2 contracts including `DemoAmmT`: 97 of 98 mutants killed (`tachi/evidence/mutation-v2.json`); the only survivor is the unreachable lock check in `rescue`.
 
 ## Human-approved swap on Tachi (signed from a phone wallet)
 
@@ -343,7 +343,7 @@ Red-team attack transactions are listed in `tachi/evidence/redteam-scoreboard.js
 
 ## Mutation test of the human-chain approvals contract
 
-`ApprovalsHumanChainT`: 21 of 21 mutants killed (`scripts/mutate.py` with `test/ReignGuardT2.test.ts`, 30 tests). The first pass killed 12 of 21; the analyst, divergence, risk and human checks were only exercised on the plain variant, so those tests now run on both variants, and constructor zero-address cases were added. Separate from the Hedera 87/91 figure.
+`ApprovalsHumanChainT`: 21 of 21 mutants killed (`scripts/mutate.py` with `tachi/test/ReignGuardT2.test.ts`, 30 tests). The first pass killed 12 of 21; the analyst, divergence, risk and human checks were only exercised on the plain variant, so those tests now run on both variants, and constructor zero-address cases were added. Separate from the Hedera 87/91 figure.
 
 ## Reasoning bound to the HCS record
 
