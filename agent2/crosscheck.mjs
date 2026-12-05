@@ -1,4 +1,4 @@
-// Third, advisory cross-check of the V4 quorum swap by a different model family (glm-5.3-flash via the KelontongAI reseller).
+// Third, advisory cross-check of the V4 quorum swap by a different model family (glm-5.3-flash via a third-party API endpoint).
 // Not a signer, not required by the guard. Same system prompt as the analysts. Logged to the analyst HCS topic as t:'crosscheck'.
 // KEYS=... KLT_KEY_FILE=... node agent2/crosscheck.mjs
 import fs from 'fs';

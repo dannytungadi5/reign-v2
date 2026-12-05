@@ -1,4 +1,4 @@
-// 2-of-2 analyst quorum demo, run B: analyst 1 = deepseek-v4.1-flash (KelontongAI reseller), analyst 2 = nemotron (NVIDIA). KLT_KEY_FILE needed.
+// 2-of-2 analyst quorum demo, run B: analyst 1 = deepseek-v4.1-flash (third-party API endpoint), analyst 2 = nemotron (NVIDIA). KLT_KEY_FILE needed.
 // 2-of-2 analyst quorum demo on ReignGuardV4 (Hedera testnet). Operator-triggered, honest labels.
 // KEYS=... NVIDIA_KEY_FILE=... node agent2/quorum.mjs
 // executor risk is forced (30) and amount fixed: this shows the quorum, not market judgement.
