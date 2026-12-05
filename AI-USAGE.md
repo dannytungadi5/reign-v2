@@ -11,9 +11,9 @@ Model names below are what the endpoint reported in the logged records. "Reporte
 | Executor (HOLD or a swap size) | `gpt-6-luna-classic` | alias `openai` via the aggregator endpoint, one operator |
 | Analyst 1 in V4 and V5 demos | `gpt-6-luna-classic` (same model family as the executor) | alias `openai-fast`, same endpoint |
 | Analyst 2 in V4 and V5 demos | `nvidia/nemotron-3.5-lightning-30b-a3b` | NVIDIA API endpoint, operator key |
-| Analyst 1 in V4 run B | `deepseek-v4.1-flash` | through the Kelontong reseller; the upstream provider is not verified |
+| Analyst 1 in V4 run B | `deepseek-v4.1-flash` | through a third-party API endpoint; the upstream provider is not verified |
 | Analyst 1 in the V6 demos | swap 1 (5 Dec 13:23 WITA): `gpt-6-luna-classic`; swap 2 (13:58 WITA): `deepseek-v4.1-flash` | same endpoints as above; the swap 2 model was a deliberate change (see Lever B below) |
-| Advisory code review (not part of the system) | `glm-5.3-flash` | through a reseller; see `evidence/crosscheck-glm.json` |
+| Advisory code review (not part of the system) | `glm-5.3-flash` | through a third-party API endpoint; see `evidence/crosscheck-glm.json` |
 | Analyst 2 in the V6 demo | stated as Claude (Anthropic) by the second party; we did not verify the model | the second party's own endpoint, key, code and HCS topic |
 
 Except for the V6 analyst 2, all of these are called by one operator, from one machine, with one script, and they read the same pool quote. They are separate keys and separate models, not independent parties. Analyst 1 and the executor share a model family in V5. The V6 analyst 2 is run by a second party with their own key, code and model; the project operator still creates the proposal and triggers the swap.
@@ -28,7 +28,7 @@ Analyst risk scores: analyst 1's score is computed by code (pool price impact); 
 - Prompts were changed during the project (the analyst prompt was rewritten for the quorum demo; on 5 Dec 15:15 WITA the executor's sizing prompt got a written allocation mandate with a 60% SAUCE target, an operator choice, see the README). When an LLM was unavailable the log says so (`llm-unavailable`).
 
 ## The human role in this project
-The assistant wrote code and text. The project's direction, every approval and the scarce resources came from its owner. Everything below is taken from the owner's own messages to the assistant (733 messages from 3 Dec 00:00 to 5 Dec 16:30 WITA; 464 of them from 3 Dec 22:00, when Reign began, many carrying reports from outside reviewers) or from on-chain records. Times are WITA, 2026. Quotes are translated from Indonesian. "Approved" means he answered a proposal with yes; "chose" or "required" means the decision is his own. Items that rest only on the owner's word are marked "stated by the owner". No claim here is meant to say the owner wrote the code.
+The assistant wrote code and text. The project's direction, every approval and the scarce resources came from its owner. Everything below is taken from the owner's own messages to the assistant (many of them carrying reports from outside reviewers) or from on-chain records. Planning and brainstorming discussion with the assistant happened on 3 Dec before any code was written; the first code commit is 4 Dec 01:17 WITA. Times are WITA, 2026. Quotes are translated from Indonesian. "Approved" means he answered a proposal with yes; "chose" or "required" means the decision is his own. Items that rest only on the owner's word are marked "stated by the owner". No claim here is meant to say the owner wrote the code.
 
 **Idea, scope and direction**
 - 3 Dec 23:11: asked for a full brief on the event, its tracks and the strategy, for an outside review. 23:18: asked what "partner prize without a presentation" means and whether most prizes go to non-finalists, and set the rule: "my decision always counts, from the idea to the submission." 23:21: compared the five sponsor options himself and argued that few people enter a paid event, so the odds are good.
@@ -47,7 +47,7 @@ The assistant wrote code and text. The project's direction, every approval and t
 - 5 Dec 15:10: "I want to strengthen the 3 tracks: Tachi, ENS and Hedera." 15:36 to 15:55: approved one live LLM-decided swap attempt ("go try", "1 yes and 2 yes") and accepted the result, a refusal by the second party's analyst, with nothing tuned afterward. 16:31: approved extra scheduled decision runs, better live inputs for the executor and the demo wording.
 
 **Standards and process he set**
-- 4 Dec 00:03 onward: every plan and build round goes to several reviewers and the results are merged. He chose and ran two of the reviewers himself (Claude and Qwen) and carried their reports back; DeepSeek and GPT reviews went through a model reseller at his request (4 Dec 09:55, 12:32). He asked for an external security review by another person (4 Dec 12:39 and 12:40), accepted on 5 Dec 02:53 and 03:04.
+- 4 Dec 00:03 onward: every plan and build round goes to several reviewers and the results are merged. He chose and ran two of the reviewers himself (Claude and Qwen) and carried their reports back; DeepSeek and GPT reviews were run through third-party API endpoints at his request. He asked for an external security review by another person (4 Dec 12:39 and 12:40), accepted on 5 Dec 02:53 and 03:04.
 - 4 Dec 10:25, 12:33, 13:20, 14:18, 14:47: "full audit once more" before each step; "all must be done, product finished, when the reviewers have no more fixes"; scores per judging criterion and the path to 9+/10.
 - 4 Dec 11:45 and 11:55: approved a rewrite of the repo history for tidiness. 12:00 and 12:22: required that the second guard not affect the original.
 - 4 Dec 15:12: "time is not an excuse; if it can be fixed, do it." 14:32: "follow my rules: recap all reviews, fix, audit again; I read the README before the freeze."
@@ -65,9 +65,9 @@ The assistant wrote code and text. The project's direction, every approval and t
 
 **Hands-on work and resources only he could provide**
 - Testnet funds: he sent HBAR and Sepolia ETH to the agent on 4 Dec (15:56 to 18:43) and more HBAR on 5 Dec (12:57, 13:58); the amounts (more than 20 HBAR early on, about 0.05 Sepolia ETH) are stated by the owner.
-- Tachi side: he fetched signet coins for the Tachi deployment (22:42 to 23:56 on 4 Dec) after the assistant found there was no phone-only path, and provided a fresh wallet for it. That the coins came from a Thunder vault is stated by the owner.
-- Accounts and licence: the reseller account and its API access (used only within the existing balance, no top-ups), the GitHub account (3 Dec 09:31, with the rule not to work behind his back or change anything after a deadline or submission), an offer of a free LLM endpoint, and the MIT licence (4 Dec 10:15).
-- 5 Dec 02:31 to 02:35: told the assistant to test analyst 1 with cheap models from the reseller account, naming the models (DeepSeek V4.1 Flash, GPT-6 Luna, GLM) and saying to label by model name, not provider.
+- Tachi side: he fetched signet coins for the Tachi deployment (22:42 to 23:56 on 4 Dec) after the assistant found there was no phone-only path, and provided a fresh wallet for it. Where the coins came from is stated by the owner.
+- Accounts and licence: the API access for the third-party model endpoint (used only within the existing balance, no top-ups), the GitHub account (3 Dec 09:31, with the rule not to work behind his back or change anything after a deadline or submission), an offer of a free LLM endpoint, and the MIT licence (4 Dec 10:15).
+- 5 Dec 02:31 to 02:35: told the assistant to test analyst 1 with cheap models through the third-party endpoint, naming the models (DeepSeek V4.1 Flash, GPT-6 Luna, GLM) and saying to label by model name, not provider.
 - Guard iterations V3 to V6 were built in this loop on his instructions. The exact split of ideas between him and his reviewers is stated by the owner and not otherwise recorded.
 
 **Still to come**

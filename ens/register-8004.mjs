@@ -1,4 +1,4 @@
-// ERC-8004 identity for Regent on Sepolia. The registration JSON is a data: URI (the repo is private until submission; nothing here is secret).
+// ERC-8004 identity for Regent on Sepolia. The registration JSON is a data: URI (nothing here is secret).
 import { createPublicClient, createWalletClient, http, parseAbi, decodeEventLog } from 'viem'; import { sepolia } from 'viem/chains'; import { privateKeyToAccount } from 'viem/accounts'; import fs from 'fs';
 const REG = '0x8004A818BFB912233c491871b3d84c89A494BD9e';
 const dep = JSON.parse(fs.readFileSync(new URL('../deployment-public.json', import.meta.url))); const keys = JSON.parse(fs.readFileSync(process.env.KEYS, 'utf8')).keys; const acct = privateKeyToAccount(keys.agent.privateKey);
