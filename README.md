@@ -33,7 +33,7 @@ npm run demo
 | Control path | Analyst and human signatures are checked by the contract; six attacks on the V3 guard plus the no-human and one-signer refusals on V5 and V6, all refused on chain | Behaviour of the admin and guardian paths on chain (hardhat only) |
 | Re-checking | Verifier recovers signatures, decision hash and HCS chains from public data | It shows keys, not people; it does not re-check limits or the proposal-before-execution order |
 | Independence | Separate keys and separate models | Same operator, script, machine and pool quote; analyst 1 and the executor share a model family in V5 |
-| Autonomy | A scheduler timer makes unforced decisions | It has only produced HOLD, with one timer run logged so far |
+| Autonomy | A scheduler timer makes unforced decisions | No timer run has executed a swap: they held, or the analyst vetoed a proposal (see "Scheduled runs") |
 | Testing | 109 hardhat tests; mutation runs with our own tool: V3 87/91, V4 95/97, V5 103/105, human-chain contract 21/21 | no formal proof; no audit; the V5 run is of the guard code only |
 
 ## Why this is different
