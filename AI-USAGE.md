@@ -49,7 +49,7 @@ The assistant wrote code and text. The project's direction, every approval and t
 **Standards and process he set**
 - 4 Dec 00:03 onward: every plan and build round goes to several reviewers and the results are merged. He chose and ran two of the reviewers himself (Claude and Qwen) and carried their reports back; DeepSeek and GPT reviews went through a model reseller at his request (4 Dec 09:55, 12:32). He asked for an external security review by another person (4 Dec 12:39 and 12:40), accepted on 5 Dec 02:53 and 03:04.
 - 4 Dec 10:25, 12:33, 13:20, 14:18, 14:47: "full audit once more" before each step; "all must be done, product finished, when the reviewers have no more fixes"; scores per judging criterion and the path to 9+/10.
-- 4 Dec 11:45 and 11:55: approved a safe rewrite of the repo history for tidiness. 12:00 and 12:22: required that the second guard not affect the original.
+- 4 Dec 11:45 and 11:55: approved a rewrite of the repo history for tidiness. 12:00 and 12:22: required that the second guard not affect the original.
 - 4 Dec 15:12: "time is not an excuse; if it can be fixed, do it." 14:32: "follow my rules: recap all reviews, fix, audit again; I read the README before the freeze."
 - 4 Dec 00:40: "do not delete files often; keep the old file and make a new one." Backup rules repeated at 00:38, 00:58, 14:11, 15:23 and 5 Dec 10:32 ("back up diligently; push again").
 - 5 Dec 12:19: rejected a low self-score ("far too low") and set the bar at 9+/10 before going on. 15:33: "per track, 9/10 minimum."

@@ -20,7 +20,7 @@ Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Re
 
 **A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. Anyone can re-check this from public records with no keys. This is about swaps. Funds can also leave through the admin rescue path, and the 0.2 WHBAR human rule is per action; both are listed under Known limitations below.**
 
-Shown on Hedera testnet: a V5 swap with 2 analyst and 2 human signer keys ([tx `0x982e24e9...`](https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c), 16 of 16 checks on the verifier page), the same action refused with no human approval ([`0x4181df58...`](https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104)) and with only one signer ([`0x8faa9686...`](https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465)), and six attacks on the V3 guard refused on chain (see Evidence).
+Shown on Hedera testnet: a V5 swap with 2 analyst and 2 human signer keys ([tx `0x982e24e9...`](https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c), 16 of 16 checks on the verifier page), the same action refused with no human approval ([`0x4181df58...`](https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104)) and with only one signer ([`0x8faa9686...`](https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465)), and six attacks on the V3 guard reverted on chain, one of them at the router (see Evidence).
 
 What this does **not** claim: that the agent trades or rebalances on its own (every executed swap here was started by the operator, and no scheduled run has ever executed a swap: they held, or the analyst vetoed a proposal), that the analysts or the signers are independent of the project (one operator, one script, one machine; the second human signer key was operated by a second person from the owner's circle), that any trade is wise, or that the contracts are audited.
 
@@ -53,7 +53,7 @@ npm run demo
 
 | | Shown | Not shown |
 |---|---|---|
-| Control path | Analyst and human signatures are checked by the contract; six attacks on the V3 guard plus the no-human and one-signer refusals on V5 and V6, all refused on chain | Behaviour of the admin and guardian paths on chain (hardhat only) |
+| Control path | Analyst and human signatures are checked by the contract; six attacks on the V3 guard (one reverted at the router, five at the guard) plus the no-human and one-signer refusals on V5 and V6, all reverted on chain | Behaviour of the admin and guardian paths on chain (hardhat only) |
 | Re-checking | Verifier recovers signatures, decision hash and HCS chains from public data | It shows keys, not people; it does not re-check limits or the proposal-before-execution order |
 | Independence | Separate keys and separate models | Same operator, script, machine and pool quote; analyst 1 and the executor share a model family in V5 |
 | Autonomy | A scheduler timer makes unforced decisions | No timer run has executed a swap: they held, or the analyst vetoed a proposal (see "Scheduled runs") |
