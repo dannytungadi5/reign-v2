@@ -71,7 +71,7 @@ The assistant wrote code and text. The project's direction, every approval and t
 - Guard iterations V3 to V6 were built in this loop on his instructions. The exact split of ideas between him and his reviewers is stated by the owner and not otherwise recorded.
 
 **Still to come**
-- The demo video (a hackathon requirement) has the owner's own voice, no synthetic voice. The screen footage was captured by script from the live pages, and the one signing segment uses a throwaway test key in a test harness, labelled on screen, with no wallet app; it is not the owner's wallet and signs no swap. The owner will read the README and this file himself before anything goes public (4 Dec 10:12 and 12:20; 5 Dec 15:58). The video had not been recorded at the time of writing, so this line describes the plan and must be re-checked against the final video.
+- The demo video (a hackathon requirement) has the owner's own voice, no synthetic voice. The screen footage was captured by script (headless browser) from the live pages and the public explorers; one segment shows a static page built by us from public Hedera mirror node data, with the API URLs on screen, because the HashScan pages did not render in the headless browser. The one signing segment uses a throwaway test key in a test harness, labelled on screen, with no wallet app; it is not the owner's wallet and signs no swap. The owner will read the README and this file himself before anything goes public (4 Dec 10:12 and 12:20; 5 Dec 15:58). The video had not been recorded at the time of writing, so this line describes the plan and must be re-checked against the final video.
 
 ## Secrets
 No keys or tokens are in this repo. Testnet only, no real funds.
