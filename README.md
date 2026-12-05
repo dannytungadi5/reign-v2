@@ -8,6 +8,8 @@ Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Re
 - **Hedera:** open the [verifier](https://dannytungadi5.github.io/regent-sign/verify.html), paste the V6 swap hash `0x9f7676a5074200d32da136ccca981028fd926960d3c0fc1ab3d4079ac4a86005` (two analysts, two humans, analyst 2 run by a second party), then open the two refusals of the same action without approvals (links in "The one claim" below).
 - **Tachi:** the human-approved swap on Tachi signet, tx `75382b8d...` (section "Human-approved swap on Tachi"), the refusal of the same action without the approval (`84c1ac2a...`), and the 10 refused attacks of the red-team agent. Regent-Tachi is a variant, not full Regent.
 - **ENS:** open the [live ENS page](https://dannytungadi5.github.io/regent-sign/ens-live.html) (reads `reign-regent.eth` from Sepolia in your browser). ENS is on Sepolia only.
+- **Try it:** the signing pages ([Hedera V5/V6](https://dannytungadi5.github.io/regent-sign/sign-hedera5.html), [Tachi](https://dannytungadi5.github.io/regent-sign/index.html)) decode a request and sign it in a wallet; the example request on the Hedera page is already expired, so signing it cannot move funds. A read-only MCP server for agents is at [regent-mcp.pages.dev](https://regent-mcp.pages.dev/) (endpoint `/mcp`, three tools: guard state, recent decisions, agent identity).
+- The pages in `docs/` are the earlier unthemed copies of the live pages. Their scripts are byte-identical to the live ones (checked 5 Dec 20:35 WITA); only the styling and the menu differ.
 - Read "Known limitations" before relying on any claim. Re-run of the read-only checks on 5 Dec 19:02 WITA: `evidence/fresh-5dec/`.
 
 ## What existed before
