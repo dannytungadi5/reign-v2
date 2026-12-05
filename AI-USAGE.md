@@ -18,14 +18,14 @@ Model names below are what the endpoint reported in the logged records. "Reporte
 
 Except for the V6 analyst 2, all of these are called by one operator, from one machine, with one script, and they read the same pool quote. They are separate keys and separate models, not independent parties. Analyst 1 and the executor share a model family in V5. The V6 analyst 2 is run by a second party with their own key, code and model; the project operator still creates the proposal and triggers the swap.
 
-Scheduled HOLD reviews use no model: they are code (own risk from on-chain quotes plus a reasoning-hash check).
+Scheduled HOLD reviews use no model: they are code (own risk from on-chain quotes plus a reasoning-hash check). When an unforced scheduled run proposes a swap, the analyst's LLM check does run: analyst topic seq 36 (`deepseek-v4.1-flash`, the second-family run) and seq 39 (`gpt-6-luna-classic`, the vetoed proposal of 5 Dec 07:14 UTC). Early records (analyst topic seq 2 to 8) say `llm-unavailable`: the LLM check did not run for them.
 
 ## What the AI does and does not do
 - The executor model reads the risk score and returns HOLD or a swap size with reasoning. The reasoning hash is bound into the signed action.
 - The analyst models can only approve or reject. If the checks pass, the analyst key signs an EIP-712 approval.
 - The guard contract, not a model, enforces limits. Above the approval threshold humans must sign (two signer keys in V5; the owner states the second key was made and used by a second person and the signature was relayed, which the chain cannot show; same team, not independent of the project).
 - Several demo swaps used operator-chosen amounts and a forced executor risk score; the evidence files label them. Nothing shows the agent trading or rebalancing by itself.
-- Prompts were changed during the project (the analyst prompt was rewritten for the quorum demo). When an LLM was unavailable the log says so (`llm-unavailable`).
+- Prompts were changed during the project (the analyst prompt was rewritten for the quorum demo; on 5 Dec 15:15 WITA the executor's sizing prompt got a written allocation mandate with a 60% SAUCE target, an operator choice, see the README). When an LLM was unavailable the log says so (`llm-unavailable`).
 
 ## The human role in this project
 The assistant wrote code and text. The project's direction, every approval and the scarce resources came from its owner. Everything below is taken from the owner's own messages to the assistant (times are WITA, 3 to 5 Dec 2026) or from on-chain records. Items that rest only on the owner's word are marked "stated by the owner". No claim here is meant to say the owner wrote the code.
