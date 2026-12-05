@@ -3,8 +3,7 @@
 Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
 
 ## What existed before
-- A separate earlier project, Reign v1 (`github.com/dannytungadi5/reign`), exists. This repository is Reign v2 / Regent: the guard contracts V3 to V6, `agent2/`, the Tachi contracts, the verifier pages and the evidence here are the v2 work. Only the name and the principle ("do not trust the agent, re-check it") come from v1.
-- Creation dates are in each repository's git history; this README does not restate them.
+- Reign v1 (`github.com/dannytungadi5/reign`) was built during the event window, not before it. GitHub shows its repository created on 3 Dec 2026 17:21 UTC (4 Dec 01:21 WITA), first commit 17:17 UTC. Planning and review notes were written on 3 Dec before any code and are not in this repository. This repository, Reign v2 / Regent, has its first commit on 4 Dec 2026 15:53 WITA (07:53 UTC). v2 is a redesign and update of v1 and keeps its name and principle ("do not trust the agent, re-check it"): the guard contracts V3 to V6, `agent2/`, the Tachi contracts, the verifier pages and the evidence here are v2 work. The event page lists the event as starting on 3 Dec.
 - Process and specs: see `docs/process/README.md`.
 
 ## The one claim
