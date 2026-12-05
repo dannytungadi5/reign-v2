@@ -50,6 +50,16 @@
       "tx": null,
       "forced": false,
       "review": "analyst rejected"
+    },
+    {
+      "at": "2026-12-05T15:06:33.571Z",
+      "result": "hold-analyst-rejected",
+      "riskA": 53,
+      "why": "",
+      "seqE": 57,
+      "tx": null,
+      "forced": false,
+      "review": "analyst rejected"
     }
   ]
 }
