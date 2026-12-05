@@ -58,3 +58,5 @@ The assistant wrote code and text. The project's direction, every approval and t
 
 ## Secrets
 No keys or tokens are in this repo. Testnet only, no real funds.
+
+LLM-decided swap, live attempt 5 Dec 07:42 UTC: executor model (as reported by the endpoint) gpt-6-luna-classic chose 0.05 WHBAR; analyst 1 approved; analyst 2 (second party) rejected (risk 30 vs executor 53, gap 23 over the limit of 15). Nothing executed, no retry, no tuning. See README, section on the design change after the veto.
