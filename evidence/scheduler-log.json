@@ -20,6 +20,16 @@
       "tx": null,
       "forced": false,
       "review": "0764b1f67b30ae01c073469d\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":57,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":24,\"tx\":\"0.0.11725140@1796428524.360374979\"}"
+    },
+    {
+      "at": "2026-12-05T05:42:16.470Z",
+      "result": "hold-analyst-rejected",
+      "riskA": null,
+      "why": "",
+      "seqE": 41,
+      "tx": null,
+      "forced": false,
+      "review": "analyst rejected"
     }
   ]
 }
