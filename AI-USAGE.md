@@ -21,7 +21,7 @@ Scheduled HOLD reviews use no model: they are code (own risk from on-chain quote
 ## What the AI does and does not do
 - The executor model reads the risk score and returns HOLD or a swap size with reasoning. The reasoning hash is bound into the signed action.
 - The analyst models can only approve or reject. If the checks pass, the analyst key signs an EIP-712 approval.
-- The guard contract, not a model, enforces limits. Above the approval threshold humans must sign (two humans in V5).
+- The guard contract, not a model, enforces limits. Above the approval threshold humans must sign (two signer keys in V5; the owner says they belong to two different people, which the chain cannot show).
 - Several demo swaps used operator-chosen amounts and a forced executor risk score; the evidence files label them. Nothing shows the agent trading or rebalancing by itself.
 - Prompts were changed during the project (the analyst prompt was rewritten for the quorum demo). When an LLM was unavailable the log says so (`llm-unavailable`).
 
