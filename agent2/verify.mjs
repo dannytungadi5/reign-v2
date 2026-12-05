@@ -2,7 +2,7 @@
 import { ethers } from 'ethers'; import fs from 'fs';
 import { provider, guardAbi, dep, topics, readTopic, verifyChain, domain, ANALYST_T, path as swapPath, T } from './lib.mjs';
 import { traceHash } from './trace.mjs';
-import { mandateHashLocal } from './gate.mjs';
+import { mandateHashLocal } from './gate.mjs'; import { checkQuorum } from './verify-quorum.mjs';
 const jo = process.argv.indexOf('--json-out'); const rep = { checks: [], results: [] };
 const chk = (name, ok, detail = '') => { rep.checks.push({ name, ok: !!ok, detail }); console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? '  ' + detail : '')); return !!ok; };
 try {
@@ -16,7 +16,7 @@ try {
   const iface = g.interface;
   for (const m of E) {
     const o = JSON.parse(m.raw); if (o.t !== 'result') continue;
-    if (o.v >= 4) { console.log(`SKIP result seq ${m.seq} (tx ${String(o.tx).slice(0, 10)}...)  V4 or V5 guard swap: this CLI checks the V3 guard only; use docs/verify.html for V4 and V5`); rep.results.push({ seqE: m.seq, tx: o.tx, skipped: true, ok: true, notes: ['V4 or V5: not checked by this CLI'] }); continue; } const r = { seqE: m.seq, tx: o.tx, ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
+    if (o.v >= 4) { const q = await checkQuorum(o, p, byE, byA); chk(`result seq ${m.seq} (tx ${String(o.tx).slice(0, 10)}..., V${o.v})`, q.ok, q.notes.join('; ')); rep.results.push({ seqE: m.seq, tx: o.tx, ...q }); continue; } const r = { seqE: m.seq, tx: o.tx, ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
     const an = byA[o.crossRef?.seq]; if (!an || an.t !== 'analysis' || an.decisionHash !== o.decisionHash) bad('no matching analysis on topic A'); 
     const prop = Object.values(byE).find((x) => x.t === 'proposal' && x.decisionHash === o.decisionHash); if (!prop) bad('no proposal for this decisionHash');
     const an2 = an || {};

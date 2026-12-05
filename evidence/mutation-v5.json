@@ -1,0 +1,27 @@
+{
+ "tool": "scripts/mutate5.py (own tool: line operator mutations and require removal) on contracts/ReignGuardV5.sol",
+ "tests": "test/ReignGuardV5.test.ts",
+ "first_run": {
+  "mutants": 105,
+  "killed": 100,
+  "survivors": 5
+ },
+ "after_adding_2_tests": {
+  "mutants": 105,
+  "killed": 103,
+  "score": 98.1,
+  "survivors": [
+   {
+    "line": 106,
+    "mutation": "nonReentrant: require(true)",
+    "note": "not proven equivalent: reentry is also stopped by the nonce being advanced before the router call, but no test isolates the modifier"
+   },
+   {
+    "line": 139,
+    "mutation": "require(!used[dh]) removed",
+    "note": "unreachable in practice: the nonce check just above already refuses a repeated decision; argued, not proven"
+   }
+  ]
+ },
+ "note": "Own tool, not Stryker. 3 of the first 5 survivors were killed by 2 new tests (constructor analyst checks, effective risk is the higher of the two). 2 survivors remain, argued equivalent, not proven. Figures are separate from the V3 and V4 runs."
+}

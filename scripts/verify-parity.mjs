@@ -6,7 +6,7 @@ const root = new URL('..', import.meta.url).pathname; const J = (p) => JSON.pars
 const mandate = J('specs/mandate-v2.json'); const L = mandate.limits, R = mandate.roles; const mHash = ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v2.json'));
 const exp = { mandateHash: mHash.toLowerCase(), maxPerAction: String(L.maxPerAction), maxPerDay: String(L.maxPerDay), approvalThreshold: String(L.approvalThreshold), riskThreshold: String(L.riskThreshold), maxScoreDivergence: String(L.maxScoreDivergence), minDelay: String(L.minDelaySeconds), analyst: R.analyst.toLowerCase(), humanSigner: R.humanSigner.toLowerCase(), admin: R.admin.toLowerCase(), guardian: R.guardian.toLowerCase() };
 const pubDep = J('deployment-public.json'), t1 = J('tachi/deployment-tachi.json'), t2 = J('tachi/deployment-tachi2.json'), t2a = J('tachi/deployment-tachi2-amm.json'), t2h = J('tachi/deployment-tachi2-human.json');
-const art = (f, n) => new ethers.Interface(J(`${f.startsWith('Reign') && (n === 'ReignGuardV3' || n === 'ReignGuardV4') ? '' : 'tachi/'}artifacts/contracts/${f}.sol/${n}.json`).abi);
+const art = (f, n) => new ethers.Interface(J(`${f.startsWith('Reign') && (n === 'ReignGuardV3' || n === 'ReignGuardV4' || n === 'ReignGuardV5') ? '' : 'tachi/'}artifacts/contracts/${f}.sol/${n}.json`).abi);
 const norm = (v) => (typeof v === 'string' ? v.toLowerCase() : v.toString());
 // Hedera (JSON-RPC)
 const hp = new ethers.JsonRpcProvider('https://testnet.hashio.io/api');
@@ -18,6 +18,10 @@ rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV3', address: pubDep.guard
 const m4 = J('specs/mandate-v4.json'); const q = J('deployment-quorum.json'); const exp4 = { ...exp, mandateHash: ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v4.json')).toLowerCase(), analyst2: m4.roles.analyst2.toLowerCase() };
 const h4 = new ethers.Contract(q.guard, art('ReignGuardV4', 'ReignGuardV4'), hp); const v4 = {}; for (const k of ['mandateHash', 'maxPerAction', 'maxPerDay', 'approvalThreshold', 'riskThreshold', 'maxScoreDivergence', 'minDelay', 'analyst', 'analyst2', 'humanSigner', 'admin', 'guardian']) v4[k] = norm(await h4[k]());
 rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV4 (2-of-2 quorum, mandate-v4)', address: q.guard, values: v4, exp: exp4 });
+// Hedera V5 (two analysts, two humans; own mandate file)
+const m5 = J('specs/mandate-v5.json'); const d5 = J('deployment-v5.json'); const exp5 = { ...exp, mandateHash: ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v5.json')).toLowerCase(), analyst2: m5.roles.analyst2.toLowerCase(), humanSigner2: m5.roles.humanSigner2.toLowerCase() };
+const h5 = new ethers.Contract(d5.guard, art('ReignGuardV5', 'ReignGuardV5'), hp); const v5 = {}; for (const k of ['mandateHash', 'maxPerAction', 'maxPerDay', 'approvalThreshold', 'riskThreshold', 'maxScoreDivergence', 'minDelay', 'analyst', 'analyst2', 'humanSigner', 'humanSigner2', 'admin', 'guardian']) v5[k] = norm(await h5[k]());
+rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV5 (2 analysts + 2 humans, mandate-v5)', address: d5.guard, values: v5, exp: exp5 });
 // Tachi (SDK evmCall, no JSON-RPC)
 const c = new TachiClient({ baseUrl: 'https://rpc-signet.tachibtc.com' }); const me = '0x2e563894754afead65febe2d970e4f4e72552826';
 const call = async (iface, to, fn) => iface.decodeFunctionResult(fn, (await c.evmCall({ from: me, to, data: iface.encodeFunctionData(fn) })).return_data)[0];

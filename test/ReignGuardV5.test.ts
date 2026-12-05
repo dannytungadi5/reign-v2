@@ -364,4 +364,21 @@ describe("ReignGuardV5 extra tests added after the full mutation run", function 
     try { expect(await f.guard.associate.staticCall(await f.tin.getAddress())).to.equal(22n); }
     finally { await ethers.provider.send("hardhat_setCode", ["0x0000000000000000000000000000000000000167", "0x"]); } // do not leak the fake precompile into later test files
   });
+
+  it("constructor: analyst2 must be non-zero and differ from analyst 1", async () => {
+    const f = await fx(); const c = f.cfg;
+    await expect(f.G.deploy({ ...c, analyst2: ethers.ZeroAddress })).to.be.revertedWith("zero analyst2");
+    await expect(f.G.deploy({ ...c, analyst2: c.analyst })).to.be.revertedWith("analysts must differ");
+  });
+
+  it("effective risk in the event is the higher of the two analyst-adjusted risks", async () => {
+    const f = await fx(); const m = await mk(f); // executor 20, both analysts 22
+    const chainId = (await ethers.provider.getNetwork()).chainId;
+    const domain = { name: "ReignGuardV5", version: "5", chainId, verifyingContract: f.g };
+    const T = { AnalystApproval: [{ name: "decisionHash", type: "bytes32" }, { name: "riskScore", type: "uint256" }, { name: "expiry", type: "uint256" }] };
+    const hi = await f.analyst.signTypedData(domain, T, { decisionHash: m.dh, riskScore: 30n, expiry: m.exp });
+    const tx = await f.guard.connect(f.agent).execute(m.a, { risk: 30n, expiry: m.exp, sig: hi }, m.a2, m.hExp, "0x", "0x");
+    const rc = await tx.wait(); const ev = rc!.logs.map((l: any) => { try { return f.guard.interface.parseLog(l); } catch { return null; } }).find((e: any) => e?.name === "ActionExecuted");
+    expect(ev!.args.effectiveRisk).to.equal(30n);
+  });
 });
