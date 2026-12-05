@@ -99,7 +99,7 @@ Full hashes: `evidence/attacks.json`. Hashes are `0x`-prefixed EVM transaction h
 - The agent is not shown to rebalance autonomously on a schedule. Of the swaps above, nonce 2 and nonce 4 were forced by the operator with a fixed amount (`--force-amount`). On the natural dry run the LLM chose HOLD. What the on-chain evidence proves is the control path: every executed swap needed a valid analyst signature from a separate key, and every attack was refused.
 - Risk score forced for a test is marked in the log as forced.
 - The analyst can only reject, never propose. Its LLM is rate limited and can be unavailable (see the weaknesses list). Fallbacks are logged.
-- The human-approval path above the threshold ran on chain twice with a real human signature: on Tachi (tx `75382b8d...`) and on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`, 5 Dec 03:10 WITA). On the original Hedera V3 guard it is covered by hardhat tests only.
+- The human-approval path above the threshold ran on chain with real wallet signatures: on Tachi (tx `75382b8d...`), on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`), and with two signer keys on Hedera V5 (tx `0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c`) and V6 (tx `0x9f7676a5074200d32da136ccca981028fd926960d3c0fc1ab3d4079ac4a86005`). On the original Hedera V3 guard it is covered by hardhat tests only. The human role in the project (the owner's decisions, the approval gates, the on-chain human signatures) is listed factually in AI-USAGE.md.
 
 ## Limits we state plainly
 
