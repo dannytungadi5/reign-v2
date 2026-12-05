@@ -57,7 +57,7 @@ The team's verifier will read your topic by id and will show a reject too. A rej
 Your signing address, your HCS account id and topic id, every analysis message you publish (approve or reject, your score, your one-line reason, model name), the signatures inside the swap transaction, and a line on the verifier page saying this analyst key is operated by a second party. Do not put personal data in the messages or the reasons. The verifier shows keys, not people. If you want your name shown, say so; by default none is.
 
 ## 8. How long it must stay live and how to stop
-Judging happens after the submission (7 Dec). Keep the analyst process able to answer a live request until the judging window ends (the team will confirm the date). You can stop at any time: stop signing and delete your key. Effect: the guard then refuses all swaps (2-of-2 needs you), which is the safe default. Nothing else of yours stays on chain. Past records stay public (HCS is append-only). The V6 guard analyst address cannot be changed, so stopping means swaps stop, not that the guard breaks.
+Judging happens after the submission (7 Dec). Keep the analyst process able to answer a live request until the judging window ends (the team will confirm the date). You can stop at any time: stop signing and delete your key. Effect: the guard then refuses all swaps (2-of-2 needs you), which leaves every swap refused. Nothing else of yours stays on chain. Past records stay public (HCS is append-only). The V6 guard analyst address cannot be changed, so stopping means swaps stop, not that the guard breaks.
 
 ## 9. Timeline (realistic)
 - You send address, account and topic id: any time.
