@@ -1,0 +1,14 @@
+owner(ens-public.json) 0xe0778c9444513c7659915AeE59482e77aec67e99 accounts-known agent,analyst,logE,logA,signer2,signer3,guardian,ensOwner,analyst2
+owner 0xe0778c94 rootSetText true
+agent 0x37a94cF1 rootSetText false
+analyst 0x9f1097AD rootSetText false
+logE 0x0AF930a5 rootSetText false
+logA 0xC3736250 rootSetText false
+signer2 0x76E2c0D0 rootSetText false
+signer3 0xd9f95679 rootSetText false
+guardian 0x82755478 rootSetText false
+ensOwner 0xe0778c94 rootSetText true
+analyst2 0x93F4b307 rootSetText false
+simulate grantSetterRoles from owner OK (no tx sent), result true
+agent setText simulate (before grant): The contract function "setText" reverted with the following signature:
+0x4b27a133

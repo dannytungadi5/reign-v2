@@ -4,6 +4,7 @@ Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Re
 
 ## Two-minute judge path
 
+- **Start here:** the [landing page](https://dannytungadi5.github.io/regent-sign/home.html) states the claim, the proof and the limits in one place. Its text is taken from this README.
 - **Hedera:** open the [verifier](https://dannytungadi5.github.io/regent-sign/verify.html), paste the V6 swap hash `0x9f7676a5074200d32da136ccca981028fd926960d3c0fc1ab3d4079ac4a86005` (two analysts, two humans, analyst 2 run by a second party), then open the two refusals of the same action without approvals (links in "The one claim" below).
 - **Tachi:** the human-approved swap on Tachi signet, tx `75382b8d...` (section "Human-approved swap on Tachi"), the refusal of the same action without the approval (`84c1ac2a...`), and the 10 refused attacks of the red-team agent. Regent-Tachi is a variant, not full Regent.
 - **ENS:** open the [live ENS page](https://dannytungadi5.github.io/regent-sign/ens-live.html) (reads `reign-regent.eth` from Sepolia in your browser). ENS is on Sepolia only.
@@ -135,7 +136,7 @@ Full hashes: `evidence/attacks.json`. Hashes are `0x`-prefixed EVM transaction h
 - No audit. Testnet only.
 - Analyst and executor are two keys with one owner. Independence is key and model separation, not separate organisations.
 - Venue is a SaucerSwap-style testnet router and pool with thin liquidity. The WHBAR to SAUCE direction is what the agent code and the mandate use. The deployed contract does not enforce direction (see Known limitations).
-- ENS mainnet was skipped. Everything ENS is on Sepolia.
+- ENS mainnet was skipped. Everything ENS is on Sepolia. Enhanced Access Control delegation of record rights to the agent key was not used. A read-only check (`ens/delegation-readonly.mjs`, output beside it, no transaction sent) shows the name owner holds the text-record role on the resolver, the agent key does not, and a simulated `grantSetterRoles` from the owner would succeed. Actually granting and using it is untested.
 - Tachi: full Regent (`ReignGuardV3`) is not on Tachi: it needs 2,248,499 gas to deploy (hardhat) against the 1,000,000 gas SDK cap per call, and it uses the Hedera token-association precompile (0x167) and a SaucerSwap router. What is on Tachi is a smaller variant, described below. It is not full Regent.
 - Hedera gas is about 1.8 HBAR per 1M gas; a guarded swap costs about 3.2 HBAR.
 
