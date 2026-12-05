@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent: ENS records read live from Sepolia</title>
+<style>body{font:15px system-ui;max-width:820px;margin:2rem auto;padding:0 1rem}code{background:#f4f4f4;padding:2px 4px;word-break:break-all}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.ok{color:#0a7d2c}.bad{color:#b00020}.card{border:1px solid #ddd;padding:10px;margin:12px 0}</style>
+<h2>Regent: ENS records, read live from Sepolia</h2>
+<p>This page asks the ENS UniversalResolver on Sepolia for the records of <code>reign-regent.eth</code> and its two subnames when you open it. Nothing is stored and nothing is signed. The records are text records written by the project's own keys. They say where the guard is and which mandate hash it uses. They do not prove how the contract behaves; use the verifier page for signatures and trace checks.</p>
+<p><button id="go">Read again</button> <span id="st"></span></p>
+<table id="t"><tr><th>Name</th><th>Record</th><th>Value read now</th><th>Check</th></tr></table>
+<div class="card"><b>What this page does not check.</b> It does not read the guard contract, it does not confirm that the Hedera guard really holds the hash written in ENS (the CLI gate does: <code>agent2/gate.mjs</code>), and the RPC node (publicnode) is a third party that could answer wrongly. The "expected" values are copied from this repo's README and <code>ens/ens-public.json</code>, so a match only shows that ENS and the repo agree.</div>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
+<script>
+const UR='0x85edf8b6b7d4211e2b07aa687506b746357b92cf', RPC='https://ethereum-sepolia-rpc.publicnode.com', ROOT='reign-regent.eth';
+const EXPECT={'reign.mandateHash':'0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd','reign.guard':'0x481430d245BDC0C5Fc379F7D23B2a582622b538A','reign.hcs.executor':'0.0.11725231','reign.hcs.analyst':'0.0.11725233'};
+const urI=new ethers.Interface(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
+const rI=new ethers.Interface(['function text(bytes32,string) view returns (string)','function addr(bytes32) view returns (address)']);
+const P=()=>new ethers.JsonRpcProvider(RPC,undefined,{staticNetwork:true});
+async function q(name,data){const out=await P().call({to:UR,data:urI.encodeFunctionData('resolve',[ethers.dnsEncode(name,255),data])});return urI.decodeFunctionResult('resolve',out)[0];}
+const text=async(n,k)=>rI.decodeFunctionResult('text',await q(n,rI.encodeFunctionData('text',[ethers.namehash(n),k])))[0];
+const addr=async(n)=>rI.decodeFunctionResult('addr',await q(n,rI.encodeFunctionData('addr',[ethers.namehash(n)])))[0];
+async function run(){
+  const t=document.getElementById('t'), st=document.getElementById('st'); while(t.rows.length>1)t.deleteRow(1); st.textContent='reading...';
+  const rows=[];
+  const add=(n,k,v,exp)=>{const r=t.insertRow(); [n,k,v].forEach((x)=>{const c=r.insertCell(); const code=document.createElement('code'); code.textContent=x; c.appendChild(code);}); const c=r.insertCell();
+    if(exp===undefined)c.textContent='info'; else if(String(v).toLowerCase()===String(exp).toLowerCase()){c.textContent='matches repo'; c.className='ok';} else {c.textContent='DIFFERS from repo ('+exp+')'; c.className='bad';}};
+  try{
+    add(ROOT,'addr',await addr(ROOT));
+    add(ROOT,'description',await text(ROOT,'description'));
+    for(const k of Object.keys(EXPECT)) add(ROOT,k,await text(ROOT,k),EXPECT[k]);
+    for(const sub of ['executor.'+ROOT,'analyst.'+ROOT]){ add(sub,'addr',await addr(sub)); add(sub,'reign.guard',await text(sub,'reign.guard'),EXPECT['reign.guard']); }
+    st.textContent='read at '+new Date().toISOString();
+  }catch(e){st.textContent='read failed: '+String(e.message).slice(0,120)+' (the RPC may be busy; try again)';}
+}
+document.getElementById('go').onclick=run; run();
+</script></html>

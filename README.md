@@ -2,9 +2,9 @@
 
 Principle: do not trust the agent, re-check it.
 
-Regent is a swap agent with a guard contract that holds the funds. The agent cannot move money alone: every action needs a separate analyst agent's EIP-712 signature (its own key, checked by the contract) over the exact action, checked by the contract itself, and above a size threshold a human must sign too. Anyone can re-check the result from public data, and the same mandate (one hash, same limits, same roles) is enforced on two chains, Hedera testnet and Tachi on Bitcoin signet, with a read-only script that proves it (`scripts/verify-parity.mjs`). Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
+Regent is a swap agent with a guard contract that holds the funds. The agent cannot move money alone: every action needs a separate analyst agent's EIP-712 signature (its own key, checked by the contract) over the exact action, checked by the contract itself, and above a size threshold a human must sign too. Anyone can re-check the result from public data, and the same limits and roles are set on two chains, Hedera testnet and Tachi on Bitcoin signet, which a read-only parity script compares (`scripts/verify-parity.mjs`; it compares values, not code). Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
 
-What is different from the usual agent "policy firewall": (1) a second analyst key (a separate agent process, in V4 two analysts on two different models) signs each action and the contract verifies that signature, not just a policy; the analysts are not independent parties, see "What is independent"; (2) the same mandate is checked on two chains and a third party can re-run the check; (3) the claims are bounded by evidence files, with the failures and unproven parts listed.
+What is different from the usual agent "policy firewall": (1) a second analyst key (a separate agent process, in V4 two analysts on two different models) signs each action and the contract verifies that signature, not just a policy; the analysts are not independent parties, see "What is independent"; (2) the same limits and roles are set on two chains and a third party can re-run the parity script; (3) the claims are bounded by evidence files, with the failures and unproven parts listed.
 
 ## Judge quickstart (5 minutes, no keys, nothing is sent)
 
@@ -17,6 +17,22 @@ node agent2/cycle.mjs --dry
 
 `--dry` reads public data only (Hedera testnet RPC, the SaucerSwap pool quote, public market data, the guard's on-chain limits), runs the gate, the executor decision and the analyst checks, and prints the decision. It signs nothing, writes nothing to HCS and needs no keys and no funds. The decision is whatever the market data says at that moment, usually HOLD with its reasoning. Checked from a clean checkout on 5 Dec 03:36 WITA: result HOLD, risk 46 (drawdown flag).
 Then: `npx hardhat test` (107 tests, all passing as of 5 Dec 10:51 WITA), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V4 swaps are listed as SKIP there and are checked by the verifier page), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
+
+## Architecture and how the agent decides
+
+One decision cycle (`agent2/cycle.mjs`), in order:
+
+1. **Gate** (`gate.mjs`, no LLM). The agent refuses to act unless the anchors agree: the guard's mandate hash equals the deployment file, the local mandate file and the ENS record `reign.mandateHash`; the ENS record `reign.guard` equals the deployed guard; the guard is not paused. An unreadable anchor counts as a refusal.
+2. **Risk score** (`risk.mjs`, no LLM). A fixed formula over public market data: 0.40 volatility z-score, 0.30 liquidity, 0.30 momentum, 0 to 100.
+3. **Executor** (an LLM, or an operator flag). The model is asked for a swap size or HOLD. If the score is at or above the limit, the size is forced to zero. The size is capped at the autonomous cap. If the LLM is down, a rule sizes the swap and the log says `rule-fallback`. With `--force-amount` the operator picks the size and the log says `operator`.
+4. **Proposal.** The executor writes the exact action and its decision hash to an HCS topic. A HOLD is logged with a hash of its reasoning.
+5. **Analyst** (`analyst.mjs`). A separate key reads its own pool quote and computes its own risk. It rejects when `minOut` is too loose against that quote, its risk is 70 or more, its risk differs from the executor's by more than 15, or the executor is not confirmed through ENS. An LLM check is added on top; if the LLM says no, the analyst rejects. If everything passes it signs the decision hash (EIP-712) and logs the verdict. The analyst can only reject or sign; it never proposes. The second analyst in V4 and V5 does the same on another model.
+6. **Guard contract.** The agent key calls `execute`. The contract checks the caller, the analyst signature or signatures, expiry, nonce, the allowlist, per-action and per-day limits, the risk limits, and builds the router call itself from the signed fields. Above the approval threshold it also checks the human signature (two humans in V5). Any failure reverts.
+7. **Result.** The result is written to HCS and the verifier page re-checks signatures and hash chains from public data.
+
+A HOLD moves no funds. In a scheduled run a HOLD gets a review by the analyst key (`review-hold.mjs`): it recomputes its own risk from on-chain quotes, recomputes the reasoning hash from the HCS record and logs agree or disagree. That review is code, not an LLM, and it has no signature because nothing moves.
+
+The limits that matter are in the contract, not in the prompts. The LLMs choose a size or reject; they cannot widen a limit.
 
 ## What is on chain
 
@@ -336,7 +352,7 @@ Disclosures: (1) three earlier V5 proposals (HCS seq 28 to 30) were created whil
 
 ## Scheduled runs (a timer, not autonomy)
 
-A timer on the operator's side runs `agent2/scheduled.mjs` every six hours. Each run is one unforced decision cycle (no `--force-amount`, no `--force-risk`) with the agent's testnet key. If the decision is HOLD, a second pass has the analyst model review the hold and log its verdict. The log is `evidence/scheduler-log.json`. At this commit it holds two runs, both HOLD (the analyst agreed with both), and no swap was executed by the scheduler. Nothing here claims that the agent trades or rebalances on its own: every executed swap in this repo was started by the operator, and the scheduler has only ever held.
+A timer on the operator's side runs `agent2/scheduled.mjs` every six hours. Each run is one unforced decision cycle (no `--force-amount`, no `--force-risk`) with the agent's testnet key. If the decision is HOLD, the analyst key reviews it with `review-hold.mjs` (code, not an LLM: own risk from on-chain quotes plus the reasoning-hash check) and logs the verdict. The log is `evidence/scheduler-log.json`. At this commit it holds two runs: one manual run of the same unforced script (4 Dec 19:13 UTC) and one run from the timer (4 Dec 23:55 UTC), 4 h 41 min apart. Both were HOLD and the review agreed with both. The timer is active (next run 5 Dec 05:55 UTC), but with only one timer run in the log this is not a track record. No swap was executed by the scheduler. Nothing here claims that the agent trades or rebalances on its own: every executed swap in this repo was started by the operator, and the scheduler has only ever held.
 
 ## Known weaknesses and trust assumptions (found by an outside review on 5 Dec; checked against the code)
 
@@ -345,7 +361,7 @@ A timer on the operator's side runs `agent2/scheduled.mjs` every six hours. Each
 - **The Sepolia chainId for a Tachi guard.** Safe against cross-guard replay (see the human-chain section), but a wallet shows "Sepolia" for a decision on another chain, which is confusing and could be imitated by a phisher. A same-address contract on Sepolia would also make an old signature meaningful there. Not mitigated on chain.
 - **Quorum is two keys and one operator.** Both analysts run on one machine with one script and read the same pool quote, so `riskB` is 25 in every analyst message. One compromised machine yields all keys, and one manipulated quote misleads both analysts. See "What is independent".
 - **Verifier scope.** `docs/verify.html` recovers the analyst signatures, checks the HCS hash chains and the reasoning hash. It does not recover the human signature, does not re-check on-chain limits, reads `analyst()` at the latest block, and does not check that the proposal came before the execution. VERIFIED means signatures and trace are consistent, not full mandate compliance. The reasoning binding is optional in practice (the contract cannot read HCS), and the HCS `result` message is written by the executor.
-- **Supply chain of the two static pages.** Both pages load `ethers@6.13.4` from a CDN. A pinned-hash (SRI) version of `verify.html` and the sign page is prepared in `docs/hardened-draft/` (tested headless: verifier still shows VERIFIED 13 of 13). It is not yet on the public repo. Until then, a compromised CDN could change what the pages show or sign.
+- **Supply chain of the static pages.** The pages load `ethers@6.13.4` from a CDN. The copies served from the `regent-sign` Pages site (verifier, Tachi sign page, Hedera V4 and V5 sign pages) pin that script with an SRI hash, so a changed file fails to load; the copies in `docs/` match them. The `docs/sign-tachi.html` and `docs/sign.html` copies in this repo may differ from what is served. SRI does not make the CDN trustworthy for a first visit from an unpinned page; the verifier cannot detect a compromised browser.
 - **Analyst signs when its LLM is down.** In the trace-bound swap the analyst LLM returned 404 and approval rested on its own pool-quote checks; the log says `llm-unavailable`. The analyst prompt was rewritten once for the quorum demo. Both are disclosed above.
 - **Not tested:** the human-approval path on the original Hedera V3 guard on chain (it ran on Tachi and on Hedera V4), attacks from callers other than the agent key on chain, admin and guardian actions on chain, malleability beyond the hardhat tests.
 

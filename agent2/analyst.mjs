@@ -1,4 +1,4 @@
-// Independent analyst: different key, different payer, different data (on-chain pool quotes), different model family.
+// Analyst: its own key, its own on-chain pool quote, optional LLM check (default alias openai-fast on the default endpoint; the endpoint reports the model name, logged in the HCS record). Same operator as the executor.
 // It never trusts the executor's numbers: it re-quotes the pool itself, and only its EIP-712 signature lets the guard act.
 import { ethers } from 'ethers';
 import { provider, quote, loadKeys, domain, ANALYST_T, hcsWrite, topics, capBytes } from './lib.mjs';
@@ -27,7 +27,7 @@ export async function analyze(proposal, opts = {}) { const write = opts.write ??
   if (Math.abs(rb.score - Number(a.riskScore)) > 15) reasons.push('score divergence > 15');
   let llm = { model: 'none', verdict: 'n/a' };
   try {
-    const r = await askJson(process.env.ANALYST_MODEL || 'mistral', 'You are an independent risk analyst for a DeFi vault guard. Reply ONLY JSON {"approve":boolean,"why":string(<120 chars)}. Reject if anything looks unsafe.', `Swap ${amountIn} tinybar WHBAR to SAUCE on SaucerSwap V2. Pool price impact ${rb.impact}. Executor risk ${a.riskScore}, own risk ${rb.score}. Executor reasoning: ${capBytes(proposal.reasoning, 200)}`);
+    const r = await askJson(process.env.ANALYST_MODEL || 'openai-fast', 'You are an independent risk analyst for a DeFi vault guard. Reply ONLY JSON {"approve":boolean,"why":string(<120 chars)}. Reject if anything looks unsafe.', `Swap ${amountIn} tinybar WHBAR to SAUCE on SaucerSwap V2. Pool price impact ${rb.impact}. Executor risk ${a.riskScore}, own risk ${rb.score}. Executor reasoning: ${capBytes(proposal.reasoning, 200)}`);
     llm = { model: r.model, verdict: r.o.approve ? 'approve' : 'reject', why: capBytes(String(r.o.why || ''), 100) };
     if (!r.o.approve) reasons.push('llm rejected');
   } catch (e) { llm = { model: 'llm-unavailable', verdict: 'n/a', why: String(e.message).slice(0, 40) }; }

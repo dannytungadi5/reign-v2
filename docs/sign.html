@@ -1,34 +1,34 @@
-<!doctype html><meta charset="utf-8"><title>Regent: human approval</title>
-<style>body{font:15px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem}code,pre{background:#f4f4f4;padding:2px 4px;word-break:break-all}table{border-collapse:collapse}td{padding:4px 10px;border-bottom:1px solid #ddd}.bad{color:#b00020;font-weight:700}.ok{color:#0a7d2c;font-weight:700}button{font-size:16px;padding:8px 14px}</style>
-<h2>Regent: approve one action</h2>
-<p>You are asked to sign one decision for the guard contract. Read the decoded values below. The page recomputes the decision hash from them; sign only if it says MATCH.</p>
-<p><input id="url" size="70" placeholder="URL of the request JSON (evidence/pending-human.json raw link)"> <button onclick="loadUrl()">Load</button></p>
-<p>or paste the request JSON:<br><textarea id="txt" rows="5" cols="80"></textarea><br><button onclick="show(JSON.parse(txt.value))">Decode</button></p>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent-Tachi: human approval</title>
+<style>body{font:16px system-ui;max-width:760px;margin:1rem auto;padding:0 1rem}code,pre{background:#f4f4f4;padding:2px 4px;word-break:break-all;white-space:pre-wrap}table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}.bad{color:#b00020;font-weight:700}.ok{color:#0a7d2c;font-weight:700}button{font-size:18px;padding:12px 18px;margin:6px 0}textarea{width:100%}</style>
+<h2>Regent-Tachi: approve one action</h2>
+<p>You sign one decision for a guard contract on Tachi signet (testnet). Nothing is sent from your wallet and no funds move from it. Your wallet must be on <b>Sepolia</b> (the page switches it). Read the values, check that the page says MATCH, then sign.</p>
+<p>Paste the request JSON (or open this page with <code>#r=...</code>):<br><textarea id="txt" rows="5"></textarea><br><button onclick="show(JSON.parse(txt.value))">Decode</button></p>
 <div id="out"></div>
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
 <script>
 let REQ=null; const $=id=>document.getElementById(id);
-async function loadUrl(){ show(await (await fetch($('url').value)).json()); }
-function show(r){ REQ=r; const a=r.action; const U=ethers;
-  const dh=U.keccak256(U.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint24','uint256','uint256','uint256','bytes32','uint256','uint256'],
-    [U.keccak256(U.toUtf8Bytes('reign.regent.action.v3')),r.chainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.fee,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline]));
-  const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
-  const names={'0x0000000000000000000000000000000000003ad2':'WHBAR (0.0.15058)','0x0000000000000000000000000000000000120f46':'SAUCE (0.0.1183558)','0x0000000000000000000000000000000000159398':'SaucerSwap V2 router (0.0.1414040)'};
-  const nm=x=>(names[x.toLowerCase()]||'')+' '+x;
+const TACHI_NAMES={};
+function decisionHashOf(r){ const a=r.action,U=ethers;
+  return U.keccak256(U.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint256','uint256','uint256','bytes32','uint256','uint256'],
+   [U.keccak256(U.toUtf8Bytes('reign.regent.tachi.v2')),r.tachiChainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline])); }
+function show(r){ REQ=r; const a=r.action; const dh=decisionHashOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
+  const iso=t=>new Date(Number(t)*1000).toISOString();
   $('out').innerHTML=`<table>
-  <tr><td>Guard</td><td><code>${r.guard}</code> (Hedera testnet, chain ${r.chainId})</td></tr>
-  <tr><td>Sell</td><td><b>${Number(a.amountIn)/1e8} WHBAR</b> (${a.amountIn} tinybar) of <code>${nm(a.tokenIn)}</code></td></tr>
-  <tr><td>Buy at least</td><td>${a.minOut} base units of <code>${nm(a.tokenOut)}</code></td></tr>
-  <tr><td>Venue</td><td><code>${nm(a.router)}</code>, fee ${a.fee/10000}%</td></tr>
+  <tr><td>Guard</td><td><code>${r.guard}</code> (Tachi signet, chain ${r.tachiChainId})</td></tr>
+  <tr><td>Swap</td><td><b>${a.amountIn}</b> units of demo token <code>${a.tokenIn}</code> into at least <b>${a.minOut}</b> units of <code>${a.tokenOut}</code></td></tr>
+  <tr><td>Venue</td><td><code>${a.router}</code></td></tr>
   <tr><td>Executor risk score / analyst risk</td><td>${a.riskScore} / ${r.analystRisk}</td></tr>
-  <tr><td>Valid until (swap deadline / your approval)</td><td>${new Date(a.deadline*1000).toISOString()} / ${new Date(r.humanExpiry*1000).toISOString()}</td></tr>
-  <tr><td>Decision hash</td><td><code>${r.decisionHash}</code><br>recomputed: <code>${dh}</code> <span class="${match?'ok':'bad'}">${match?'MATCH':'MISMATCH, do not sign'}</span></td></tr>
+  <tr><td>Nonce</td><td>${a.nonce}</td></tr>
+  <tr><td>Swap deadline / your approval expires</td><td>${iso(a.deadline)} / ${iso(r.humanExpiry)}</td></tr>
+  <tr><td>Decision hash</td><td><code>${r.decisionHash}</code><br>recomputed in this page: <code>${dh}</code> <span class="${match?'ok':'bad'}">${match?'MATCH':'MISMATCH, do not sign'}</span></td></tr>
   <tr><td>Required signer</td><td><code>${r.humanSigner}</code></td></tr></table>
-  <p><button id="b" ${match?'':'disabled'} onclick="sign()">Sign with my wallet</button></p><pre id="sig"></pre>`; }
-async function sign(){ const r=REQ; const eth=window.ethereum; if(!eth) return alert('No wallet found');
+  <p><button id="b" ${match?'':'disabled'} onclick="sign()">Sign with my wallet</button></p><p id="msg"></p><pre id="sig"></pre>`; }
+async function sign(){ const r=REQ; const eth=window.ethereum; if(!eth) return alert('No wallet found in this browser');
   const [acc]=await eth.request({method:'eth_requestAccounts'});
   if(acc.toLowerCase()!==r.humanSigner.toLowerCase()) return alert('Connected account is not the required signer: '+acc);
-  try{ await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x128'}]}); }catch(e){ await eth.request({method:'wallet_addEthereumChain',params:[{chainId:'0x128',chainName:'Hedera Testnet',nativeCurrency:{name:'HBAR',symbol:'HBAR',decimals:18},rpcUrls:['https://testnet.hashio.io/api'],blockExplorerUrls:['https://hashscan.io/testnet']}]}); }
-  const td={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],HumanApproval:[{name:'decisionHash',type:'bytes32'},{name:'expiry',type:'uint256'}]},primaryType:'HumanApproval',domain:{name:'ReignGuardV3',version:'3',chainId:r.chainId,verifyingContract:r.guard},message:{decisionHash:r.decisionHash,expiry:String(r.humanExpiry)}};
-  const sig=await eth.request({method:'eth_signTypedData_v4',params:[acc,JSON.stringify(td)]}); $('sig').textContent=sig; }
+  await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x'+Number(r.signingChainId).toString(16)}]});
+  const td={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],HumanApproval:[{name:'decisionHash',type:'bytes32'},{name:'expiry',type:'uint256'}]},primaryType:'HumanApproval',domain:{name:'ReignGuardT2',version:'1',chainId:r.signingChainId,verifyingContract:r.guard},message:{decisionHash:r.decisionHash,expiry:String(r.humanExpiry)}};
+  const sig=await eth.request({method:'eth_signTypedData_v4',params:[acc,JSON.stringify(td)]});
+  $('sig').textContent=sig; $('msg').innerHTML='<b class="ok">Signed.</b> Copy the 0x... signature below and send it back in the chat. It is not a secret.'; }
+if(location.hash.startsWith('#r=')){ try{ show(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))))); }catch(e){ $('out').textContent='Bad request link: '+e; } }
 </script>
