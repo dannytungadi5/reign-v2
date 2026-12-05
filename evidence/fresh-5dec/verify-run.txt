@@ -1,0 +1,22 @@
+PASS local mandate file hash == guard.mandateHash  0x50d01fdc9c
+PASS executor chain intact  52 msgs
+PASS analyst chain intact  41 msgs
+PASS genesis executor binds mandate+guard
+PASS genesis analyst binds mandate+guard
+PASS result seq 3 (tx 0xcb871f0f...)  note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)
+PASS result seq 6 (tx 0x033ad060...)  note: reasoningHash is not the hash of the HCS reasoning record (legacy label hash)
+PASS result seq 13 (tx 0x91f8c483...)
+PASS result seq 20 (tx 0x30c62c84..., V4)  V4, roles read at block 43930644, human keys 0
+PASS result seq 22 (tx 0xd081008d..., V4)  V4, roles read at block 43931860, human keys 1
+PASS result seq 25 (tx 0x4ba07d03..., V4)  V4, roles read at block 43932248, human keys 0
+PASS result seq 32 (tx 0x982e24e9..., V5)  V5, roles read at block 43944354, human keys 2
+PASS analyst 2 topic (second party): every message names the analyst2 key as signer (their topic does not use our genesis/prevHash chain; each verdict is bound by the on-chain signature check)  0.0.11739827, 3 msgs
+PASS result seq 39 (tx 0x9f7676a5..., V6)  V6, roles read at block 43949824, human keys 2
+PASS result seq 44 (tx 0x255167c7..., V6)  V6, roles read at block 43950854, human keys 2
+PASS hold seq 9 bound to its reasoning and reviewed by the analyst
+PASS hold seq 23 bound to its reasoning and reviewed by the analyst
+PASS hold seq 27 bound to its reasoning and reviewed by the analyst
+PASS hold seq 45 bound to its reasoning and reviewed by the analyst
+PASS hold seq 52 bound to its reasoning and reviewed by the analyst
+VERIFIED
+exit 0

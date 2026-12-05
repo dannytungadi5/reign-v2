@@ -1,0 +1,11 @@
+PASS Hedera testnet ReignGuardV3 0x481430d245BDC0C5Fc379F7D23B2a582622b538A 
+PASS Hedera testnet ReignGuardV4 (2-of-2 quorum, mandate-v4) 0xddd63204B17C73451b8db8aa76a8C5fFdB047313 
+PASS Hedera testnet ReignGuardV5 (2 analysts + 2 humans, mandate-v5) 0x970A73629e3CAEf33aE3b0F15B5ff1Cb29d30407 
+PASS Hedera testnet V6: ReignGuardV5 code, analyst 2 run by a second party (mandate-v6) 0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd 
+PASS Tachi signet ReignGuardT (first variant) 0x37748582554764b58dc5b3b9583e54433c4fd2b1 
+PASS Tachi signet ReignGuardT2 (split) 0x5fcfe0b14d115a2713a573442ac567d3035d44cc 
+PASS Tachi signet ReignGuardT2 (demo AMM instance) 0x132bf029a015650692e0f8bcb4ad5220e1d9b57e 
+PASS Tachi signet ReignGuardT2 (human-chain instance) 0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8 
+ENS {"name":"reign-regent.eth","reign.mandateHash":"0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd","reign.guard":"0x481430d245BDC0C5Fc379F7D23B2a582622b538A","reign.guard.hedera":"0x481430d245BDC0C5Fc379F7D23B2a582622b538A","reign.guard.tachi":"0xe0479a2407de0dfc5c15c8a4c6a8b157921980f8","reign.guard.tachi.split":"0x5fcfe0b14d115a2713a573442ac567d3035d44cc","reign.guard.tachi.amm":"0x132bf029a015650692e0f8bcb4ad5220e1d9b57e","reign.guard.tachi.first":"0x37748582554764b58dc5b3b9583e54433c4fd2b1","reign.parity":"Same mandate hash 0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd, limits and roles on Hedera testnet and Tachi signet guards (Tachi guards are smaller variants, not identical code). Check: node scripts/verify-parity.mjs","reign.guard.hedera.quorum":"0xddd63204B17C73451b8db8aa76a8C5fFdB047313"}
+failures 0
+exit 0

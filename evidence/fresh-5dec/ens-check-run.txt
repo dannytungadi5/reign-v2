@@ -1,0 +1,16 @@
+{
+ "name": "reign-regent.eth",
+ "viemUniversalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+ "resolver": "0x55d835FD2b0FFB55f7A50Aa686eDD68E26Bc2a8b",
+ "addr": "0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB",
+ "description": "Regent: an agent whose every swap is built by its guard contract and needs a signature from a separate analyst key (same operator). Do not trust the agent. Re-check it.",
+ "reign.mandateHash": "0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd",
+ "reign.guard": "0x481430d245BDC0C5Fc379F7D23B2a582622b538A",
+ "reign.hcs.executor": "0.0.11725231",
+ "reign.hcs.analyst": "0.0.11725233",
+ "agent-endpoint[web]": "https://dannytungadi5.github.io/regent-sign/verify.html",
+ "reign.guard.hedera.v6": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+ "reign.mandateHash.v6": "0x3aa8e6384e9167e65e5ef4a8e55f57cce50dc05cfdbaddd50e5bc86406064ea9",
+ "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11606]": "1"
+}
+exit 0
