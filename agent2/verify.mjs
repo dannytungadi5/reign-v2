@@ -13,10 +13,10 @@ try {
   chk('executor chain intact', verifyChain(E).ok, E.length + ' msgs'); chk('analyst chain intact', verifyChain(A).ok, A.length + ' msgs');
   for (const [n, M] of [['executor', E], ['analyst', A]]) { const g0 = JSON.parse(M[0].raw); chk(`genesis ${n} binds mandate+guard`, g0.mandateHash?.toLowerCase() === mh.toLowerCase() && g0.guard?.toLowerCase() === dep.guard.toLowerCase()); }
   const byA = Object.fromEntries(A.map((m) => [m.seq, JSON.parse(m.raw)])); const byE = Object.fromEntries(E.map((m) => [m.seq, JSON.parse(m.raw)]));
-  const iface = g.interface;
+  const iface = g.interface; let byA2 = null;
   for (const m of E) {
     const o = JSON.parse(m.raw); if (o.t !== 'result') continue;
-    if (o.v >= 4) { const q = await checkQuorum(o, p, byE, byA); chk(`result seq ${m.seq} (tx ${String(o.tx).slice(0, 10)}..., V${o.v})`, q.ok, q.notes.join('; ')); rep.results.push({ seqE: m.seq, tx: o.tx, ...q }); continue; } const r = { seqE: m.seq, tx: o.tx, ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
+    if (o.v >= 4) { if (o.v === 6 && !byA2) { const t2 = JSON.parse(fs.readFileSync(new URL('../specs/mandate-v6.json', import.meta.url))).logs.topicAnalyst2; const A2 = await readTopic(t2); chk('analyst 2 topic (second party) chain intact', verifyChain(A2).ok, t2 + ', ' + A2.length + ' msgs'); byA2 = Object.fromEntries(A2.map((x) => [x.seq, JSON.parse(x.raw)])); } const q = await checkQuorum(o, p, byE, byA, byA2); chk(`result seq ${m.seq} (tx ${String(o.tx).slice(0, 10)}..., V${o.v})`, q.ok, q.notes.join('; ')); rep.results.push({ seqE: m.seq, tx: o.tx, ...q }); continue; } const r = { seqE: m.seq, tx: o.tx, ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
     const an = byA[o.crossRef?.seq]; if (!an || an.t !== 'analysis' || an.decisionHash !== o.decisionHash) bad('no matching analysis on topic A'); 
     const prop = Object.values(byE).find((x) => x.t === 'proposal' && x.decisionHash === o.decisionHash); if (!prop) bad('no proposal for this decisionHash');
     const an2 = an || {};

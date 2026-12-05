@@ -62,7 +62,7 @@ function dhOf(r){ const a=r.action,U=ethers; return U.keccak256(U.AbiCoder.defau
 function show(r){ REQ=r; const a=r.action; const dh=dhOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
  $('paste').style.display='none'; $('req').style.display='block'; const d=t=>new Date(t*1000).toISOString().replace('T',' ').slice(0,16)+' UTC';
  chk(r,dh); $('req').innerHTML=`<h2>What you are approving</h2><div class="kv">
- <b>Guard</b><span><code>${r.guard}</code> (Hedera testnet, chain ${r.chainId}, V5: two humans and two analysts must all sign)</span>
+ <b>Guard</b><span><code>${r.guard}</code> (Hedera testnet, chain ${r.chainId}, ${GK(r.guard)})</span>
  <b>Sell</b><span><b>${Number(a.amountIn)/1e8} WHBAR</b> (${a.amountIn} tinybar), above the ${Number(r.threshold)/1e8} WHBAR limit that needs you</span>
  <b>Buy at least</b><span>${a.minOut} base units of ${nm(a.tokenOut)}</span>
  <b>Venue</b><span>${nm(a.router)}, fee ${a.fee/10000}%</span>
@@ -73,12 +73,14 @@ function show(r){ REQ=r; const a=r.action; const dh=dhOf(r); const match=dh.toLo
  <b>Your role</b><span>Human signer ${r.role||'?'} of 2. The guard needs BOTH humans, so this swap does nothing until the other human has also signed.</span>
  <b>Required signer</b><span><code>${r.humanSigner}</code></span></div>
  <p style="margin:16px 0 0"><button id="b" ${match?'':'disabled'} onclick="sign()">Sign with my wallet</button></p><pre id="sig" style="display:none"></pre><p id="hint" style="display:none;font-weight:800;margin:10px 0 0">Copy the signature above and send it back. It is not secret and cannot move funds by itself.</p>`; }
+const G5='0x970a73629e3caef33aE3b0F15B5ff1Cb29d30407'.toLowerCase(), G6='0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd'.toLowerCase();
+function GK(g){ g=String(g).toLowerCase(); return g===G6?'V6: two humans and two analysts must all sign; analyst 2 is run by a second party':g===G5?'V5: two humans and two analysts must all sign':'NOT A KNOWN REGENT GUARD, do not sign'; }
 async function sign(){ const r=REQ, eth=window.ethereum; if(!eth) return alert('No wallet found. Open this page in your wallet browser.');
  const [acc]=await eth.request({method:'eth_requestAccounts'}); if(acc.toLowerCase()!==r.humanSigner.toLowerCase()) return alert('Connected account is not the required signer: '+acc);
  try{ await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x128'}]}); }catch(e){ await eth.request({method:'wallet_addEthereumChain',params:[{chainId:'0x128',chainName:'Hedera Testnet',nativeCurrency:{name:'HBAR',symbol:'HBAR',decimals:18},rpcUrls:['https://testnet.hashio.io/api'],blockExplorerUrls:['https://hashscan.io/testnet']}]}); }
  const td={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],HumanApproval:[{name:'decisionHash',type:'bytes32'},{name:'expiry',type:'uint256'}]},primaryType:'HumanApproval',domain:{name:'ReignGuardV5',version:'5',chainId:r.chainId,verifyingContract:r.guard},message:{decisionHash:r.decisionHash,expiry:String(r.humanExpiry)}};
  const sig=await eth.request({method:'eth_signTypedData_v4',params:[acc,JSON.stringify(td)]}); $('sig').style.display='block'; $('sig').textContent=sig; $('hint').style.display='block'; }
-const MIRROR='https://testnet.mirrornode.hedera.com/api/v1', TE='0.0.11725231', TA='0.0.11725233';
+const MIRROR='https://testnet.mirrornode.hedera.com/api/v1', TE='0.0.11725231', TA='0.0.11725233', TA2='0.0.11739827';
 async function hcs(topic,seq){ const j=await (await fetch(`${MIRROR}/topics/${topic}/messages/${seq}`)).json(); if(!j.message) throw new Error('no message'); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.message),c=>c.charCodeAt(0)))); }
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function chk(r,dh){ const el=$('chk'); el.style.display='block'; el.innerHTML='<h2>Check against the public record</h2><p>Reading Hedera Consensus Service messages...</p>'; const rows=[]; let allOk=true;
@@ -86,10 +88,11 @@ async function chk(r,dh){ const el=$('chk'); el.style.display='block'; el.innerH
  try{ if(r.seqE==null) throw new Error('request has no proposal sequence'); const m=await hcs(TE,r.seqE);
    line(m.t==='proposal'&&String(m.decisionHash).toLowerCase()===dh.toLowerCase(),'Executor proposal on HCS has the same decision hash as the values above',`topic ${TE} seq ${r.seqE}; said: "${m.why}"; model ${m.model}; executor risk ${m.riskA}`);
    if(m.model==='operator'||/forced|operator/i.test(String(m.why))) line(null,'This action was chosen by the operator, not by the agent','The record says so itself. Analysts check it, they did not propose it.'); }catch(e){ line(false,'Executor proposal not found in the public record',String(e.message).slice(0,100)); }
- for(const k of ['analyst1','analyst2']){ const x=r[k]; try{ if(!x||x.seq==null) throw new Error('request has no sequence for '+k); const m=await hcs(TA,x.seq);
+ for(const k of ['analyst1','analyst2']){ const x=r[k]; try{ if(!x||x.seq==null) throw new Error('request has no sequence for '+k); const tp=(k==='analyst2'&&String(r.guard).toLowerCase()===G6)?TA2:TA; const m=await hcs(tp,x.seq);
    const ok=m.t==='analysis'&&String(m.decisionHash).toLowerCase()===dh.toLowerCase()&&m.verdict==='approve';
-   line(ok,`${k==='analyst1'?'Analyst 1':'Analyst 2'} verdict on HCS: ${m.verdict}, its own risk ${m.riskB}${m.llm?', model '+m.llm.model:''}`,`topic ${TA} seq ${x.seq}; reason: ${m.why||'none given'}`); }catch(e){ line(false,(k==='analyst1'?'Analyst 1':'Analyst 2')+' record not found',String(e.message).slice(0,100)); } }
- line(null,'What this does not show','Both analysts are one operator, one script, and read the same pool quote. This page does not read a market price of its own, so it cannot tell you whether 0.3 WHBAR for these tokens is a good trade. The records are public, but the page cannot prove who wrote them.');
+   line(ok,`${k==='analyst1'?'Analyst 1':'Analyst 2'} verdict on HCS: ${m.verdict}, its own risk ${m.riskB}${m.llm?', model '+m.llm.model:''}`,`topic ${tp} seq ${x.seq}; reason: ${m.why||'none given'}`); }catch(e){ line(false,(k==='analyst1'?'Analyst 1':'Analyst 2')+' record not found',String(e.message).slice(0,100)); } }
+ line(String(r.guard).toLowerCase()===G5||String(r.guard).toLowerCase()===G6?null:false,'Guard address','Only the Regent V5 and V6 guards are known to this page.');
+ line(null,'What this does not show',(String(r.guard).toLowerCase()===G6?'Analyst 2 is run by a second party (own key, code, model, topic), analyst 1 by the project operator; the action is still proposed and triggered by the project operator. ':'Both analysts are one operator, one script, and read the same pool quote. ')+' This page does not read a market price of its own, so it cannot tell you whether 0.3 WHBAR for these tokens is a good trade. The records are public, but the page cannot prove who wrote them.');
  el.innerHTML=`<h2>Check against the public record</h2><p class="s" style="font-weight:800;margin:0 0 8px">${allOk?'The proposal and both analyst verdicts in the public record match the hash you are about to sign.':'Do not sign: something above does not match the public record.'}</p><ul>${rows.join('')}</ul>`; }
 if(location.hash.startsWith('#r=')){ try{ show(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))))); }catch(e){ document.body.insertAdjacentHTML('beforeend','<p>Could not read the request in the link.</p>'); } }
 </script>

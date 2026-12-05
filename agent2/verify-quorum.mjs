@@ -4,10 +4,11 @@ import { ethers } from 'ethers'; import fs from 'fs';
 import { traceHash } from './trace.mjs';
 const J = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const art = (n) => J(`../artifacts/contracts/${n}.sol/${n}.json`).abi;
-const GUARDS = { 4: { addr: J('../deployment-quorum.json').guard, name: 'ReignGuardV4', ver: '4' }, 5: { addr: J('../deployment-v5.json').guard, name: 'ReignGuardV5', ver: '5' } };
+const GUARDS = { 4: { addr: J('../deployment-quorum.json').guard, name: 'ReignGuardV4', ver: '4' }, 5: { addr: J('../deployment-v5.json').guard, name: 'ReignGuardV5', ver: '5' },
+  6: { addr: fs.existsSync(new URL('../deployment-v6.json', import.meta.url)) ? J('../deployment-v6.json').guard : '0x0000000000000000000000000000000000000000', name: 'ReignGuardV5', ver: '5' } }; // V6 = V5 contract code and EIP-712 domain, other guard address, analyst 2 run by a second party
 const AT = { AnalystApproval: [{ name: 'decisionHash', type: 'bytes32' }, { name: 'riskScore', type: 'uint256' }, { name: 'expiry', type: 'uint256' }] };
 const HT = { HumanApproval: [{ name: 'decisionHash', type: 'bytes32' }, { name: 'expiry', type: 'uint256' }] };
-export async function checkQuorum(o, p, byE, byA) {
+export async function checkQuorum(o, p, byE, byA, byA2) {
   const v = o.v, G = GUARDS[v], r = { ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
   if (!G) { bad('unknown guard version ' + v); return r; }
   if (String(o.guard).toLowerCase() !== G.addr.toLowerCase()) bad('result names a different guard than the V' + v + ' deployment');
@@ -25,14 +26,14 @@ export async function checkQuorum(o, p, byE, byA) {
     const want = await g[k ? 'analyst2' : 'analyst']({ blockTag }); const ap = aps[k];
     const rec = ethers.verifyTypedData(dom, AT, { decisionHash: dh, riskScore: ap.risk, expiry: ap.expiry }, ap.sig); sigs.push(rec);
     if (rec !== want) bad(`analyst ${k + 1} signature does not recover to guard.analyst${k ? '2' : ''}() at block ${blockTag}`);
-    const an = Object.values(byA).find((x) => x.t === 'analysis' && x.decisionHash === dh && x.by === 'analyst' + (k + 1));
+    const an = Object.values(v === 6 && k === 1 ? (byA2 || {}) : byA).find((x) => x.t === 'analysis' && x.decisionHash === dh && x.by === 'analyst' + (k + 1));
     if (!an || an.verdict !== 'approve' || an.sig !== ap.sig) bad(`analyst ${k + 1} approval on HCS missing or carries a different signature`);
   }
   if (sigs[0] === sigs[1]) bad('the two analyst signers are the same key');
   if (ev.args.humanApproved) {
-    const hs = v === 5 ? [call.args[4], call.args[5]] : [call.args[4]], hn = v === 5 ? ['humanSigner', 'humanSigner2'] : ['humanSigner'], hr = [];
+    const hs = v >= 5 ? [call.args[4], call.args[5]] : [call.args[4]], hn = v >= 5 ? ['humanSigner', 'humanSigner2'] : ['humanSigner'], hr = [];
     for (let k = 0; k < hs.length; k++) { const want = await g[hn[k]]({ blockTag }); let rec = null; try { rec = ethers.verifyTypedData(dom, HT, { decisionHash: dh, expiry: call.args[3] }, hs[k]); } catch {} hr.push(rec); if (rec !== want) bad(`human signature ${k + 1} does not recover to guard.${hn[k]}() at block ${blockTag}`); }
-    if (v === 5 && hr[0] === hr[1]) bad('the two human signer keys are the same');
+    if (v >= 5 && hr[0] === hr[1]) bad('the two human signer keys are the same');
     r.humanKeys = hr.length;
   }
   const prop = Object.values(byE).find((x) => x.t === 'proposal' && x.decisionHash === dh); if (!prop) bad('no proposal on HCS for this decision hash');

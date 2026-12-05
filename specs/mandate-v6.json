@@ -1,0 +1,94 @@
+{
+  "version": 6,
+  "codename": "Regent",
+  "name": "reign-regent.eth (to be confirmed at ENS step)",
+  "principle": "Do not trust the agent. Re-check it.",
+  "chains": {
+    "hedera": {
+      "network": "testnet",
+      "chainId": 296
+    },
+    "tachi": {
+      "network": "signet"
+    }
+  },
+  "limits": {
+    "unit": "WHBAR tinybar (8 decimals)",
+    "maxPerAction": "50000000",
+    "maxPerDay": "150000000",
+    "approvalThreshold": "20000000",
+    "riskThreshold": 70,
+    "maxScoreDivergence": 15,
+    "minDelaySeconds": 600,
+    "productionMinDelaySecondsProposed": 172800
+  },
+  "venue": {
+    "hedera": {
+      "dex": "SaucerSwap V2 testnet",
+      "router": "0.0.1414040",
+      "quoter": "0.0.1390002",
+      "factory": "0.0.1197038",
+      "whbarContract": "0.0.15057",
+      "whbarToken": "0.0.15058",
+      "tokens": [
+        "0.0.15058",
+        "0.0.1183558"
+      ],
+      "fees": [
+        3000
+      ],
+      "call": "exactInput built inside the guard, recipient = guard"
+    }
+  },
+  "roles": {
+    "agent": "0x37a94cF1A3aD7B18Ff0BE02318186dE2F03e1CaB",
+    "analyst": "0x9f1097AD417061A952067a3aCDf72Ef9fa791019",
+    "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+    "admin": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+    "guardian": "0x827554787ced978C419d682e13aD7EB4FD4A46da",
+    "analyst2": "0xB32Ca359ae2d0a32E051305BC9209ffD1b741870",
+    "humanSigner2": "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5"
+  },
+  "analyst": {
+    "approval": "EIP-712 AnalystApproval(decisionHash,riskScore,expiry), verified by the guard",
+    "mustDifferFromAgent": true,
+    "modelFamilyMustDiffer": true,
+    "dataSourceMustDiffer": true,
+    "analyst2OperatedBy": "a second party (own key, own code, own model, own HCS topic)"
+  },
+  "logs": {
+    "topicExecutor": "0.0.11725231",
+    "submitExecutor": "0x0AF930a5487eeEf6Ddb828041085ce789bC9781f",
+    "topicAnalyst": "0.0.11725233",
+    "submitAnalyst": "0xC3736250372A646b98042C468A8d2c243Cf7b0Ba",
+    "topicAnalyst2": "0.0.11739827"
+  },
+  "anchors": [
+    "ens:reign.mandateHash",
+    "guard:hedera",
+    "guard:tachi",
+    "hcs:topicExecutor genesis",
+    "hcs:topicAnalyst genesis",
+    "erc8004:agent card"
+  ],
+  "enforcement": {
+    "onchain": [
+      "roles",
+      "limits",
+      "allowlist",
+      "replay",
+      "analyst signature",
+      "human signature above threshold",
+      "calldata built by guard",
+      "balance deltas",
+      "timelocked additions"
+    ],
+    "offchain": [
+      "maxSlippageBps",
+      "maxPriceImpactBps",
+      "dataSourceMustDiffer",
+      "modelFamilyMustDiffer"
+    ]
+  },
+  "note": "V5: above approvalThreshold BOTH human signers (humanSigner and humanSigner2) must sign, plus both analysts. Same limits as V4."
+}
