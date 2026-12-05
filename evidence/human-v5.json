@@ -15,7 +15,8 @@
   "noHumanRefusal": {
     "tx": "0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104",
     "status": 0,
-    "gasUsed": "59797"
+    "gasUsed": "59797",
+    "reason": "human expired (the request carried no human approval, so the contract treats it as expired; it does not say \"missing human\")"
   },
   "oneHumanRefusal": {
     "tx": "0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465",
