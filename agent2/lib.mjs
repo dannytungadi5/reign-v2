@@ -3,7 +3,7 @@ import { ethers } from 'ethers'; import fs from 'fs'; import { createHash } from
 import { Client, PrivateKey, TopicMessageSubmitTransaction } from '@hiero-ledger/sdk';
 export const MIRROR = 'https://testnet.mirrornode.hedera.com/api/v1';
 export const RPC = process.env.RPC || 'https://testnet.hashio.io/api';
-export const GP = 1850000000000n; // explicit gas price (wei), see README
+export const GP = BigInt(process.env.GP || '1850000000000'); // explicit gas price (wei); Hashio's base fee moves, override with GP=... // explicit gas price (wei), see README
 export const mandate = JSON.parse(fs.readFileSync(new URL('../specs/mandate-v2.json', import.meta.url)));
 export const dep = JSON.parse(fs.readFileSync(new URL('../deployment-public.json', import.meta.url)));
 export const topics = JSON.parse(fs.readFileSync(new URL('../topics.json', import.meta.url)));
