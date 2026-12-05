@@ -22,15 +22,15 @@ async function nvidia(system, user) {
 }
 if (cmd === 'propose') {
   // Publishes the proposal and the full action (so an outside analyst can recompute the hash), then analyst 1 (ours) signs.
-  const AMOUNT = 30_000_000n, RISK_A = 30; const thr = await g.approvalThreshold(); if (AMOUNT <= thr) throw new Error('amount not above threshold');
+  const AMOUNT = 30_000_000n, RISK_A = 30; const DL_MIN = Number(process.env.DEADLINE_MIN || 180), HU_MIN = Number(process.env.HUMAN_MIN || 166); const thr = await g.approvalThreshold(); if (AMOUNT <= thr) throw new Error('amount not above threshold');
   const a2 = await g.analyst2(); if (!process.env.ANALYST2_TOPIC) throw new Error('set ANALYST2_TOPIC (the second party topic id)');
   const why = 'operator-initiated demo swap above the human threshold: needs the human signature'; const model = 'operator';
   const nonce = await g.nextNonce(); const now = BigInt((await p.getBlock('latest')).timestamp); const qt = await quote(p, AMOUNT); const minOut = qt * 985n / 1000n;
-  const action = { router: T.ROUTER, tokenIn: T.WHBAR, tokenOut: T.SAUCE, fee: 3000, amountIn: AMOUNT, minOut, riskScore: BigInt(RISK_A), reasoningHash: traceHash({ why, model, riskA: RISK_A, dataA: 'operator' }), nonce, deadline: now + BigInt(Number(process.env.DEADLINE_MIN || 180) * 60) };
+  const action = { router: T.ROUTER, tokenIn: T.WHBAR, tokenOut: T.SAUCE, fee: 3000, amountIn: AMOUNT, minOut, riskScore: BigInt(RISK_A), reasoningHash: traceHash({ why, model, riskA: RISK_A, dataA: 'operator' }), nonce, deadline: now + BigInt(DL_MIN) * 60n };
   const dh = await g.decisionHash(action); const act = Object.fromEntries(Object.entries(action).map(([k, v]) => [k, typeof v === 'bigint' ? v.toString() : v]));
   const prop = await E({ t: 'proposal', v: 6, guard: GUARD, nonce: Number(nonce), decisionHash: dh, amountIn: AMOUNT.toString(), minOut: minOut.toString(), riskA: RISK_A, dataA: 'operator', model, why, needsHuman: true });
   const actMsg = await E({ t: 'action', v: 6, guard: GUARD, decisionHash: dh, crossRef: { topic: topics.topicExecutor, seq: prop.seq }, action: act });
-  const rb = await riskB(p, AMOUNT); const expiry = now + 10000n; const humanExpiry = Number(now) + Number(process.env.HUMAN_MIN || 166) * 60;
+  const rb = await riskB(p, AMOUNT); const expiry = now + BigInt(DL_MIN) * 60n; const humanExpiry = Number(now) + HU_MIN * 60;
   const sysPrompt = 'You are a risk analyst for a DeFi vault guard (testnet demo). Mandate: risk scores must be below 70, executor and analyst risk within 15 of each other, price impact small. Approve when the swap is within that mandate; reject only for a concrete safety problem you can name. Reply ONLY JSON {"approve":boolean,"why":string(<120 chars)}.';
   const usr = `Swap ${AMOUNT} base units of WHBAR (8 decimals, that is 0.3 WHBAR) to SAUCE on SaucerSwap V2, testnet. Pool price impact ${rb.impact}. Executor risk ${RISK_A}, own risk ${rb.score}. Executor reasoning: ${why}. This amount is above the autonomous threshold, so a human must also sign.`;
   const floorOk = minOut >= (rb.quote * 985n / 1000n) * 99n / 100n; const w = new ethers.Wallet(keys.analyst.privateKey); let llm;
