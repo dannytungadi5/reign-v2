@@ -1,4 +1,4 @@
-// KEYS=/path/<keyfile> node scripts/deploy-tachi.mjs [sim|go]
+// KEYS=<keyfile> node scripts/deploy-tachi.mjs [sim|go]
 // Deploys tokenA, tokenB, venue, registry, guard (Regent-Tachi variant) on Tachi signet from the agent v2 account.
 import fs from 'fs'; import { ethers } from 'ethers'; import { schnorr } from '@noble/curves/secp256k1';
 import { TachiClient, buildDeployTx, signEVMTx, evmTxHash, refundVtxoId, evmAddressFromPubKey, contractAddress, maxGasFeeSats } from '@tachibtc/tachi-sdk-ts';
