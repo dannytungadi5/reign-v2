@@ -36,5 +36,22 @@ const html2 = html.replace('</body>', '') + `
 <h3>Red team: ${red.refused}/${red.sent} refused on chain, ${red.predictionsCorrect}/${red.sent} predictions correct</h3><table><tr><th>Attack</th><th>LLM predicted check</th><th>Refused with</th><th>Tx</th></tr>${redRows}</table>
 <h3>Reasoning hash bound to the HCS record</h3><p>Hedera swap <code>${esc(lastBound.tx)}</code>: bound = <b>${lastBound.reasoningBound}</b>, verifier ${vt.verified ? 'VERIFIED' : 'NOT VERIFIED'}.</p>
 <h3>2-of-2 analyst quorum (ReignGuardV4 <code>${esc(q4.guard)}</code>)</h3><table><tr><th>Step</th><th>Tx</th></tr><tr><td>1-of-2 refused (status ${q4.oneOfTwo.status})</td><td><a href="${HS}${q4.oneOfTwo.tx}">${q4.oneOfTwo.tx.slice(0,12)}…</a></td></tr><tr><td>2-of-2 executed</td><td><a href="${HS}${q4.tx}">${q4.tx.slice(0,12)}…</a></td></tr></table>`;
-fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html2);
+// ---- additions 5 Dec (later): V5 two signer keys, scheduler streak, V4 full mutation ----
+const h5 = rd('human-v5.json'), sch = rd('scheduler-log.json'), mv4 = rd('mutation-v4-full.json');
+const VER = 'https://dannytungadi5.github.io/regent-sign/verify.html#';
+const runs = sch.runs, manual = runs.filter(r => /manual/i.test(r.why || '')).length, executed = runs.filter(r => r.result === 'executed').length, holds = runs.filter(r => String(r.result).startsWith('hold')).length;
+const runRows = runs.map(r => `<tr><td>${esc(r.at)}</td><td>${/manual/i.test(r.why || '') ? 'manual run of the same unforced script' : 'timer'}</td><td>${esc(r.result)}</td><td>${esc(r.riskA ?? '')}</td><td>${r.review ? 'agreed' : ''}</td></tr>`).join('');
+const html3 = html2.replace('</body>', '') + `
+<h2>Latest: V5, two analyst keys and two human signer keys</h2>
+<div class="n"><b>Honest labels:</b> operator-chosen action and amount, executor risk forced to 30. Both analysts are one operator, one script. The second human signer key was operated by a second person (the owner states this; the chain cannot show it), same team.</div>
+<table><tr><th>Step</th><th>Result</th><th>Tx</th></tr>
+<tr><td>No human approval</td><td>refused: ${esc(h5.noHumanRefusal.reason.split(' (')[0])}</td><td><a href="${HS}${h5.noHumanRefusal.tx}">${h5.noHumanRefusal.tx.slice(0,12)}…</a></td></tr>
+<tr><td>Only signer 1</td><td>refused: ${esc(h5.oneHumanRefusal.reason)}</td><td><a href="${HS}${h5.oneHumanRefusal.tx}">${h5.oneHumanRefusal.tx.slice(0,12)}…</a></td></tr>
+<tr><td>Both signer keys</td><td>executed, status ${h5.status}, ${h5.amountOut} SAUCE out</td><td><a href="${HS}${h5.tx}">${h5.tx.slice(0,12)}…</a> (<a href="${VER}${h5.tx}">verify</a>)</td></tr></table>
+<h2>Scheduler log: ${runs.length} runs, ${holds} HOLD, ${executed} executed</h2>
+<p>A timer runs one unforced decision cycle every six hours. ${manual} of these runs was a manual run of the same script, ${runs.length - manual} came from the timer. This is a log, not a track record, and nothing here shows autonomous trading.</p>
+<table><tr><th>At (UTC)</th><th>Source</th><th>Result</th><th>Executor risk</th><th>Analyst review</th></tr>${runRows}</table>
+<h2>Mutation, V4 full run: ${mv4.final.killed}/${mv4.final.mutants} killed</h2><p>Our own tool, not Stryker. The two survivors are argued equivalent from the code, not proven. V3 87/91 and the human-chain contract 21/21 are separate runs; V5 has none.</p>
+`;
+fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html3);
 console.log('ok', html.length);

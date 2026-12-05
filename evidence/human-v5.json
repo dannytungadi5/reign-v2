@@ -31,6 +31,6 @@
     31,
     32
   ],
-  "note": "Operator chose the action and amount (0.3 WHBAR, above the 0.2 WHBAR threshold) and forced executor risk 30. Both signatures recover to the two named wallet addresses; the owner states the second wallet belongs to a different person (not verified on chain); analysts are two models run by one operator.",
+  "note": "Operator chose the action and amount (0.3 WHBAR, above the 0.2 WHBAR threshold) and forced executor risk 30. Both signatures recover to the two named wallet addresses; the owner states the second key was created and operated by a second person and the signature was relayed by the owner (not verifiable on chain; same team, not independent of the project); analysts are two models run by one operator.",
   "retryDisclosure": "First execute attempt at GP=2.4e12 failed locally at send (insufficient funds for gasLimit*gasPrice); the one-human refusal tx had already landed. Execute re-run with GP=2.1e12 and the refusal step skipped (no duplicate refusal)."
 }

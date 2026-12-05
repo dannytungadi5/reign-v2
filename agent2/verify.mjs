@@ -16,7 +16,7 @@ try {
   const iface = g.interface;
   for (const m of E) {
     const o = JSON.parse(m.raw); if (o.t !== 'result') continue;
-    if (o.v === 4) { console.log(`SKIP result seq ${m.seq} (tx ${String(o.tx).slice(0, 10)}...)  V4 guard swap: this CLI checks the V3 guard only; use docs/verify.html (13 checks) for V4`); rep.results.push({ seqE: m.seq, tx: o.tx, skipped: true, ok: true, notes: ['V4: not checked by this CLI'] }); continue; } const r = { seqE: m.seq, tx: o.tx, ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
+    if (o.v >= 4) { console.log(`SKIP result seq ${m.seq} (tx ${String(o.tx).slice(0, 10)}...)  V4 or V5 guard swap: this CLI checks the V3 guard only; use docs/verify.html for V4 and V5`); rep.results.push({ seqE: m.seq, tx: o.tx, skipped: true, ok: true, notes: ['V4 or V5: not checked by this CLI'] }); continue; } const r = { seqE: m.seq, tx: o.tx, ok: true, notes: [] }; const bad = (s) => { r.ok = false; r.notes.push(s); };
     const an = byA[o.crossRef?.seq]; if (!an || an.t !== 'analysis' || an.decisionHash !== o.decisionHash) bad('no matching analysis on topic A'); 
     const prop = Object.values(byE).find((x) => x.t === 'proposal' && x.decisionHash === o.decisionHash); if (!prop) bad('no proposal for this decisionHash');
     const an2 = an || {};

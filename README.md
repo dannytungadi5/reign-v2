@@ -1,8 +1,37 @@
 # Regent (Reign v2): an agent that must not trust itself
 
-Principle: do not trust the agent, re-check it.
+Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
 
-Regent is a swap agent with a guard contract that holds the funds. The agent cannot move money alone: every action needs a separate analyst agent's EIP-712 signature (its own key, checked by the contract) over the exact action, checked by the contract itself, and above a size threshold a human must sign too. Anyone can re-check the result from public data, and the same limits and roles are set on two chains, Hedera testnet and Tachi on Bitcoin signet, which a read-only parity script compares (`scripts/verify-parity.mjs`; it compares values, not code). Testnet only. No audit. Read "Remaining gaps" before believing any claim here.
+## The one claim
+
+**A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. Anyone can re-check this from public records with no keys.**
+
+Shown on Hedera testnet: a V5 swap with 2 analyst and 2 human signer keys ([tx `0x982e24e9...`](https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c), 16 of 16 checks on the verifier page), the same action refused with no human approval ([`0x4181df58...`](https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104)) and with only one signer ([`0x8faa9686...`](https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465)), and six attacks on the V3 guard refused on chain (see Evidence).
+
+What this does **not** claim: that the agent trades or rebalances on its own (every executed swap here was started by the operator, and the scheduler has only ever held), that the analysts or the signers are independent of the project (one operator, one script, one machine; the second human signer key was operated by a second person from the owner's circle), that any trade is wise, or that the contracts are audited.
+
+![Regent architecture: who signs what and where trust stops](docs/architecture.svg)
+
+## Try it (about 30 seconds, no keys, nothing is sent)
+
+```
+git clone <this repo> && cd reign-v2 && npm install
+npm run demo
+```
+
+`npm run demo` runs one dry decision cycle, re-checks the V3-guard swaps and HCS hash chains from public records, and runs the cross-chain parity script. Then open the verifier page (`docs/verify.html`, also hosted at https://dannytungadi5.github.io/regent-sign/verify.html) and paste a swap hash. The verifier covers V3, V4 and V5, including the human signatures on V4 and V5.
+
+## What is shown and what is not
+
+| | Shown | Not shown |
+|---|---|---|
+| Control path | Analyst and human signatures are checked by the contract; six attacks on the V3 guard plus the no-human and one-signer refusals on V5, all refused on chain | Behaviour of the admin and guardian paths on chain (hardhat only) |
+| Re-checking | Verifier recovers signatures, decision hash and HCS chains from public data | It shows keys, not people; it does not re-check limits or the proposal-before-execution order |
+| Independence | Separate keys and separate models | Same operator, script, machine and pool quote; analyst 1 and the executor share a model family in V5 |
+| Autonomy | A scheduler timer makes unforced decisions | It has only produced HOLD, with one timer run logged so far |
+| Testing | 107 hardhat tests; mutation runs on V3 (87/91), V4 (95/97), human-chain contract (21/21) with our own tool | V5 has no mutation run; no formal proof; no audit |
+
+## Why this is different
 
 What is different from the usual agent "policy firewall": (1) a second analyst key (a separate agent process, in V4 two analysts on two different models) signs each action and the contract verifies that signature, not just a policy; the analysts are not independent parties, see "What is independent"; (2) the same limits and roles are set on two chains and a third party can re-run the parity script; (3) the claims are bounded by evidence files, with the failures and unproven parts listed.
 
@@ -12,11 +41,11 @@ What is different from the usual agent "policy firewall": (1) a second analyst k
 git clone <this repo> && cd reign-v2
 npm install
 npx hardhat compile
-node agent2/cycle.mjs --dry
+node agent2/cycle.mjs --dry   # same as step 1 of npm run demo
 ```
 
 `--dry` reads public data only (Hedera testnet RPC, the SaucerSwap pool quote, public market data, the guard's on-chain limits), runs the gate, the executor decision and the analyst checks, and prints the decision. It signs nothing, writes nothing to HCS and needs no keys and no funds. The decision is whatever the market data says at that moment, usually HOLD with its reasoning. Checked from a clean checkout on 5 Dec 03:36 WITA: result HOLD, risk 46 (drawdown flag).
-Then: `npx hardhat test` (107 tests, all passing as of 5 Dec 10:51 WITA), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V4 swaps are listed as SKIP there and are checked by the verifier page), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
+Then: `npx hardhat test` (107 tests, all passing as of 5 Dec 10:51 WITA), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V4 and V5 swaps are listed as SKIP there and are checked by the verifier page), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
 
 ## Architecture and how the agent decides
 
@@ -340,7 +369,7 @@ Evidence: `evidence/human-v4.json`, `evidence/pending-human-v4.json`; scripts `a
 
 ## Two human signers on Hedera V5 (5 Dec 10:16 WITA)
 
-`ReignGuardV5` (`0x970A73629e3CAEf33aE3b0F15B5ff1Cb29d30407`, deploy tx `0x69b64e7a740aa66cb46cc7819139169f853b5614998e904a4ee76ac193400f13`) is V4 plus a second human signer key: above the 0.2 WHBAR threshold BOTH signer keys must sign the same decision hash. It is a new instance; the V3 and V4 guards are unchanged. Human signer wallets: `0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE` (the project owner's wallet, also admin) and `0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5`. The script recovered the two signatures to those two different addresses before sending. What the chain proves is that two different keys signed. The owner states that the second wallet belongs to a different person; we have not verified who operated it or what they saw beyond the sign page, so read this as two keys, not as proof of two independent people. The operator chose the action and amount (0.3 WHBAR to SAUCE, the same as in V4) and forced executor risk 30. Analysts: analyst 1 `gpt-6-luna-classic` (the same model family as the executor), analyst 2 `nvidia/nemotron-3.5-lightning-30b-a3b`. Both are called through API endpoints by one operator with one script, so they are not independent parties (see AI-USAGE.md). Request: HCS proposal seq 31, analyst approvals seq 31 and 32 on the analyst topic, result seq 32.
+`ReignGuardV5` (`0x970A73629e3CAEf33aE3b0F15B5ff1Cb29d30407`, deploy tx `0x69b64e7a740aa66cb46cc7819139169f853b5614998e904a4ee76ac193400f13`) is V4 plus a second human signer key: above the 0.2 WHBAR threshold BOTH signer keys must sign the same decision hash. It is a new instance; the V3 and V4 guards are unchanged. Human signer wallets: `0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE` (the project owner's wallet, also admin) and `0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5`. The script recovered the two signatures to those two different addresses before sending. What the chain proves is that two different keys signed. The owner states that the second key was created and operated by a second person, who signed it, and that the owner relayed the signature. That is a statement by the owner; the chain cannot show it. The second person is part of the owner's circle, so this is two people on one team, not parties independent of the project. The operator chose the action and amount (0.3 WHBAR to SAUCE, the same as in V4) and forced executor risk 30. Analysts: analyst 1 `gpt-6-luna-classic` (the same model family as the executor), analyst 2 `nvidia/nemotron-3.5-lightning-30b-a3b`. Both are called through API endpoints by one operator with one script, so they are not independent parties (see AI-USAGE.md). Request: HCS proposal seq 31, analyst approvals seq 31 and 32 on the analyst topic, result seq 32.
 
 | Step | Result | Tx |
 |---|---|---|
@@ -371,6 +400,7 @@ A timer on the operator's side runs `agent2/scheduled.mjs` every six hours. Each
 - The valid human-approval path (above the threshold) has run on chain on Tachi (tx `75382b8d...`), on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`) and, with two signer keys, on Hedera V5 (tx `0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c`): real wallet signatures on actions the operator chose. On the original Hedera V3 guard it is covered by hardhat tests only. The human key is not held by the agent.
 - Admin and guardian actions (pause, timelocked allowlist changes, rescue) are tested in hardhat only. They were not run on Tachi because those keys are not funded Tachi accounts.
 - The cross-chain parity check covers mandate hash, limits and roles, not code equality, and the three Tachi guard instances plus the first variant all use demo assets.
+- The cross-chain parity script and the CLI `verify.mjs` do not cover the V5 guard; only the verifier page does. The dashboard is a static page built from the evidence files and is not hosted.
 - Tachi guards have one `humanSigner`, not 2-of-3, and no Hedera token association or fee allowlist. They are variants, not full Regent.
 - Tokens, venue and the AMM on Tachi are demos with no real liquidity. No audit. Signet and testnet only. Analyst and executor keys share one owner.
 - Over-pull check (Fail 15) is tested only with a deliberately greedy mock token. One mutant in the unreachable second lock check of `rescue` survives (mutation 91/92 for the four guard contracts, 97/98 with the demo AMM; the first variant is 73/75).

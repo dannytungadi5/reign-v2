@@ -12,5 +12,10 @@
     "@tachibtc/tachi-sdk-ts": "^0.3.0",
     "ethers": "^6.17.0",
     "@hiero-ledger/sdk": "^2.91.0"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "test": "hardhat test",
+    "compile": "hardhat compile"
   }
 }

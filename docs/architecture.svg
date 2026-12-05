@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="14">
+<title>Regent architecture: who signs what, and where trust stops</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14110F"/></marker></defs>
+<rect width="960" height="600" fill="#FFF4E4"/>
+<text x="24" y="32" font-size="20" font-weight="800" fill="#14110F">Regent: who signs what, and where trust stops</text>
+<!-- operator box -->
+<rect x="20" y="52" width="610" height="262" rx="14" fill="none" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="34" y="74" font-weight="800" fill="#B3261E">One operator, one script, one machine: not independent</text>
+<rect x="36" y="92" width="170" height="64" rx="10" fill="#fff" stroke="#14110F" stroke-width="2.5"/>
+<text x="121" y="116" text-anchor="middle" font-weight="800">Gate + risk score</text><text x="121" y="136" text-anchor="middle" font-size="12">fixed rules, no LLM</text>
+<rect x="244" y="92" width="170" height="64" rx="10" fill="#D8CCFF" stroke="#14110F" stroke-width="2.5"/>
+<text x="329" y="116" text-anchor="middle" font-weight="800">Executor</text><text x="329" y="136" text-anchor="middle" font-size="12">LLM size, or operator</text>
+<rect x="452" y="92" width="162" height="64" rx="10" fill="#fff" stroke="#14110F" stroke-width="2.5"/>
+<text x="533" y="116" text-anchor="middle" font-weight="800">HCS proposal</text><text x="533" y="136" text-anchor="middle" font-size="12">action + decision hash</text>
+<line x1="206" y1="124" x2="242" y2="124" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="414" y1="124" x2="450" y2="124" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="104" y="214" width="210" height="76" rx="10" fill="#B5EFCF" stroke="#14110F" stroke-width="2.5"/>
+<text x="209" y="238" text-anchor="middle" font-weight="800">Analyst 1 key</text><text x="209" y="257" text-anchor="middle" font-size="12">own quote, own risk, LLM</text><text x="209" y="274" text-anchor="middle" font-size="12">signs or rejects (model A)</text>
+<rect x="352" y="214" width="210" height="76" rx="10" fill="#B5EFCF" stroke="#14110F" stroke-width="2.5"/>
+<text x="457" y="238" text-anchor="middle" font-weight="800">Analyst 2 key</text><text x="457" y="257" text-anchor="middle" font-size="12">same checks, model B</text><text x="457" y="274" text-anchor="middle" font-size="12">signs or rejects</text>
+<line x1="533" y1="156" x2="457" y2="212" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="533" y1="156" x2="250" y2="212" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- humans -->
+<rect x="660" y="92" width="280" height="74" rx="10" fill="#FFE680" stroke="#14110F" stroke-width="2.5"/>
+<text x="800" y="116" text-anchor="middle" font-weight="800">Human signer key 1 and key 2</text><text x="800" y="136" text-anchor="middle" font-size="12">wallet signatures, only above 0.2 WHBAR</text><text x="800" y="153" text-anchor="middle" font-size="12">sign page shows the action and HCS records</text>
+<!-- guard -->
+<rect x="250" y="360" width="470" height="110" rx="14" fill="#BFE3FF" stroke="#14110F" stroke-width="3"/>
+<text x="485" y="386" text-anchor="middle" font-size="16" font-weight="800">Guard contract (holds the funds)</text>
+<text x="485" y="408" text-anchor="middle" font-size="13">checks caller, 2 analyst signatures, nonce, expiry,</text>
+<text x="485" y="426" text-anchor="middle" font-size="13">allowlist, limits, risk limits, human signatures</text>
+<text x="485" y="446" text-anchor="middle" font-size="13" font-weight="800">builds the router call itself from the signed fields</text>
+<line x1="209" y1="290" x2="330" y2="358" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="457" y1="290" x2="440" y2="358" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="800" y1="166" x2="640" y2="358" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="705" y="276" font-size="12" fill="#14110F">signatures sent to</text><text x="705" y="292" font-size="12" fill="#14110F">execute() by the agent key</text>
+<!-- router -->
+<rect x="770" y="380" width="170" height="70" rx="10" fill="#fff" stroke="#14110F" stroke-width="2.5"/>
+<text x="855" y="408" text-anchor="middle" font-weight="800">SaucerSwap router</text><text x="855" y="428" text-anchor="middle" font-size="12">testnet pool, thin liquidity</text>
+<line x1="720" y1="415" x2="768" y2="415" stroke="#14110F" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- verifier -->
+<rect x="20" y="500" width="920" height="86" rx="12" fill="#fff" stroke="#14110F" stroke-width="2.5"/>
+<text x="480" y="526" text-anchor="middle" font-weight="800">Anyone can re-check from public data (verifier page, no keys)</text>
+<text x="480" y="546" text-anchor="middle" font-size="13">recomputes the decision hash, recovers each analyst and human signature to the guard's keys, checks HCS chains</text>
+<text x="480" y="566" text-anchor="middle" font-size="12.5" fill="#B3261E">It shows keys, not people, and not that the trade was wise. Admin (same key as human signer 1) can still</text><text x="480" y="580" text-anchor="middle" font-size="12.5" fill="#B3261E">schedule a rescue after a 10 minute delay; only the guardian key can cancel it.</text>
+<line x1="485" y1="470" x2="485" y2="498" stroke="#14110F" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+</svg>
