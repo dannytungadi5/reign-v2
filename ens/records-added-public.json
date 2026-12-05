@@ -1,0 +1,22 @@
+{
+  "agent-endpoint[web]": {
+    "value": "https://dannytungadi5.github.io/regent-sign/verify.html",
+    "tx": "0x04305e98e613beb545acd7a3f22f9397cb8bc0101044d061e9912bc3138beba7",
+    "status": "success"
+  },
+  "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11606]": {
+    "value": "1",
+    "tx": "0x951f3f588fb643d3927db74597b29799cc064dd9efc6b4feda4c7ab2f1c8f096",
+    "status": "success"
+  },
+  "reign.guard.hedera.v6": {
+    "value": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+    "tx": "0x02cd5f115729cebeda0be8e82b02d0084d74ed5611c44d405c7e5c5cab5cffd4",
+    "status": "success"
+  },
+  "reign.mandateHash.v6": {
+    "value": "0x3aa8e6384e9167e65e5ef4a8e55f57cce50dc05cfdbaddd50e5bc86406064ea9",
+    "tx": "0xfdd81c1e1dda53752e26dac717c1ba75410cf5c371e480460d31daf7f72c6045",
+    "status": "success"
+  }
+}
