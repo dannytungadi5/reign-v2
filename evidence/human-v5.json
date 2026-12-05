@@ -1,0 +1,35 @@
+{
+  "guard": "0x970A73629e3CAEf33aE3b0F15B5ff1Cb29d30407",
+  "tx": "0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c",
+  "status": 1,
+  "gasUsed": "1725286",
+  "amountOut": "14746031",
+  "humanApproved": true,
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "humanSigner2": "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5",
+  "signaturesRecovered": [
+    "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+    "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5"
+  ],
+  "decisionHash": "0xc4c9cf66c8ae8d7ebbf5000df41b687c69ee3ab6ad02c57338f0ce3d997b7550",
+  "noHumanRefusal": {
+    "tx": "0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104",
+    "status": 0,
+    "gasUsed": "59797"
+  },
+  "oneHumanRefusal": {
+    "tx": "0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465",
+    "status": 0,
+    "gasUsed": "66153",
+    "expected": "revert human2 sig",
+    "reason": "human2 sig"
+  },
+  "resultSeq": 32,
+  "proposalSeq": 31,
+  "approvalSeqs": [
+    31,
+    32
+  ],
+  "note": "Operator chose the action and amount (0.3 WHBAR, above the 0.2 WHBAR threshold) and forced executor risk 30. Both human signatures were made in a wallet by the humans named; analysts are two models run by one operator.",
+  "retryDisclosure": "First execute attempt at GP=2.4e12 failed locally at send (insufficient funds for gasLimit*gasPrice); the one-human refusal tx had already landed. Execute re-run with GP=2.1e12 and the refusal step skipped (no duplicate refusal)."
+}
