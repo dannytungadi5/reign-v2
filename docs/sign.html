@@ -6,7 +6,7 @@
 <div id="out"></div>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
 <script>
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); class Raw{constructor(s){this.s=s}} const H=(s,...v)=>s.reduce((a,x,i)=>a+x+(i<v.length?(v[i] instanceof Raw?v[i].s:esc(v[i])):''),'');
+const esc=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Cf}\p{Zl}\p{Zp}]/gu,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); class Raw{constructor(s){this.s=s}} const H=(s,...v)=>s.reduce((a,x,i)=>a+x+(i<v.length?(v[i] instanceof Raw?v[i].s:esc(v[i])):''),'');
 let REQ=null; const $=id=>document.getElementById(id);
 const TACHI_NAMES={};
 function decisionHashOf(r){ const a=r.action,U=ethers;
