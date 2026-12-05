@@ -1,0 +1,16 @@
+import { createPublicClient, createWalletClient, http, parseAbi, namehash } from 'viem';
+import { packetToBytes } from 'viem/ens'; import { toHex } from 'viem'; import { privateKeyToAccount } from 'viem/accounts'; import { sepolia } from 'viem/chains'; import fs from 'fs';
+const keys = JSON.parse(fs.readFileSync(process.env.KEYS, 'utf8')).keys; const E = JSON.parse(fs.readFileSync(new URL('./ens-public.json', import.meta.url)));
+const v6 = JSON.parse(fs.readFileSync(new URL('../deployment-v6.json', import.meta.url)));
+const transport = http('https://ethereum-sepolia-rpc.publicnode.com'); const pub = createPublicClient({ chain: sepolia, transport });
+const w = createWalletClient({ account: privateKeyToAccount(keys.ensOwner.privateKey), chain: sepolia, transport });
+const abi = parseAbi(['function setText(bytes name,string,string)', 'function setAddress(bytes name,uint256 coinType,bytes addressBytes)']);
+const name = 'analyst2.reign-regent.eth', node = toHex(packetToBytes(name)), RES = E.resolver, A2 = '0xB32Ca359ae2d0a32E051305BC9209ffD1b741870'; const log = {};
+const send = async (n, fn, args) => { const h = await w.writeContract({ address: RES, abi, functionName: fn, args }); const r = await pub.waitForTransactionReceipt({ hash: h }); console.log(n, h, r.status); log[n] = { tx: h, status: r.status }; if (r.status !== 'success') throw new Error(n); };
+await send('addr', 'setAddress', [node, 60n, A2.toLowerCase()]);
+for (const [k, v] of [['reign.role', 'second-party-analyst'], ['description', 'Analyst 2 of the Regent guard V6: run by a second party with its own key, code and HCS topic. Public info only.'], ['reign.guard.hedera.v6', v6.guard], ['reign.hcs.analyst', '0.0.11739827'], ['reign.status', 'registered']]) await send(k, 'setText', [node, k, v]);
+fs.writeFileSync(new URL('./analyst2-subname-public.json', import.meta.url), JSON.stringify(log, null, 2));
+const c = createPublicClient({ chain: sepolia, transport });
+console.log('addr', await c.getEnsAddress({ name })); for (const k of ['reign.role', 'description', 'reign.guard.hedera.v6', 'reign.hcs.analyst', 'reign.status']) console.log(k, '=>', await c.getEnsText({ name, key: k }));
+console.log('exec readback', await c.getEnsAddress({ name: 'analyst.reign-regent.eth' }));
+process.exit(0);

@@ -1,0 +1,26 @@
+{
+  "addr": {
+    "tx": "0x09b1560111618f1a81a758a7a1bd2f015d4655fe1a4eee9e10fd50f6417880c5",
+    "status": "success"
+  },
+  "reign.role": {
+    "tx": "0x0316ae987190c3ed2cdffda798e0e0ebd2162f874f6f9ce379118cea7af6b078",
+    "status": "success"
+  },
+  "description": {
+    "tx": "0x9b3a35a259640c2df7cdbfe141f666b0a6195ddab924de470a7a9ff7fac87a62",
+    "status": "success"
+  },
+  "reign.guard.hedera.v6": {
+    "tx": "0xe3ba5521586159cdd96c172f33ca61861e96ee1e34c975fd05f9c926aba1d7d8",
+    "status": "success"
+  },
+  "reign.hcs.analyst": {
+    "tx": "0xf714f207262532db24b19bb9cb6a5275275f3bf55f2de46cad99505b1d3a04cf",
+    "status": "success"
+  },
+  "reign.status": {
+    "tx": "0x66b51c1b66bd75dfc9d50bc263669c3f3369d93a9fab2d058021ffa47873080b",
+    "status": "success"
+  }
+}

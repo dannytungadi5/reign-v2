@@ -41,7 +41,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     if (req.method === 'GET') return new Response(JSON.stringify({ name: 'regent-readonly', transport: 'POST JSON-RPC 2.0 (MCP)', tools: TOOLS.map((t) => t.name) }), { headers: H });
     if (req.method !== 'POST') return new Response('method not allowed', { status: 405, headers: H });
+    if (Number(req.headers.get('content-length') || 0) > 4096) return new Response(JSON.stringify(rpcErr(null, -32600, 'request too large')), { status: 413, headers: H });
     let body; try { body = await req.json(); } catch { return new Response(JSON.stringify(rpcErr(null, -32700, 'parse error')), { status: 400, headers: H }); }
+    if (Array.isArray(body) && body.length > 5) return new Response(JSON.stringify(rpcErr(null, -32600, 'batch limited to 5')), { status: 400, headers: H });
     const msgs = Array.isArray(body) ? body : [body]; const out = []; for (const m of msgs) { const r = await handle(m); if (r) out.push(r); }
     if (!out.length) return new Response(null, { status: 202, headers: H });
     return new Response(JSON.stringify(Array.isArray(body) ? out : out[0]), { headers: H });
