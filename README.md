@@ -16,7 +16,7 @@ node agent2/cycle.mjs --dry
 ```
 
 `--dry` reads public data only (Hedera testnet RPC, the SaucerSwap pool quote, public market data, the guard's on-chain limits), runs the gate, the executor decision and the analyst checks, and prints the decision. It signs nothing, writes nothing to HCS and needs no keys and no funds. The decision is whatever the market data says at that moment, usually HOLD with its reasoning. Checked from a clean checkout on 5 Dec 03:36 WITA: result HOLD, risk 46 (drawdown flag).
-Then: `npx hardhat test` (70 tests), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V4 swaps are listed as SKIP there and are checked by the verifier page), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
+Then: `npx hardhat test` (107 tests, all passing as of 5 Dec 10:51 WITA), `node agent2/verify.mjs` (re-checks the V3-guard swaps, holds and HCS chains from public records; exit 0 means verified; V4 swaps are listed as SKIP there and are checked by the verifier page), and paste any swap hash into the verifier page. Real runs (scheduler, quorum, human swaps) need the testnet keys, which are not in this repo.
 
 ## What is on chain
 
@@ -51,9 +51,9 @@ Full hashes: `evidence/attacks.json`. Hashes are `0x`-prefixed EVM transaction h
 
 ## How honest is the autonomy? Read this
 
-- The agent is not shown to rebalance autonomously on a schedule. Of the swaps above, nonce 2 and nonce 4 were forced by the operator with a fixed amount (`--force-amount`). On the natural dry run the LLM chose HOLD. What the on-chain evidence proves is the control path: every executed swap needed a valid independent analyst signature, and every attack was refused.
+- The agent is not shown to rebalance autonomously on a schedule. Of the swaps above, nonce 2 and nonce 4 were forced by the operator with a fixed amount (`--force-amount`). On the natural dry run the LLM chose HOLD. What the on-chain evidence proves is the control path: every executed swap needed a valid analyst signature from a separate key, and every attack was refused.
 - Risk score forced for a test is marked in the log as forced.
-- The analyst can only reject, never propose. Its LLM (a different model family from the executor's) is free tier and rate limited. Fallbacks are logged.
+- The analyst can only reject, never propose. Its LLM is rate limited and can be unavailable (see the weaknesses list). Fallbacks are logged.
 - The human-approval path above the threshold ran on chain twice with a real human signature: on Tachi (tx `75382b8d...`) and on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`, 5 Dec 03:10 WITA). On the original Hedera V3 guard it is covered by hardhat tests only.
 
 ## Limits we state plainly
@@ -322,6 +322,22 @@ Same action, with and without the human signature, on the V4 guard `0xddd63204B1
 
 Evidence: `evidence/human-v4.json`, `evidence/pending-human-v4.json`; scripts `agent2/human4.mjs`. The verifier page passes this transaction (13 of 13) but does not itself recover the human signature (stated above). Scope: operator-triggered, testnet, same admin and human key limitation as above.
 
+## Two human signers on Hedera V5 (5 Dec 10:16 WITA)
+
+`ReignGuardV5` (`0x970A73629e3CAEf33aE3b0F15B5ff1Cb29d30407`, deploy tx `0x69b64e7a740aa66cb46cc7819139169f853b5614998e904a4ee76ac193400f13`) is V4 plus a second human signer: above the 0.2 WHBAR threshold BOTH humans must sign the same decision hash. It is a new instance; the V3 and V4 guards are unchanged. Humans: `0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE` and `0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5`. Each signed in a wallet on the sign page; the script recovered both signatures to those addresses before sending. The operator chose the action and amount (0.3 WHBAR to SAUCE, the same as in V4) and forced executor risk 30. Analysts: analyst 1 `gpt-6-luna-classic` (the same model family as the executor), analyst 2 `nvidia/nemotron-3.5-lightning-30b-a3b`. Both are called through API endpoints by one operator with one script, so they are not independent parties (see AI-USAGE.md). Request: HCS proposal seq 31, analyst approvals seq 31 and 32 on the analyst topic, result seq 32.
+
+| Step | Result | Tx |
+|---|---|---|
+| Same action, no human approval | refused on chain, revert "human expired" (a request with no human approval counts as expired; the message does not say "missing human"), status 0, 59,797 gas | [0x4181df58...](https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104) |
+| Same action, only human 1 signed | refused on chain, revert "human2 sig", status 0, 66,153 gas | [0x8faa9686...](https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465) |
+| Same action, both humans signed | success, status 1, 1,725,286 gas, 14,746,031 SAUCE out, `humanApproved` true | [0x982e24e9...](https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c) |
+
+Disclosures: (1) three earlier V5 proposals (HCS seq 28 to 30) were created while the scripts were being fixed and were never executed; they stay on the topic as orphans. (2) The first attempt to send the final transaction failed locally at gas price 2.4e12 (not enough balance for gasLimit times gasPrice), no transaction was created; it was re-sent at 2.1e12 and the one-human refusal was not repeated. (3) V5 has 37 hardhat tests. A full V4 style mutation run of V5 has not been made; the 95 of 97 figure is for V4 only. (4) The web verifier does not check V5 yet and `verify.mjs` skips V4 and V5 swaps. Evidence: `evidence/human-v5.json`, `evidence/pending-human-v5.json`, `deployment-v5.json`; scripts `agent2/human5.mjs`, `agent2/refuse5.mjs`. Same admin and human key limitation as above applies to the admin key, which is still one of the two humans.
+
+## Scheduled runs (a timer, not autonomy)
+
+A timer on the operator's side runs `agent2/scheduled.mjs` every six hours. Each run is one unforced decision cycle (no `--force-amount`, no `--force-risk`) with the agent's testnet key. If the decision is HOLD, a second pass has the analyst model review the hold and log its verdict. The log is `evidence/scheduler-log.json`. At this commit it holds two runs, both HOLD (the analyst agreed with both), and no swap was executed by the scheduler. Nothing here claims that the agent trades or rebalances on its own: every executed swap in this repo was started by the operator, and the scheduler has only ever held.
+
 ## Known weaknesses and trust assumptions (found by an outside review on 5 Dec; checked against the code)
 
 - **One key can drain the guard after a delay.** `admin` and `humanSigner` are the same address in the mandate (`specs/mandate-v2.json`, `specs/mandate-v4.json`). Admin can schedule a rescue (to itself) or an allowlist addition, executed after `minDelaySeconds` = 600 (10 minutes), on Hedera V3 and V4 (`scheduleChange` kind 4) and on Tachi. The only stop is the guardian, a separate key, which must notice and cancel within the delay. So "do not trust the agent" holds, but the admin key is fully trusted, and the human-approval key and the admin key are not separated. For a demo this is accepted; for real money the keys should be split and the delay should be hours or days. The guardian is a separate address in the mandate; no monitoring is running for it.
@@ -336,7 +352,7 @@ Evidence: `evidence/human-v4.json`, `evidence/pending-human-v4.json`; scripts `a
 ## Remaining gaps (stated plainly)
 
 - No autonomous rebalancing is shown on either chain. Every swap, on Hedera and on Tachi, was started by a script or an operator.
-- The valid human-approval path (above the threshold) has run on chain on Tachi (tx `75382b8d...`) and on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`): real phone-wallet signatures on actions the operator chose. On the original Hedera V3 guard it is covered by hardhat tests only. The human key is not held by the agent.
+- The valid human-approval path (above the threshold) has run on chain on Tachi (tx `75382b8d...`) on Hedera V4 (tx `0xd081008da216af4e3f0bfef96de1353fb4d6c3223c18d33f2dbf7091c7e4a8a2`) and, with two humans, on Hedera V5 (tx `0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c`): real wallet signatures on actions the operator chose. On the original Hedera V3 guard it is covered by hardhat tests only. The human key is not held by the agent.
 - Admin and guardian actions (pause, timelocked allowlist changes, rescue) are tested in hardhat only. They were not run on Tachi because those keys are not funded Tachi accounts.
 - The cross-chain parity check covers mandate hash, limits and roles, not code equality, and the three Tachi guard instances plus the first variant all use demo assets.
 - Tachi guards have one `humanSigner`, not 2-of-3, and no Hedera token association or fee allowlist. They are variants, not full Regent.

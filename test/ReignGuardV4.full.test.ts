@@ -317,6 +317,7 @@ describe("ReignGuardV4 extra tests added after the full mutation run", function 
     const f = await fx(); const H = await (await ethers.getContractFactory("MockHts")).deploy();
     const code = await ethers.provider.getCode(await H.getAddress());
     await ethers.provider.send("hardhat_setCode", ["0x0000000000000000000000000000000000000167", code]);
-    expect(await f.guard.associate.staticCall(await f.tin.getAddress())).to.equal(22n);
+    try { expect(await f.guard.associate.staticCall(await f.tin.getAddress())).to.equal(22n); }
+    finally { await ethers.provider.send("hardhat_setCode", ["0x0000000000000000000000000000000000000167", "0x"]); } // do not leak the fake precompile into later test files
   });
 });
