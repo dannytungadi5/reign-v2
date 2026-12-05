@@ -22,7 +22,6 @@ export async function execContext(p, { coin = 'hedera-hashgraph', sizes = [5_000
     out.fields.poolCurve = curve;
     out.lines.push('Pool price impact by size (SaucerSwap quoter, live): ' + curve.map((c) => `${c.whbar} WHBAR -> ${(c.impact * 100).toFixed(3)}% (pool score ${c.score})`).join('; ') + '.');
   } catch (e) { out.lines.push('Pool impact curve unavailable (' + String(e.message).slice(0, 40) + ').'); }
-  out.lines.push('A second key checks every proposal with its own pool quote and its own market volatility read, and the guard refuses the swap if the two risk scores differ by more than 15. A smaller size lowers pool impact; it does not change the market read.');
   out.text = out.lines.join(' ');
   return out;
 }

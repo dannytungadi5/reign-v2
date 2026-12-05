@@ -77,3 +77,8 @@ The assistant wrote code and text. The project's direction, every approval and t
 No keys or tokens are in this repo. Testnet only, no real funds.
 
 LLM-decided swap, live attempt 5 Dec 07:42 UTC: executor model (as reported by the endpoint) gpt-6-luna-classic chose 0.05 WHBAR; analyst 1 approved; analyst 2 (second party) rejected (risk 30 vs executor 53, gap 23 over the limit of 15). Nothing executed, no retry, no tuning. See README, section on the design change after the veto.
+
+## Changes made on 5 Dec 2026 evening (WITA)
+- 19:42: removed the advisory sentence from the executor's live context (`agent2/context.mjs`): the prompt now has market facts (24h change, volatility) and the pool price-impact curve only. Reason: the sentence told the model how analyst 1 checks, which could look like coaching it to pass. Thresholds, scores and analysts are unchanged. The owner approved the change. Earlier scheduled ticks that day ran with the sentence and were all HOLD.
+- 19:40: git history of the private repo was rewritten to remove a key-file path from old script comments (all commit hashes changed; author names, dates, messages and file contents otherwise unchanged; the old hash `b6e6be3` is now `0c78146`).
+- 19:36: the ENS delegation proof ran on Sepolia (see README ENS section).
