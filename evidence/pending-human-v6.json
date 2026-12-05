@@ -1,0 +1,50 @@
+{
+  "guard": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+  "chainId": 296,
+  "action": {
+    "router": "0x0000000000000000000000000000000000159398",
+    "tokenIn": "0x0000000000000000000000000000000000003aD2",
+    "tokenOut": "0x0000000000000000000000000000000000120f46",
+    "fee": 3000,
+    "amountIn": "30000000",
+    "minOut": "14518659",
+    "riskScore": "30",
+    "reasoningHash": "0xcf920631ebff49d15cfdfad6e17a578ed99dcbb10f8e5dcc1bb2cf4e6067ff06",
+    "nonce": "1",
+    "deadline": "1796449406"
+  },
+  "decisionHash": "0x97e8f4f6d8bcef4c67aa4a4b21ef644ab6da020fa792600d67429c4a1095f5fd",
+  "analystRisk": 25,
+  "analyst1": {
+    "risk": 25,
+    "expiry": 1796449406,
+    "sig": "0x8b5abd254a614343e3c1ebd1c57b9657fa49dde3a136c173f2169f27f768e165167e1cd9cafa57c3400b219aade8186bd5851faf15728c4d36c090f259b451cc1c",
+    "seq": 35,
+    "model": "gpt-6-luna-classic"
+  },
+  "humanExpiry": 1796449406,
+  "seqE": 37,
+  "seqAction": 38,
+  "analyst2Address": "0xB32Ca359ae2d0a32E051305BC9209ffD1b741870",
+  "analyst2Topic": "0.0.11739827",
+  "threshold": "20000000",
+  "models": [
+    "gpt-6-luna-classic",
+    "Claude, Anthropic"
+  ],
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "humanSigner2": "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5",
+  "analyst2": {
+    "risk": 30,
+    "expiry": 1796453932,
+    "sig": "0x396affa5508f6d697667c865191f6f0be5a566f7312096427cf3fbb49cb54a9a5fbe674a9d31b606e67245c7ea13599e593754daa94cce630611ca6e94c8db181c",
+    "seq": 1,
+    "model": "Claude, Anthropic",
+    "topic": "0.0.11739827"
+  },
+  "noHumanRefusal": {
+    "tx": "0xf0abba021441c107e0ff88c0d49f8072f97df10c0c68d9f5060569c2d61ed3d0",
+    "status": 0,
+    "gasUsed": "59875"
+  }
+}

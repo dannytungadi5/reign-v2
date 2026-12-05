@@ -22,6 +22,10 @@ rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV4 (2-of-2 quorum, mandate
 const m5 = J('specs/mandate-v5.json'); const d5 = J('deployment-v5.json'); const exp5 = { ...exp, mandateHash: ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v5.json')).toLowerCase(), analyst2: m5.roles.analyst2.toLowerCase(), humanSigner2: m5.roles.humanSigner2.toLowerCase() };
 const h5 = new ethers.Contract(d5.guard, art('ReignGuardV5', 'ReignGuardV5'), hp); const v5 = {}; for (const k of ['mandateHash', 'maxPerAction', 'maxPerDay', 'approvalThreshold', 'riskThreshold', 'maxScoreDivergence', 'minDelay', 'analyst', 'analyst2', 'humanSigner', 'humanSigner2', 'admin', 'guardian']) v5[k] = norm(await h5[k]());
 rows.push({ chain: 'Hedera testnet', name: 'ReignGuardV5 (2 analysts + 2 humans, mandate-v5)', address: d5.guard, values: v5, exp: exp5 });
+// Hedera V6 (same contract code as V5, new instance; analyst 2 is a second party; own mandate file)
+const m6 = J('specs/mandate-v6.json'); const d6 = J('deployment-v6.json'); const exp6 = { ...exp, mandateHash: ethers.keccak256(fs.readFileSync(root + 'specs/mandate-v6.json')).toLowerCase(), analyst2: m6.roles.analyst2.toLowerCase(), humanSigner2: m6.roles.humanSigner2.toLowerCase() };
+const h6 = new ethers.Contract(d6.guard, art('ReignGuardV5', 'ReignGuardV5'), hp); const v6 = {}; for (const k of ['mandateHash', 'maxPerAction', 'maxPerDay', 'approvalThreshold', 'riskThreshold', 'maxScoreDivergence', 'minDelay', 'analyst', 'analyst2', 'humanSigner', 'humanSigner2', 'admin', 'guardian']) v6[k] = norm(await h6[k]());
+rows.push({ chain: 'Hedera testnet', name: 'V6: ReignGuardV5 code, analyst 2 run by a second party (mandate-v6)', address: d6.guard, values: v6, exp: exp6 });
 // Tachi (SDK evmCall, no JSON-RPC)
 const c = new TachiClient({ baseUrl: 'https://rpc-signet.tachibtc.com' }); const me = '0x2e563894754afead65febe2d970e4f4e72552826';
 const call = async (iface, to, fn) => iface.decodeFunctionResult(fn, (await c.evmCall({ from: me, to, data: iface.encodeFunctionData(fn) })).return_data)[0];

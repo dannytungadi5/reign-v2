@@ -53,5 +53,15 @@ const html3 = html2.replace('</body>', '') + `
 <table><tr><th>At (UTC)</th><th>Source</th><th>Result</th><th>Executor risk</th><th>Analyst review</th></tr>${runRows}</table>
 <h2>Mutation, V4 full run: ${mv4.final.killed}/${mv4.final.mutants} killed</h2><p>Our own tool, not Stryker. The two survivors are argued equivalent from the code, not proven. V3 87/91 and the human-chain contract 21/21 are separate runs; V5 has none.</p>
 `;
-fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html3);
+// ---- addition 5 Dec 13:30: V6, analyst 2 run by a second party ----
+const h6 = rd('human-v6.json');
+const html4 = html3.replace('</body>', '') + `
+<h2>Latest: V6, analyst 2 run by a second party</h2>
+<div class="n"><b>Honest labels:</b> operator-chosen action and amount, executor risk forced to 30. Analyst 1 is run by the project operator; analyst 2 is run by a second party with their own key, code and model (model as stated by them, unverified by us). Same contract code as V5, new instance <code>${esc(h6.guard)}</code>. Two earlier V6 proposals were superseded before execution (one of them by our own deadline bug, caught by the second party's re-check) and are disclosed in the README.</div>
+<table><tr><th>Step</th><th>Result</th><th>Tx</th></tr>
+<tr><td>No human approval</td><td>refused on chain (status ${h6.noHumanRefusal.status})</td><td><a href="${HS}${h6.noHumanRefusal.tx}">${h6.noHumanRefusal.tx.slice(0,12)}…</a></td></tr>
+<tr><td>Only signer 1</td><td>refused: ${esc(h6.oneHumanRefusal.expected)}</td><td><a href="${HS}${h6.oneHumanRefusal.tx}">${h6.oneHumanRefusal.tx.slice(0,12)}…</a></td></tr>
+<tr><td>Both humans + both analysts</td><td>executed, status ${h6.status}, ${h6.amountOut} SAUCE out</td><td><a href="${HS}${h6.tx}">${h6.tx.slice(0,12)}…</a> (<a href="${VER}${h6.tx}">verify</a>)</td></tr></table>
+`;
+fs.writeFileSync(new URL('../docs/dashboard.html', import.meta.url), html4);
 console.log('ok', html.length);

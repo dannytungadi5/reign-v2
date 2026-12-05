@@ -1,0 +1,33 @@
+{
+  "guard": "0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd",
+  "tx": "0x9f7676a5074200d32da136ccca981028fd926960d3c0fc1ab3d4079ac4a86005",
+  "status": 1,
+  "gasUsed": "1725415",
+  "amountOut": "14739756",
+  "humanApproved": true,
+  "humanSigner": "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+  "humanSigner2": "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5",
+  "signaturesRecovered": [
+    "0xcB8D1b14CAAa07de28A89D19efe4FFD797f3B2AE",
+    "0x11E8bC82fbB03936Ef7Fc610158d931626a4A1a5"
+  ],
+  "decisionHash": "0x97e8f4f6d8bcef4c67aa4a4b21ef644ab6da020fa792600d67429c4a1095f5fd",
+  "noHumanRefusal": {
+    "tx": "0xf0abba021441c107e0ff88c0d49f8072f97df10c0c68d9f5060569c2d61ed3d0",
+    "status": 0,
+    "gasUsed": "59875"
+  },
+  "oneHumanRefusal": {
+    "tx": "0xd16ad0c6ae73900aabfdf294175c64b2f786c808bed4c3237706c82c94f50c20",
+    "status": 0,
+    "gasUsed": "66243",
+    "expected": "revert human2 sig"
+  },
+  "resultSeq": 39,
+  "proposalSeq": 37,
+  "approvalSeqs": [
+    35,
+    1
+  ],
+  "note": "Operator chose the action and amount (0.3 WHBAR, above the 0.2 WHBAR threshold) and forced executor risk 30. Both human signatures were made in a wallet by the humans named. Analyst 1 is run by the project operator; analyst 2 is run by a second party with their own key, code, model and HCS topic. The first two V6 proposals (HCS executor seq 33/34 and 35/36) were superseded before execution: the first had a ~3 h action deadline, which the second party spec rejects; the second was published with the same hardcoded deadline after the DEADLINE_MIN env was wrongly assumed to be read (script bug, fixed in this repo). This executed request is seq 37/38 with a 25 min deadline."
+}
