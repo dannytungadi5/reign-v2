@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://ethereum-sepolia-rpc.publicnode.com https://testnet.mirrornode.hedera.com https://testnet.hashio.io; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent: ENS records read live from Sepolia</title>
+<style>header.site{border-bottom:2px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+header.site .in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.01em;text-transform:uppercase;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:10px 0}
+.brand svg{width:28px;height:28px;display:block}
+header.site nav{display:flex;align-items:stretch}
+header.site nav a{font:600 12px var(--mono);text-decoration:none;text-transform:uppercase;letter-spacing:.06em;padding:0 14px;display:flex;align-items:center;border-left:2px solid var(--rule)}
+header.site nav a:last-child{border-right:2px solid var(--rule)}
+header.site nav a:hover,header.site nav a[aria-current]{background:var(--ink);color:var(--bg)}
+header.site nav{overflow-x:auto;scrollbar-width:none}header.site nav::-webkit-scrollbar{display:none}header.site nav a{white-space:nowrap}
+@media(max-width:700px){header.site .in{padding:0 16px}header.site nav{width:100%;border-top:2px solid var(--rule)}header.site nav a:first-child{border-left:0}header.site nav a{padding:12px 12px}}
+:root{--bg:#f6f6f4;--panel:#ffffff;--ink:#0b0b0b;--mute:#6b6b66;--rule:#0b0b0b;--hot:#ff4a00;--ok:#0a7a3d;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--hot)}
+code,pre,input,textarea{font-family:var(--mono)}code{font-size:.84em;word-break:break-all}
+main{max-width:900px;margin:0 auto;padding:28px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.tag{font:700 12px var(--mono);background:var(--hot);color:var(--ink);padding:5px 10px;text-transform:uppercase;letter-spacing:.05em}
+h1{font-weight:800;font-size:clamp(36px,7vw,64px);line-height:.96;letter-spacing:-.04em;margin:0 0 14px;text-transform:uppercase}
+h1 mark{background:var(--ink);color:var(--hot);padding:0 .14em}
+h2{font-weight:800;font-size:22px;letter-spacing:-.02em;margin:0 0 8px;text-transform:uppercase}
+.lead{font-size:18px;max-width:62ch;margin:0}
+.card{background:var(--panel);border:2px solid var(--ink);padding:18px 20px;margin:0 0 20px}
+.ask{background:var(--bg)}.honest{border-left:10px solid var(--hot)}
+label{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;gap:0;margin:8px 0 12px;flex-wrap:wrap}
+input,textarea{flex:1 1 280px;min-width:0;width:100%;font-size:14px;padding:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.row input{width:auto}
+button{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:var(--bg);border:2px solid var(--ink);padding:12px 20px;cursor:pointer;border-radius:0}
+button:hover:not(:disabled){background:var(--hot);border-color:var(--ink);color:var(--ink)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:700 11px var(--mono)}
+.chips a{border:2px solid var(--ink);padding:4px 9px;text-decoration:none;background:#fff}.chips a:hover{background:var(--ink);color:var(--bg)}
+#hero{display:none}#hero.show{display:block}
+#hero .v{font-weight:800;font-size:clamp(38px,10vw,84px);line-height:.92;letter-spacing:-.05em;margin:0;text-transform:uppercase}
+#hero .s{font-size:18px;font-weight:700;margin:8px 0 0}
+#hero.ok{background:#d8f0e0;border-color:var(--ok)}#hero.no{background:#ffd9c9;border-color:var(--hot)}#hero.wait{background:#ececE8}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.meta span{border:2px solid var(--ink);background:#fff;padding:3px 9px;font:700 11px var(--mono)}
+ul{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink);align-items:start}li:last-child{border-bottom:0}
+.b{font:700 11px var(--mono);letter-spacing:.06em;text-align:center;border:2px solid var(--ink);padding:3px 0}
+li.p .b{background:var(--ok);border-color:var(--ok);color:#fff}li.f .b{background:var(--hot);border-color:var(--ink);color:var(--ink)}li.i .b{background:#fff}
+li.f{background:rgba(255,74,0,.1);margin:0 -10px;padding:12px 10px}
+li .n{font-weight:700;font-size:16px}li small{display:block;font:12px/1.4 var(--mono);word-break:break-all;margin-top:3px;color:var(--mute)}
+.foot{font:12px var(--mono);text-align:center;margin-top:8px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:15px}.kv b{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding-top:3px}.kv code{font-size:12px}
+.ok{color:var(--ok);font-weight:800}.bad{color:#c43200;font-weight:800}
+.kv .ok,.kv .bad,td .ok,td .bad{border:2px solid currentColor;padding:0 8px;display:inline-block}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:#fff;border:2px solid var(--ink);padding:10px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--ink);vertical-align:top;text-align:left}
+@media(max-width:520px){.card{padding:14px}li{grid-template-columns:62px 1fr;gap:8px}button{width:100%}.kv{grid-template-columns:1fr}}
+main{animation:rise .5s ease backwards}@keyframes rise{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Regent%20mark%22%3E%3Cpath%20d%3D%22M8%2040V8h32v12H20v20z%22%20fill%3D%22%230b0b0b%22/%3E%3Cpath%20d%3D%22M56%2024v32H24V44h20V24z%22%20fill%3D%22%23ff4a00%22/%3E%3C/svg%3E"><header class="site"><div class="in"><a class="brand" href="home.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40V8h32v12H20v20z" fill="#0b0b0b"/><path d="M56 24v32H24V44h20V24z" fill="#ff4a00"/></svg>Regent</a><nav><a href="home.html">Home</a><a href="verify.html">Verify</a><a href="ens-live.html" aria-current=page>ENS</a><a href="sign-hedera5.html">Sign (Hedera)</a><a href="index.html">Sign (Tachi)</a><a href="https://regent-mcp.pages.dev/">MCP</a></nav></div></header><main>
+<h2>Regent: ENS records, read live from Sepolia</h2>
+<p>This page asks the ENS UniversalResolver on Sepolia for the records of <code>reign-regent.eth</code> and its three subnames when you open it. Nothing is stored and nothing is signed. The records are text records written by the project's own keys. They say where the guard is and which mandate hash it uses. They do not prove how the contract behaves; use the verifier page for signatures and trace checks.</p>
+<p><button id="go">Read again</button> <span id="st"></span></p>
+<table id="t"><tr><th>Name</th><th>Record</th><th>Value read now</th><th>Check</th></tr></table>
+<div class="card"><b>What this page does not check.</b> It does not read the guard contract, it does not confirm that the Hedera guard really holds the hash written in ENS (the CLI gate does: <code>agent2/gate.mjs</code>), and the RPC node (publicnode) is a third party that could answer wrongly. The "expected" values are copied from the project README and its <code>ens/ens-public.json</code>, so a match only shows that ENS and the repo agree.</div>
+</main><script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
+<script>
+const UR='0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe', RPC='https://ethereum-sepolia-rpc.publicnode.com', ROOT='reign-regent.eth';
+const EXPECT={'reign.mandateHash':'0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd','reign.guard':'0x481430d245BDC0C5Fc379F7D23B2a582622b538A','reign.hcs.executor':'0.0.11725231','reign.hcs.analyst':'0.0.11725233'};
+const EXPECT2={'reign.guard.hedera.v6':'0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd','reign.mandateHash.v6':'0x3aa8e6384e9167e65e5ef4a8e55f57cce50dc05cfdbaddd50e5bc86406064ea9','agent-endpoint[web]':'https://dannytungadi5.github.io/regent-sign/verify.html','agent-endpoint[mcp]':'https://regent-mcp.pages.dev/mcp','agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11606]':'1','reign.payment.prefer':'WHBAR (HTS token 0.0.15058, ERC-20 at 0x0000000000000000000000000000000000003aD2) on Hedera testnet, chain id 296. Testnet only, no real funds.'};
+const urI=new ethers.Interface(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
+const rI=new ethers.Interface(['function text(bytes32,string) view returns (string)','function addr(bytes32) view returns (address)']);
+const P=()=>new ethers.JsonRpcProvider(RPC,undefined,{staticNetwork:true});
+async function q(name,data){const out=await P().call({to:UR,data:urI.encodeFunctionData('resolve',[ethers.dnsEncode(name,255),data])});return urI.decodeFunctionResult('resolve',out)[0];}
+const text=async(n,k)=>rI.decodeFunctionResult('text',await q(n,rI.encodeFunctionData('text',[ethers.namehash(n),k])))[0];
+const addr=async(n)=>rI.decodeFunctionResult('addr',await q(n,rI.encodeFunctionData('addr',[ethers.namehash(n)])))[0];
+async function run(){
+  const t=document.getElementById('t'), st=document.getElementById('st'); while(t.rows.length>1)t.deleteRow(1); st.textContent='reading...';
+  const rows=[];
+  const add=(n,k,v,exp)=>{const r=t.insertRow(); [n,k,v].forEach((x)=>{const c=r.insertCell(); const code=document.createElement('code'); code.textContent=x; c.appendChild(code);}); const c=r.insertCell();
+    if(exp===undefined)c.textContent='info'; else if(String(v).toLowerCase()===String(exp).toLowerCase()){c.textContent='matches repo'; c.className='ok';} else {c.textContent='DIFFERS from repo ('+exp+')'; c.className='bad';}};
+  try{
+    add(ROOT,'addr',await addr(ROOT));
+    add(ROOT,'description',await text(ROOT,'description'));
+    for(const k of Object.keys(EXPECT)) add(ROOT,k,await text(ROOT,k),EXPECT[k]);
+    for(const sub of ['executor.'+ROOT,'analyst.'+ROOT]){ add(sub,'addr',await addr(sub)); add(sub,'reign.guard',await text(sub,'reign.guard'),EXPECT['reign.guard']); }
+    for(const k of Object.keys(EXPECT2)) add(ROOT,k,await text(ROOT,k),EXPECT2[k]);
+    { const sub='analyst2.'+ROOT; add(sub,'addr',await addr(sub),'0xB32Ca359ae2d0a32E051305BC9209ffD1b741870'); add(sub,'reign.role',await text(sub,'reign.role'),'second-party-analyst'); add(sub,'reign.guard.hedera.v6',await text(sub,'reign.guard.hedera.v6'),EXPECT2['reign.guard.hedera.v6']); add(sub,'reign.hcs.analyst',await text(sub,'reign.hcs.analyst'),'0.0.11739827'); }
+    st.textContent='read at '+new Date().toISOString();
+  }catch(e){st.textContent='read failed: '+String(e.message).slice(0,120)+' (the RPC may be busy; try again)';}
+}
+document.getElementById('go').onclick=run; run();
+</script></html>

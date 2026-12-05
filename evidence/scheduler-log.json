@@ -30,6 +30,16 @@
       "tx": null,
       "forced": false,
       "review": "77a9a3d30d2d67deafb9fa89\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":53,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":41,\"tx\":\"0.0.11725140@1796461464.432286186\"}"
+    },
+    {
+      "at": "2026-12-05T11:05:40.826Z",
+      "result": "hold",
+      "riskA": 53,
+      "why": "Hold: risk 53 is below the limit of 70 and the SAUCE allocation is below the 60% target, but the vault has 50,000,000 tinybar WHBAR and the smallest quoted swap",
+      "seqE": 53,
+      "tx": null,
+      "forced": false,
+      "review": "c5e66c4edd563fddd565a4cb\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":53,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":42,\"tx\":\"0.0.11725140@1796468733.859554791\"}"
     }
   ]
 }

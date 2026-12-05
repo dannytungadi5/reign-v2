@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent MCP (read-only, testnet)</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><style>header.site{border-bottom:2px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+header.site .in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.01em;text-transform:uppercase;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:10px 0}
+.brand svg{width:28px;height:28px;display:block}
+header.site nav{display:flex;align-items:stretch}
+header.site nav a{font:600 12px var(--mono);text-decoration:none;text-transform:uppercase;letter-spacing:.06em;padding:0 14px;display:flex;align-items:center;border-left:2px solid var(--rule)}
+header.site nav a:last-child{border-right:2px solid var(--rule)}
+header.site nav a:hover,header.site nav a[aria-current]{background:var(--ink);color:var(--bg)}
+header.site nav{overflow-x:auto;scrollbar-width:none}header.site nav::-webkit-scrollbar{display:none}header.site nav a{white-space:nowrap}
+@media(max-width:700px){header.site .in{padding:0 16px}header.site nav{width:100%;border-top:2px solid var(--rule)}header.site nav a:first-child{border-left:0}header.site nav a{padding:12px 12px}}
+:root{--bg:#f6f6f4;--panel:#ffffff;--ink:#0b0b0b;--mute:#6b6b66;--rule:#0b0b0b;--hot:#ff4a00;--ok:#0a7a3d;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--hot)}
+code,pre,input,textarea{font-family:var(--mono)}code{font-size:.84em;word-break:break-all}
+main{max-width:900px;margin:0 auto;padding:28px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.tag{font:700 12px var(--mono);background:var(--hot);color:var(--ink);padding:5px 10px;text-transform:uppercase;letter-spacing:.05em}
+h1{font-weight:800;font-size:clamp(36px,7vw,64px);line-height:.96;letter-spacing:-.04em;margin:0 0 14px;text-transform:uppercase}
+h1 mark{background:var(--ink);color:var(--hot);padding:0 .14em}
+h2{font-weight:800;font-size:22px;letter-spacing:-.02em;margin:0 0 8px;text-transform:uppercase}
+.lead{font-size:18px;max-width:62ch;margin:0}
+.card{background:var(--panel);border:2px solid var(--ink);padding:18px 20px;margin:0 0 20px}
+.ask{background:var(--bg)}.honest{border-left:10px solid var(--hot)}
+label{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;gap:0;margin:8px 0 12px;flex-wrap:wrap}
+input,textarea{flex:1 1 280px;min-width:0;width:100%;font-size:14px;padding:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.row input{width:auto}
+button{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:var(--bg);border:2px solid var(--ink);padding:12px 20px;cursor:pointer;border-radius:0}
+button:hover:not(:disabled){background:var(--hot);border-color:var(--ink);color:var(--ink)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:700 11px var(--mono)}
+.chips a{border:2px solid var(--ink);padding:4px 9px;text-decoration:none;background:#fff}.chips a:hover{background:var(--ink);color:var(--bg)}
+#hero{display:none}#hero.show{display:block}
+#hero .v{font-weight:800;font-size:clamp(38px,10vw,84px);line-height:.92;letter-spacing:-.05em;margin:0;text-transform:uppercase}
+#hero .s{font-size:18px;font-weight:700;margin:8px 0 0}
+#hero.ok{background:#d8f0e0;border-color:var(--ok)}#hero.no{background:#ffd9c9;border-color:var(--hot)}#hero.wait{background:#ececE8}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.meta span{border:2px solid var(--ink);background:#fff;padding:3px 9px;font:700 11px var(--mono)}
+ul{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink);align-items:start}li:last-child{border-bottom:0}
+.b{font:700 11px var(--mono);letter-spacing:.06em;text-align:center;border:2px solid var(--ink);padding:3px 0}
+li.p .b{background:var(--ok);border-color:var(--ok);color:#fff}li.f .b{background:var(--hot);border-color:var(--ink);color:var(--ink)}li.i .b{background:#fff}
+li.f{background:rgba(255,74,0,.1);margin:0 -10px;padding:12px 10px}
+li .n{font-weight:700;font-size:16px}li small{display:block;font:12px/1.4 var(--mono);word-break:break-all;margin-top:3px;color:var(--mute)}
+.foot{font:12px var(--mono);text-align:center;margin-top:8px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:15px}.kv b{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding-top:3px}.kv code{font-size:12px}
+.ok{color:var(--ok);font-weight:800}.bad{color:#c43200;font-weight:800}
+.kv .ok,.kv .bad,td .ok,td .bad{border:2px solid currentColor;padding:0 8px;display:inline-block}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:#fff;border:2px solid var(--ink);padding:10px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--ink);vertical-align:top;text-align:left}
+@media(max-width:520px){.card{padding:14px}li{grid-template-columns:62px 1fr;gap:8px}button{width:100%}.kv{grid-template-columns:1fr}}
+main{animation:rise .5s ease backwards}@keyframes rise{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lead code{word-break:normal}</style><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Regent%20mark%22%3E%3Cpath%20d%3D%22M8%2040V8h32v12H20v20z%22%20fill%3D%22%230b0b0b%22/%3E%3Cpath%20d%3D%22M56%2024v32H24V44h20V24z%22%20fill%3D%22%23ff4a00%22/%3E%3C/svg%3E"></head><body><header class="site"><div class="in"><a class="brand" href="https://dannytungadi5.github.io/regent-sign/home.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40V8h32v12H20v20z" fill="#0b0b0b"/><path d="M56 24v32H24V44h20V24z" fill="#ff4a00"/></svg>Regent</a><nav><a href="https://dannytungadi5.github.io/regent-sign/home.html">Home</a><a href="https://dannytungadi5.github.io/regent-sign/verify.html">Verify</a><a href="https://dannytungadi5.github.io/regent-sign/ens-live.html">ENS</a><a href="https://dannytungadi5.github.io/regent-sign/sign-hedera5.html">Sign (Hedera)</a><a href="https://dannytungadi5.github.io/regent-sign/index.html">Sign (Tachi)</a><a href="https://regent-mcp.pages.dev/" aria-current=page>MCP</a></nav></div></header><main><div class="top"><span class="tag">Read-only &middot; testnet &middot; no keys</span></div><h1>Regent <mark>MCP</mark> server</h1><p class="lead">POST JSON-RPC 2.0 (MCP) to <code>/mcp</code>. Tools: <code>get_guard_state</code>, <code>get_recent_decisions</code>, <code>get_agent_identity</code>.</p><div class="card honest"><h2>Read this first</h2><p style="margin:0">Output includes public HCS text written by third parties. It is marked untrusted and cleaned, but a client must treat it as data. Project: Regent (Reign v2), an AI treasury agent whose swaps are checked by a guard contract. Testnet only, not audited.</p></div></main></body></html>

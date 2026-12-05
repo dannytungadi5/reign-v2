@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regent: an agent that must not trust itself</title>
+<meta name="description" content="Regent is a guard contract that executes a swap only when the signatures it requires are valid. Testnet only, no audit, with its limits listed.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><style>header.site{border-bottom:2px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+header.site .in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.01em;text-transform:uppercase;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:10px 0}
+.brand svg{width:28px;height:28px;display:block}
+header.site nav{display:flex;align-items:stretch}
+header.site nav a{font:600 12px var(--mono);text-decoration:none;text-transform:uppercase;letter-spacing:.06em;padding:0 14px;display:flex;align-items:center;border-left:2px solid var(--rule)}
+header.site nav a:last-child{border-right:2px solid var(--rule)}
+header.site nav a:hover,header.site nav a[aria-current]{background:var(--ink);color:var(--bg)}
+header.site nav{overflow-x:auto;scrollbar-width:none}header.site nav::-webkit-scrollbar{display:none}header.site nav a{white-space:nowrap}
+@media(max-width:700px){header.site .in{padding:0 16px}header.site nav{width:100%;border-top:2px solid var(--rule)}header.site nav a:first-child{border-left:0}header.site nav a{padding:12px 12px}}
+:root{--bg:#f6f6f4;--panel:#fff;--ink:#0b0b0b;--mute:#5f5f5a;--hot:#ff4a00;--ok:#0a7a3d;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--hot)}
+code,.m{font-family:var(--mono);font-size:.82em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:start;padding:56px 24px 48px}
+.hero>div.l{min-width:0}
+.hero .art{width:100%;max-width:340px;justify-self:center;align-self:start;margin-top:30px}
+.hero .art .a{animation:slideA 1.6s cubic-bezier(.2,.8,.2,1) backwards}
+.hero .art .b{animation:slideB 1.6s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes slideA{from{transform:translate(-34px,-34px)}to{transform:none}}
+@keyframes slideB{from{transform:translate(34px,34px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.hero .art .a,.hero .art .b{animation:none}}
+.kicker{display:inline-block;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--hot);color:var(--ink);padding:5px 10px}
+h1{font-size:clamp(38px,6.4vw,78px);line-height:.95;margin:18px 0 22px;font-weight:800;letter-spacing:-.04em;text-transform:uppercase}
+h1 em{font-style:normal;background:var(--ink);color:var(--hot);padding:0 .12em}
+.lede{font-size:20px;max-width:640px}
+.claim{margin:28px 0 0;border:2px solid var(--ink);border-left:12px solid var(--hot);background:var(--panel);padding:18px 22px;max-width:760px;font-size:16px}
+.claim b.l{display:block;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:700 11px var(--mono);border:2px solid var(--ink);padding:5px 9px;background:var(--panel);text-transform:uppercase;letter-spacing:.05em}
+.btns{display:flex;flex-wrap:wrap;gap:0;margin-top:24px}
+.btn{display:inline-block;font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;border:2px solid var(--ink);padding:13px 18px;background:var(--ink);color:var(--bg);margin:0 -2px 8px 0}
+.btn:hover{background:var(--hot);color:var(--ink)}
+.btn.alt{background:var(--bg);color:var(--ink)}.btn.alt:hover{background:var(--ink);color:var(--bg)}
+section{padding:0 0 56px}
+.sec{display:flex;align-items:stretch;background:var(--ink);color:var(--bg);margin-bottom:26px}
+.sec .n{font:700 14px var(--mono);background:var(--hot);color:var(--ink);padding:14px 16px;display:flex;align-items:center}
+h2{font-size:clamp(22px,3.4vw,34px);margin:0;padding:12px 18px;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase;font-weight:800}
+h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:2px solid var(--ink);background:var(--panel);padding:20px}
+.card .src{font:600 12px var(--mono);color:var(--mute);margin-top:10px;word-break:break-word}
+.big{font-size:52px;line-height:1;font-weight:800;color:var(--hot);letter-spacing:-.04em;text-transform:uppercase}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);border:2px solid var(--ink);background:var(--panel)}
+.step{padding:16px 12px 40px;border-right:2px solid var(--ink);position:relative;min-height:190px}
+.step:last-child{border-right:0;background:var(--ink);color:var(--bg)}
+.step .k{font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--hot);color:var(--ink);display:inline-block;padding:2px 6px}
+.step h4{margin:10px 0 6px;font-size:17px;text-transform:uppercase;letter-spacing:-.01em}
+.step p{font-size:13.5px;line-height:1.38;margin:0}
+.step .sig{position:absolute;left:12px;right:12px;bottom:10px;border-top:2px solid currentColor;font:700 10px var(--mono);padding-top:3px;text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:2px solid var(--ink);font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ink);vertical-align:top}
+th{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--bg)}
+td.r{font:700 12px var(--mono);text-transform:uppercase;white-space:nowrap}
+td.r.ok,td.r.no{color:inherit}td.r.ok:before{content:"";display:inline-block;width:10px;height:10px;background:var(--ok);margin-right:7px}td.r.no:before{content:"";display:inline-block;width:10px;height:10px;background:var(--hot);margin-right:7px}
+.tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.track{border:2px solid var(--ink);background:var(--panel)}
+.track header{background:var(--bg);border-bottom:2px solid var(--ink);padding:14px 18px;border-top:12px solid var(--hot)}
+.track header .k{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.track header h3{margin:4px 0 0;font-size:23px;text-transform:uppercase;letter-spacing:-.02em;line-height:1.05}
+.track dl{margin:0;padding:4px 18px 14px}
+.track dt{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-top:14px;border-bottom:2px solid var(--ink);display:inline-block}
+.track dd{margin:5px 0 0;font-size:15.5px;line-height:1.45}
+.track .not{border-top:2px solid var(--ink);padding:12px 18px 16px;font-size:14px;color:var(--mute);background:#ececE8}
+.lim{counter-reset:l;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.lim li{counter-increment:l;border:2px solid var(--ink);background:var(--panel);padding:12px 16px 12px 64px;position:relative;font-size:15.5px;display:block}
+.lim li:before{content:counter(l);position:absolute;left:0;top:0;bottom:0;width:48px;background:var(--ink);color:var(--hot);text-align:center;font:700 16px var(--mono);display:flex;align-items:center;justify-content:center}
+.notclaim{border:2px solid var(--ink);border-left:12px solid var(--hot);padding:16px 20px;background:var(--panel);margin-top:22px}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid var(--ink);background:var(--panel)}
+.links a,.links .ph{display:block;border:1px solid var(--ink);padding:16px;text-decoration:none;background:var(--panel)}
+.links a:hover{background:var(--ink);color:var(--bg)}
+.links a b,.links .ph b{display:block;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.links a span{font-size:14px}
+.ph{font-size:14px;color:var(--mute)}
+footer{border-top:2px solid var(--ink);padding:26px 0 60px;font:12px/1.5 var(--mono);color:var(--mute)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:36px}.hero .art{max-width:200px;justify-self:start}.two,.tracks,.links{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.step{border-right:0;border-bottom:2px solid var(--ink);min-height:0;padding-bottom:44px}.step:last-child{border-bottom:0}th,td{padding:8px}table{font-size:14px}}
+.tl{margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}.tl b{font-size:22px;letter-spacing:-.02em;border-bottom:4px solid var(--hot)}.tl span{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+:root{--rule:#0b0b0b}
+.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);padding-top:clamp(28px,5vw,64px);padding-bottom:clamp(28px,5vw,56px)}
+h1{font-size:clamp(34px,6vw,84px)}
+.lede{font-size:clamp(17px,1.6vw,21px)}
+.hero .l>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.hero .l>*:nth-child(2){animation-delay:.08s}.hero .l>*:nth-child(3){animation-delay:.16s}.hero .l>*:nth-child(4){animation-delay:.24s}.hero .l>*:nth-child(5){animation-delay:.32s}.hero .l>*:nth-child(6){animation-delay:.4s}.hero .l>*:nth-child(7){animation-delay:.48s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.rt{display:flex;flex-direction:column;gap:20px;align-items:stretch;min-width:0}
+.hero .art{max-width:210px;margin:0;align-self:flex-start}
+.lane{border:2px solid var(--ink);background:var(--panel);position:relative}
+.lane h5{margin:0;padding:8px 12px;background:var(--ink);color:var(--bg);font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between}
+.lane h5 i{font-style:normal;color:var(--hot)}
+.lane ol{list-style:none;margin:0;padding:6px 0;position:relative}
+.lane ol:before{content:"";position:absolute;left:31px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(var(--ink) 0 6px,transparent 6px 12px);animation:dash 1.2s linear infinite}
+@keyframes dash{to{background-position:0 12px}}
+.lane li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 12px;position:relative;border:0;animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+.lane li:nth-child(1){animation-delay:.5s}.lane li:nth-child(2){animation-delay:.7s}.lane li:nth-child(3){animation-delay:.9s}.lane li:nth-child(4){animation-delay:1.1s}
+.lane .ic{width:40px;height:40px;background:var(--bg);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.lane li:last-child .ic{background:var(--hot)}
+.lane svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:square}
+.lane b{display:block;font-size:15px;letter-spacing:-.01em;text-transform:uppercase;line-height:1.1}
+.lane small{display:block;font:11px/1.3 var(--mono);color:var(--mute)}
+.lane em{font:700 10px var(--mono);font-style:normal;border:2px solid var(--ink);padding:2px 6px;text-transform:uppercase}
+.lane p.n{margin:0;padding:8px 12px;border-top:2px solid var(--ink);font:11px/1.4 var(--mono);color:var(--mute)}
+.ticker{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;margin-bottom:56px}
+.ticker div{display:inline-block;padding:10px 0;animation:tick 38s linear infinite;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ticker span{padding:0 22px}.ticker span:after{content:"";display:inline-block;width:8px;height:8px;background:var(--hot);margin-left:44px}
+@keyframes tick{to{transform:translateX(-50%)}}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;font:700 11px var(--mono)}
+.jump a{border:2px solid var(--ink);padding:4px 9px;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;background:var(--panel)}.jump a:hover{background:var(--ink);color:var(--bg)}
+.step .si{display:block;width:26px;height:26px;margin:10px 0 0}.step .si svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square}
+.step:last-child .si svg{stroke:var(--hot)}
+.links a b:before{content:"\2192";color:var(--hot);margin-right:8px;font-size:15px}
+@supports(animation-timeline:view()){
+.sec{animation:barin linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+@keyframes barin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.track,.card,.lim li{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+}
+.btn{transition:transform .15s}.btn:hover{transform:translate(-2px,-2px)}
+@media(max-width:1000px){.hero{grid-template-columns:1fr}.rt{flex-direction:row;flex-wrap:wrap;align-items:flex-start}.hero .art{max-width:130px}.lane{flex:1 1 300px}}
+@media(max-width:560px){.rt{flex-direction:column}.hero .art{max-width:96px}.lane li{grid-template-columns:40px 1fr auto;padding:8px 10px}.lane ol:before{left:29px}.big{font-size:40px}.ticker{margin-bottom:36px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.ticker div{white-space:normal;display:block;padding:10px 16px}.ticker{white-space:normal}}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Regent%20mark%22%3E%3Cpath%20d%3D%22M8%2040V8h32v12H20v20z%22%20fill%3D%22%230b0b0b%22/%3E%3Cpath%20d%3D%22M56%2024v32H24V44h20V24z%22%20fill%3D%22%23ff4a00%22/%3E%3C/svg%3E"></head><body>
+<header class="site"><div class="in"><a class="brand" href="home.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40V8h32v12H20v20z" fill="#0b0b0b"/><path d="M56 24v32H24V44h20V24z" fill="#ff4a00"/></svg>Regent</a><nav><a href="home.html" aria-current=page>Home</a><a href="verify.html">Verify</a><a href="ens-live.html">ENS</a><a href="sign-hedera5.html">Sign (Hedera)</a><a href="index.html">Sign (Tachi)</a><a href="https://regent-mcp.pages.dev/">MCP</a></nav></div></header>
+
+<main>
+<div class="wrap hero"><div class="l">
+
+<div class="kicker">ETHGlobal Agentic Markets &middot; testnet only &middot; no audit</div>
+<h1>An agent that <em>must not</em> trust itself.</h1>
+<p class="lede">Regent is a guard contract between an AI agent and its funds. The agent can propose a swap. The contract runs it only if the signatures it requires are valid, and anyone can re-check that from public records with no keys.</p>
+<div class="claim"><b class="l">The one claim, as narrowly as we can state it</b>
+A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. <b>This is about swaps.</b> Funds can also leave through the admin rescue path, and the 0.2 WHBAR human rule is per action. Both are listed under <a href="#limits">Known limitations</a>.</div>
+<div class="pills"><span class="pill">Hedera testnet</span><span class="pill">Tachi signet</span><span class="pill">ENS on Sepolia</span><span class="pill">109 hardhat tests</span><span class="pill">Not audited</span></div>
+<div class="btns"><a class="btn" href="verify.html">Re-check a swap yourself</a><a class="btn alt" href="#proof">See the on-chain proof</a><a class="btn alt" href="#limits">Read the limits first</a></div><div class="jump"><a href="#why">Why</a><a href="#how">How</a><a href="#proof">Proof</a><a href="#tracks">Tracks</a><a href="#limits">Limits</a><a href="#links">Links</a></div>
+</div><div class="rt"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><path class="a" d="M8 40V8h32v12H20v20z" fill="#0b0b0b"/><path class="b" d="M56 24v32H24V44h20V24z" fill="#ff4a00"/></svg><div class="lane"><h5>One swap, four gates <i>diagram</i></h5><ol><li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><div><b>Agent proposes</b><small>writes decision to HCS</small></div><em>propose</em></li><li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><b>Analysts sign</b><small>2 keys, or veto</small></div><em>review</em></li><li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span><div><b>Humans sign</b><small>above 0.2 WHBAR</small></div><em>approve</em></li><li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg></span><div><b>Contract checks</b><small>builds the call itself</small></div><em>execute</em></li></ol><p class="n">Static diagram of the flow in section 2. Not a live feed.</p></div></div></div>
+<div class="ticker" aria-label="Facts from the README"><div><span>V6 swap executed with every required signature</span><span>Same action refused without them</span><span>Six attacks refused on V3</span><span>109 hardhat tests</span><span>Two LLM proposals vetoed, nothing executed</span><span>Testnet only</span><span>Not audited</span><span>V6 swap executed with every required signature</span><span>Same action refused without them</span><span>Six attacks refused on V3</span><span>109 hardhat tests</span><span>Two LLM proposals vetoed, nothing executed</span><span>Testnet only</span><span>Not audited</span></div></div>
+
+<section id="why"><div class="wrap">
+<div class="sec"><span class="n">&sect;1</span><h2>Why this is needed</h2></div>
+<p style="max-width:760px">Agents that can move money are already being tricked into moving it. Two cases from public sources we read for this page:</p>
+<div class="two">
+<div class="card"><div class="big">55.5 ETH</div><h3>An AI agent paid an attacker</h3><p>In March 2025 the AI agent AiXBT lost 55.5 ETH (about $105,000 at the time, per Decrypt). The report says an attacker got into its dashboard and queued replies that made the agent send the tip from its wallet. A policy inside the agent did not stop it.</p><div class="src">Source: Decrypt, 18 Mar 2025, decrypt.co/310510/aixbt-ai-influencer-hacked-100k-ethereum. Account of the attack is as reported there ("allegedly").</div></div>
+<div class="card"><div class="big">Fake memory</div><h3>Context can be poisoned</h3><p>Researchers at Princeton University and the Sentient Foundation showed, on the ElizaOS agent framework, that injected prompts or planted memory records can trigger unauthorized asset transfers. Checking the agent's own output is not enough if the agent's context is the thing under attack.</p><div class="src">Source: Patlan et al., "Real AI Agents with Fake Memories: Fatal Context Manipulation Attacks on Web3 Agents", arXiv 2503.16248.</div></div>
+</div>
+<p style="margin-top:22px;max-width:760px">The design answer here is the one in the project principle: <b>do not trust the agent, re-check it.</b> Put the check in the contract, so that a fooled agent still cannot produce a valid swap on its own.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+<div class="sec"><span class="n">&sect;2</span><h2>How a swap gets countersigned</h2></div>
+<div class="flow">
+<div class="step"><div class="k">1 &middot; Propose</div><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><h4>Executor</h4><p>The agent writes its decision and reasoning to a public HCS topic. It may only propose.</p><div class="sig">agent key</div></div>
+<div class="step"><div class="k">2 &middot; Review</div><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h4>Analyst 1</h4><p>A separate key checks the action against on-chain quotes and signs, or vetoes.</p><div class="sig">analyst key</div></div>
+<div class="step"><div class="k">3 &middot; Review</div><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h4>Analyst 2</h4><p>On V6 this key, code and topic are run by a second party.</p><div class="sig">second party</div></div>
+<div class="step"><div class="k">4 &middot; Approve</div><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span><h4>Human 1</h4><p>Above 0.2 WHBAR a human signs the exact decision hash in a wallet.</p><div class="sig">wallet</div></div>
+<div class="step"><div class="k">5 &middot; Approve</div><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span><h4>Human 2</h4><p>V5 and V6 need both humans. The second key was operated by a second person.</p><div class="sig">wallet</div></div>
+<div class="step"><div class="k">6 &middot; Execute</div><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg></span><h4>Guard contract</h4><p>Verifies every signature, limit and the nonce, then builds the router call from the signed fields.</p><div class="sig">on chain</div></div>
+</div>
+<p style="margin-top:18px;max-width:760px">Every executed swap in this project was started by the operator, and no scheduled run has ever executed a swap: they held, or an analyst vetoed. Regent is a control layer, not an autonomous trader.</p>
+</div></section>
+
+<section id="proof"><div class="wrap">
+<div class="sec"><span class="n">&sect;3</span><h2>Proof you can open</h2></div>
+<p style="max-width:760px">Hedera testnet, guard V5 (two analysts, two humans). Same action, three outcomes. Paste any hash into the <a href="verify.html">verifier</a>: it recovers the signatures and HCS hash chains from public data.</p>
+<table>
+<tr><th>What happened</th><th>Result</th><th>Transaction</th></tr>
+<tr><td>Swap with 2 analyst and 2 human signatures (V5)</td><td class="r ok">executed</td><td><a class="m" href="https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c">0x982e24e9...6107c</a> &middot; <a href="verify.html#0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c">verify</a></td></tr>
+<tr><td>Same action, no human approval</td><td class="r no">refused</td><td><a class="m" href="https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104">0x4181df58...3e104</a></td></tr>
+<tr><td>Same action, only one human signer</td><td class="r no">refused</td><td><a class="m" href="https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465">0x8faa9686...24465</a></td></tr>
+<tr><td>Swap with a second-party analyst and 2 humans (V6)</td><td class="r ok">executed</td><td><a class="m" href="https://hashscan.io/testnet/transaction/0x9f7676a5074200d32da136ccca981028fd926960d3c0fc1ab3d4079ac4a86005">0x9f7676a5...86005</a> &middot; <a href="verify.html#0x9f7676a5074200d32da136ccca981028fd926960d3c0fc1ab3d4079ac4a86005">verify</a></td></tr>
+<tr><td>Six attacks on the V3 guard (no analyst signature, wrong signer, replay, tenfold minOut, expired approval, size above threshold without a human)</td><td class="r no">all refused</td><td>listed with hashes in the repository evidence file (link added after release)</td></tr>
+</table>
+<p style="margin-top:14px;font-size:15px;color:var(--mute)">The verifier shows keys, not people, and does not re-check limits or the order of proposal and execution. VERIFIED means signatures and trace are consistent, not full mandate compliance. Mutation testing with our own tool: V3 87 of 91 mutants killed, V4 95 of 97, V5 103 of 105, human-chain contract 21 of 21.</p>
+</div></section>
+
+<section id="tracks"><div class="wrap">
+<div class="sec"><span class="n">&sect;4</span><h2>Three tracks, one guard idea</h2></div>
+<div class="tracks">
+
+<article class="track"><header><div class="k">Hedera</div><h3>Smartest DeFi Agent</h3></header><dl>
+<dt>Product</dt><dd>Regent guard versions V3 to V6 on Hedera testnet, a SaucerSwap-style router and pool, and public HCS topics for every proposal, verdict and result.</dd>
+<dt>What is different</dt><dd>The contract verifies the analyst and human signatures itself and builds the router call from the signed fields. Most agent safeguards are a policy inside the agent.</dd>
+<dt>USP</dt><dd>Anyone can re-run the check from public records, no keys needed. Failures and unproven parts are listed in the open.</dd>
+<dt>Flagship feature</dt><dd>V6: two humans plus two analysts, where analyst 2 is run by a second party with its own key, code, model and topic.</dd>
+<dt>End result</dt><dd>A V6 swap executed with every required signature, the same action refused without them, and two LLM-decided proposals vetoed by an analyst with nothing executed. Both vetoes are disclosed.</dd>
+</dl><div class="not">Not claimed: autonomous trading, independent analysts, audit. The live-context feature for the executor was only dry-run tested.</div></article>
+
+<article class="track"><header><div class="k">Tachi</div><h3>Best Agentic App on Bitcoin</h3></header><dl>
+<dt>Product</dt><dd>Regent-Tachi v2: the guard split into four contracts so each deploy fits Tachi's 1,000,000 gas limit per call, on Bitcoin signet with demo tokens.</dd>
+<dt>What is different</dt><dd>The same mandate is set on two chains, and a script anyone can run checks the two for mismatches (result: 0).</dd>
+<dt>USP</dt><dd>A human approval signed from a phone browser wallet is checked on chain: the swap without it was refused, with it succeeded.</dd>
+<dt>Flagship feature</dt><dd>A red-team agent: an LLM picks and orders 10 attacks against the guard and predicts which check refuses each. A script sends one only if its simulation reverts. All 10 failed on chain.</dd>
+<dt>End result</dt><dd>Human-approved swap of 25,000,000 demo RGT-A to RGT-B, plus 10 refused attacks, each with an explorer link in the repository.</dd>
+</dl><div class="not">Not full Regent: the full guard does not fit Tachi's gas cap. Demo tokens and a demo AMM. The action was chosen by the operator.</div></article>
+
+<article class="track"><header><div class="k">ENS</div><h3>Best Integration of AI Agents with ENSv2</h3></header><dl>
+<dt>Product</dt><dd><code>reign-regent.eth</code> on Sepolia with its own resolver and subnames <code>executor</code>, <code>analyst</code> and <code>analyst2</code>.</dd>
+<dt>What is different</dt><dd>The name is the way to find and check the agent: records point to the guards on both chains, the verifier page and a read-only MCP endpoint.</dd>
+<dt>USP</dt><dd>Stock clients resolve it (plain viem through the Universal Resolver). An ENSIP-25 record links the name to ERC-8004 agent 11606.</dd>
+<dt>Flagship feature</dt><dd>The live page reads the name and its records straight from Sepolia, so a visitor sees what the chain says now, not a screenshot.</dd>
+<dt>End result</dt><dd>A named agent with a subtree, an agent-endpoint record for the web page and one for MCP, and a subname for the second-party analyst that agreed to it.</dd>
+</dl><div class="not">ENS mainnet was skipped. Everything ENS is on Sepolia.</div></article>
+
+</div></div></section>
+
+<section id="limits"><div class="wrap">
+<div class="sec"><span class="n">&sect;5</span><h2>Known limitations</h2></div>
+<p style="max-width:760px">Found or confirmed in a review by a second party and checked against the code. The deployed contracts are not changed, because they are the evidence. The full text is in the repository README.</p>
+<ol class="lim">
+<li><b>The admin can rescue funds.</b> After the delay (600 seconds on testnet) the admin can send the guard's whole balance of a token to itself, with no swap and no signatures. On V5 and V6 the admin address is also human signer 1. Pause does not stop this. The guardian can cancel one pending change per call.</li>
+<li><b>The human rule is per action, not per window.</b> On V3 and V4 up to 0.2 WHBAR needs no human. The limit is a 25-bucket hourly window, not a calendar day.</li>
+<li><b>No on-chain cap on signature lifetimes.</b> A fully signed bundle can be held and executed later, against an older risk view.</li>
+<li><b>Direction and units are not enforced.</b> Both tokens are allowlisted, so a SAUCE to WHBAR action is valid on chain. Direction comes from the agent code and mandate.</li>
+<li><b>Roles may overlap.</b> The constructor does not stop the admin from being a signer. Native HBAR sent to the guard can only be wrapped, so unwrapped HBAR is stuck.</li>
+<li><b>Risk scores are signed numbers.</b> Nothing on chain checks them against a market.</li>
+<li><b>Signing pages.</b> They check the chain id and show what is really sold; the button turns on only after the checks pass. They keep inline scripts and cannot set a frame-ancestors policy. The wallet signing click on the latest page version was not tested in a real wallet.</li>
+<li><b>MCP.</b> It returns public HCS text written by third parties. The output is marked untrusted and cleaned, but a client must treat it as data. It has no rate limit of its own.</li>
+<li><b>Same operator.</b> Analyst 1 and the executor share one operator, script and machine. Independence here means separate keys and models, not separate organisations. Analyst 2 on V6 is the exception: a second party.</li>
+</ol>
+<div class="notclaim"><b>What we do not claim:</b> that the agent trades on its own, that the analysts or signers are independent of the project, that any trade is wise, or that the contracts are audited. Testnet only.</div>
+</div></section>
+
+<section id="links"><div class="wrap">
+<div class="sec"><span class="n">&sect;6</span><h2>Open it, check it</h2></div>
+<div class="links">
+<a href="verify.html"><b>Verifier</b><span>Paste a swap hash. Recovers signatures and HCS chains from public data.</span></a>
+<a href="ens-live.html"><b>ENS live</b><span>Reads reign-regent.eth and its records from Sepolia in your browser.</span></a>
+<a href="sign-hedera5.html"><b>Sign page (Hedera V5, V6)</b><span>Shows what a human signer approves and checks it against the public record.</span></a>
+<a href="index.html"><b>Sign page (Tachi)</b><span>The page used for the phone-wallet approval on Tachi signet.</span></a>
+<a href="https://regent-mcp.pages.dev/mcp"><b>MCP endpoint</b><span>Read-only JSON-RPC: guard state, recent HCS decisions, identity. Testnet, no keys.</span></a>
+<div class="ph"><b class="m">REPOSITORY</b><br>Link added after the public release. Placeholder only.</div>
+</div></div></section>
+</main>
+<footer><div class="wrap">Regent (Reign v2). Testnet only. Not audited. Every claim on this page is taken from the repository README; read its "Remaining gaps" before relying on any of it. Sources for section 1: decrypt.co/310510/aixbt-ai-influencer-hacked-100k-ethereum and arxiv.org/abs/2503.16248.</div></footer>
+</body></html>

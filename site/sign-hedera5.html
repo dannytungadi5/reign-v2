@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://ethereum-sepolia-rpc.publicnode.com https://testnet.mirrornode.hedera.com https://testnet.hashio.io; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent V5: approve one swap (human 1 or 2)</title>
+
+<style>header.site{border-bottom:2px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+header.site .in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.01em;text-transform:uppercase;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:10px 0}
+.brand svg{width:28px;height:28px;display:block}
+header.site nav{display:flex;align-items:stretch}
+header.site nav a{font:600 12px var(--mono);text-decoration:none;text-transform:uppercase;letter-spacing:.06em;padding:0 14px;display:flex;align-items:center;border-left:2px solid var(--rule)}
+header.site nav a:last-child{border-right:2px solid var(--rule)}
+header.site nav a:hover,header.site nav a[aria-current]{background:var(--ink);color:var(--bg)}
+header.site nav{overflow-x:auto;scrollbar-width:none}header.site nav::-webkit-scrollbar{display:none}header.site nav a{white-space:nowrap}
+@media(max-width:700px){header.site .in{padding:0 16px}header.site nav{width:100%;border-top:2px solid var(--rule)}header.site nav a:first-child{border-left:0}header.site nav a{padding:12px 12px}}
+:root{--bg:#f6f6f4;--panel:#ffffff;--ink:#0b0b0b;--mute:#6b6b66;--rule:#0b0b0b;--hot:#ff4a00;--ok:#0a7a3d;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--hot)}
+code,pre,input,textarea{font-family:var(--mono)}code{font-size:.84em;word-break:break-all}
+main{max-width:900px;margin:0 auto;padding:28px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.tag{font:700 12px var(--mono);background:var(--hot);color:var(--ink);padding:5px 10px;text-transform:uppercase;letter-spacing:.05em}
+h1{font-weight:800;font-size:clamp(36px,7vw,64px);line-height:.96;letter-spacing:-.04em;margin:0 0 14px;text-transform:uppercase}
+h1 mark{background:var(--ink);color:var(--hot);padding:0 .14em}
+h2{font-weight:800;font-size:22px;letter-spacing:-.02em;margin:0 0 8px;text-transform:uppercase}
+.lead{font-size:18px;max-width:62ch;margin:0}
+.card{background:var(--panel);border:2px solid var(--ink);padding:18px 20px;margin:0 0 20px}
+.ask{background:var(--bg)}.honest{border-left:10px solid var(--hot)}
+label{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;gap:0;margin:8px 0 12px;flex-wrap:wrap}
+input,textarea{flex:1 1 280px;min-width:0;width:100%;font-size:14px;padding:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.row input{width:auto}
+button{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:var(--bg);border:2px solid var(--ink);padding:12px 20px;cursor:pointer;border-radius:0}
+button:hover:not(:disabled){background:var(--hot);border-color:var(--ink);color:var(--ink)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:700 11px var(--mono)}
+.chips a{border:2px solid var(--ink);padding:4px 9px;text-decoration:none;background:#fff}.chips a:hover{background:var(--ink);color:var(--bg)}
+#hero{display:none}#hero.show{display:block}
+#hero .v{font-weight:800;font-size:clamp(38px,10vw,84px);line-height:.92;letter-spacing:-.05em;margin:0;text-transform:uppercase}
+#hero .s{font-size:18px;font-weight:700;margin:8px 0 0}
+#hero.ok{background:#d8f0e0;border-color:var(--ok)}#hero.no{background:#ffd9c9;border-color:var(--hot)}#hero.wait{background:#ececE8}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.meta span{border:2px solid var(--ink);background:#fff;padding:3px 9px;font:700 11px var(--mono)}
+ul{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink);align-items:start}li:last-child{border-bottom:0}
+.b{font:700 11px var(--mono);letter-spacing:.06em;text-align:center;border:2px solid var(--ink);padding:3px 0}
+li.p .b{background:var(--ok);border-color:var(--ok);color:#fff}li.f .b{background:var(--hot);border-color:var(--ink);color:var(--ink)}li.i .b{background:#fff}
+li.f{background:rgba(255,74,0,.1);margin:0 -10px;padding:12px 10px}
+li .n{font-weight:700;font-size:16px}li small{display:block;font:12px/1.4 var(--mono);word-break:break-all;margin-top:3px;color:var(--mute)}
+.foot{font:12px var(--mono);text-align:center;margin-top:8px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:15px}.kv b{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding-top:3px}.kv code{font-size:12px}
+.ok{color:var(--ok);font-weight:800}.bad{color:#c43200;font-weight:800}
+.kv .ok,.kv .bad,td .ok,td .bad{border:2px solid currentColor;padding:0 8px;display:inline-block}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:#fff;border:2px solid var(--ink);padding:10px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--ink);vertical-align:top;text-align:left}
+@media(max-width:520px){.card{padding:14px}li{grid-template-columns:62px 1fr;gap:8px}button{width:100%}.kv{grid-template-columns:1fr}}
+main{animation:rise .5s ease backwards}@keyframes rise{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Regent%20mark%22%3E%3Cpath%20d%3D%22M8%2040V8h32v12H20v20z%22%20fill%3D%22%230b0b0b%22/%3E%3Cpath%20d%3D%22M56%2024v32H24V44h20V24z%22%20fill%3D%22%23ff4a00%22/%3E%3C/svg%3E">
+<header class="site"><div class="in"><a class="brand" href="home.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40V8h32v12H20v20z" fill="#0b0b0b"/><path d="M56 24v32H24V44h20V24z" fill="#ff4a00"/></svg>Regent</a><nav><a href="home.html">Home</a><a href="verify.html">Verify</a><a href="ens-live.html">ENS</a><a href="sign-hedera5.html" aria-current=page>Sign (Hedera)</a><a href="index.html">Sign (Tachi)</a><a href="https://regent-mcp.pages.dev/">MCP</a></nav></div></header><main>
+<div class="top"><div class="tag" style="background:none;border:0;padding:0;font-size:13px;letter-spacing:.14em">REGENT GUARD</div><span class="tag">Hedera testnet · V5/V6 guard · two humans</span></div>
+<h1>One swap. <mark>Two humans.</mark></h1>
+<p class="lead" style="margin-bottom:22px">The guard will not move this amount without a signature from your wallet. Nothing is sent from your wallet and no funds leave it. Read the values, check that the page says MATCH, then sign.</p>
+<div class="card" id="req" style="display:none"></div>
+<div class="card" id="chk" style="display:none"></div>
+<div class="card ask" id="paste"><label for="txt">Request (or open this page with <code>#r=...</code>)</label><p style="margin:6px 0">Example, already executed on 5 Dec (approval expired): <a href="#r=eyJndWFyZCI6IjB4OTcwQTczNjI5ZTNDQUVmMzNhRTNiMEYxNUI1ZmYxQ2IyOWQzMDQwNyIsImNoYWluSWQiOjI5NiwiaHVtYW5TaWduZXIiOiIweGNCOEQxYjE0Q0FBYTA3ZGUyOEE4OUQxOWVmZTRGRkQ3OTdmM0IyQUUiLCJodW1hblNpZ25lcjIiOiIweDExRThiQzgyZmJCMDM5MzZFZjdGYzYxMDE1OGQ5MzE2MjZhNEExYTUiLCJhY3Rpb24iOnsicm91dGVyIjoiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTU5Mzk4IiwidG9rZW5JbiI6IjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM2FEMiIsInRva2VuT3V0IjoiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTIwZjQ2IiwiZmVlIjozMDAwLCJhbW91bnRJbiI6IjMwMDAwMDAwIiwibWluT3V0IjoiMTQ1MjQ4NDAiLCJyaXNrU2NvcmUiOiIzMCIsInJlYXNvbmluZ0hhc2giOiIweGNmOTIwNjMxZWJmZjQ5ZDE1Y2ZkZmFkNmUxN2E1NzhlZDk5ZGNiYjEwZjhlNWRjYzFiYjJjZjRlNjA2N2ZmMDYiLCJub25jZSI6IjEiLCJkZWFkbGluZSI6IjE3OTY0NDcyMTYifSwiZGVjaXNpb25IYXNoIjoiMHhjNGM5Y2Y2NmM4YWU4ZDdlYmJmNTAwMGRmNDFiNjg3YzY5ZWUzYWI2YWQwMmM1NzMzOGYwY2UzZDk5N2I3NTUwIiwiYW5hbHlzdFJpc2siOjI1LCJhbmFseXN0MSI6eyJyaXNrIjoyNSwiZXhwaXJ5IjoxNzk2NDQ2NDE2LCJzaWciOiIweDAzZTAwNGNiOGQ1ZWFiY2JjNWY1ZmUzOGY1M2IxZjEzNDUxYWFiODFjZGNmZDhmNmJmZWE0NGQ4MWE0NTllNzIwMzZiYjg5N2YwY2EwNmUxYTU3ZWJlOGI4YzljMzA5MjJlOTZhMzdiMTFlMjM5ZDhmNWNjNTdmYTU0MDQyMWIxMWIiLCJzZXEiOjMxLCJtb2RlbCI6ImdwdC02LWx1bmEtY2xhc3NpYyJ9LCJhbmFseXN0MiI6eyJyaXNrIjoyNSwiZXhwaXJ5IjoxNzk2NDQ2NDE2LCJzaWciOiIweDA3YzJlYzhlYjAyM2I4OTQ2NWQ0Y2FmM2E3ZmI2YmIxZWExMDE4ODYzMzkxOWUwYTgwZDg5ZTM1MzVjZWMzYmE0ZDIzYjI3OGI3MTA2MWY1MzAwNTVhZjk0Njc0ZTEzN2YzYTkyNjMxMGU4MDFkOWQ2ZjUyNzViYjFkY2Q4ZjIzMWIiLCJzZXEiOjMyLCJtb2RlbCI6Im52aWRpYS9uZW1vdHJvbi0zLjUtbGlnaHRuaW5nLTMwYi1hM2IifSwiaHVtYW5FeHBpcnkiOjE3OTY0NDY0MTYsInNlcUUiOjMxLCJub0h1bWFuUmVmdXNhbCI6eyJ0eCI6IjB4NDE4MWRmNThkNDNlNGFjYmFkMTczZmQ5YWM1NWIxYmVmOWU5Mjk4YTFkYmJlNTUwOWQzMDQ0ODE2MDgzZTEwNCIsInN0YXR1cyI6MCwiZ2FzVXNlZCI6IjU5Nzk3In0sInRocmVzaG9sZCI6IjIwMDAwMDAwIiwibW9kZWxzIjpbImdwdC02LWx1bmEtY2xhc3NpYyIsIm52aWRpYS9uZW1vdHJvbi0zLjUtbGlnaHRuaW5nLTMwYi1hM2IiXSwicm9sZSI6MX0">open the V5 request that two signer keys approved</a>.</p><div class="row"><input id="txt" placeholder="paste the request JSON"><button onclick="show(JSON.parse(txt.value))">Decode</button></div></div>
+<div class="card honest"><h2>Read this before you sign</h2><p>Your wallet will show a hash (bytes32) and an expiry, not words. The page above recomputes that hash from the values shown, and MATCH means they agree. The operator chose this action and amount; two analyst models (named above) each signed it. On the V5 guard both analysts are the project operator's agents, not independent parties; on the V6 guard analyst 2 is run by a second party with their own key, code and model, while analyst 1 and the operator remain the project. Testnet only, no audit.</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
+<script>
+const esc=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Cf}\p{Zl}\p{Zp}]/gu,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); class Raw{constructor(s){this.s=s}} const H=(s,...v)=>s.reduce((a,x,i)=>a+x+(i<v.length?(v[i] instanceof Raw?v[i].s:esc(v[i])):''),'');
+let REQ=null; const $=id=>document.getElementById(id);
+const NAMES={'0x0000000000000000000000000000000000003ad2':'WHBAR (0.0.15058)','0x0000000000000000000000000000000000120f46':'SAUCE (0.0.1183558)','0x0000000000000000000000000000000000159398':'SaucerSwap V2 router (0.0.1414040)'};
+const nm=x=>new Raw(esc(NAMES[String(x).toLowerCase()]||'')+' <code>'+esc(x)+'</code>');
+function sellTxt(a,r){ const w=String(a.tokenIn).toLowerCase()==='0x0000000000000000000000000000000000003ad2'; return w?new Raw('<b>'+esc(Number(a.amountIn)/1e8)+' WHBAR</b> ('+esc(a.amountIn)+' tinybar); the request states a human threshold of '+esc(Number(r.threshold)/1e8)+' WHBAR (this page does not read it from the chain)'):new Raw('<b>'+esc(a.amountIn)+'</b> raw units of '+nm(a.tokenIn).s+' (not WHBAR; the WHBAR limit text does not apply)'); }
+function badChain(r){ if(r.chainId!==296){ $('paste').style.display='none'; $('req').style.display='block'; $('req').textContent='Do not sign: this request is for chain '+String(r.chainId).slice(0,20)+', not Hedera testnet (296).'; return true; } return false; }
+function dhOf(r){ const a=r.action,U=ethers; return U.keccak256(U.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','address','address','address','uint24','uint256','uint256','uint256','bytes32','uint256','uint256'],[U.keccak256(U.toUtf8Bytes('reign.regent.action.v5')),r.chainId,r.guard,a.router,a.tokenIn,a.tokenOut,a.fee,a.amountIn,a.minOut,a.riskScore,a.reasoningHash,a.nonce,a.deadline])); }
+function show(r){ if(badChain(r)) return; REQ=r; r.ready=false; const a=r.action; const dh=dhOf(r); const match=dh.toLowerCase()===r.decisionHash.toLowerCase();
+ $('paste').style.display='none'; $('req').style.display='block'; const d=t=>{ const x=new Date(Number(t)*1000); return isNaN(x)?'invalid date':x.toISOString().replace('T',' ').slice(0,16)+' UTC'; };
+ chk(r,dh); $('req').innerHTML=H`<h2>What you are approving</h2><div class="kv">
+ <b>Guard</b><span><code>${r.guard}</code> (Hedera testnet, chain ${r.chainId}, ${GK(r.guard)})</span>
+ <b>Sell</b><span>${sellTxt(a,r)}</span>
+ <b>Buy at least</b><span>${a.minOut} base units of ${nm(a.tokenOut)}</span>
+ <b>Venue</b><span>${nm(a.router)}, fee ${a.fee/10000}%</span>
+ <b>Risk scores</b><span>executor ${a.riskScore} (set by the operator), analysts ${r.analystRisk}</span>
+ <b>Analysts</b><span>1: ${r.models[0]}<br>2: ${r.models[1]}</span>
+ <b>Valid until</b><span>swap ${d(a.deadline)}, your approval ${d(r.humanExpiry)}</span>
+ <b>Decision hash</b><span><code>${r.decisionHash}</code><br>recomputed <code>${dh}</code><br><span class="${match?'ok':'bad'}">${match?'MATCH':'MISMATCH, do not sign'}</span></span>
+ <b>Your role</b><span>Human signer ${r.role||'?'} of 2. The guard needs BOTH humans, so this swap does nothing until the other human has also signed.</span>
+ <b>Required signer</b><span><code>${r.humanSigner}</code></span></div>
+ <p style="margin:16px 0 0"><button id="b" disabled onclick="sign()">Sign with my wallet</button></p><p id="gate" style="margin:6px 0 0">The button turns on only when the hash matches, the guard is a known Regent guard and the public-record check below passes.</p><pre id="sig" style="display:none"></pre><p id="hint" style="display:none;font-weight:800;margin:10px 0 0">Copy the signature above and send it back. It is not secret and cannot move funds by itself.</p>`; }
+const G5='0x970a73629e3caef33aE3b0F15B5ff1Cb29d30407'.toLowerCase(), G6='0xD1B36B556Af67b022230dCCf559E9f5f7a0E8Efd'.toLowerCase();
+function GK(g){ g=String(g).toLowerCase(); return g===G6?'V6: two humans and two analysts must all sign; analyst 2 is run by a second party':g===G5?'V5: two humans and two analysts must all sign':'NOT A KNOWN REGENT GUARD, do not sign'; }
+async function sign(){ const r=REQ, eth=window.ethereum; if(!r||!r.ready) return alert('Do not sign: this request did not pass every check.'); if(!eth) return alert('No wallet found. Open this page in your wallet browser.');
+ const [acc]=await eth.request({method:'eth_requestAccounts'}); if(acc.toLowerCase()!==r.humanSigner.toLowerCase()) return alert('Connected account is not the required signer: '+acc);
+ try{ await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x128'}]}); }catch(e){ await eth.request({method:'wallet_addEthereumChain',params:[{chainId:'0x128',chainName:'Hedera Testnet',nativeCurrency:{name:'HBAR',symbol:'HBAR',decimals:18},rpcUrls:['https://testnet.hashio.io/api'],blockExplorerUrls:['https://hashscan.io/testnet']}]}); }
+ const td={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],HumanApproval:[{name:'decisionHash',type:'bytes32'},{name:'expiry',type:'uint256'}]},primaryType:'HumanApproval',domain:{name:'ReignGuardV5',version:'5',chainId:r.chainId,verifyingContract:r.guard},message:{decisionHash:r.decisionHash,expiry:String(r.humanExpiry)}};
+ const sig=await eth.request({method:'eth_signTypedData_v4',params:[acc,JSON.stringify(td)]}); $('sig').style.display='block'; $('sig').textContent=sig; $('hint').style.display='block'; }
+const MIRROR='https://testnet.mirrornode.hedera.com/api/v1', TE='0.0.11725231', TA='0.0.11725233', TA2='0.0.11739827';
+async function hcs(topic,seq){ if(!/^[0-9]{1,9}$/.test(String(seq))) throw new Error('bad sequence number'); const j=await (await fetch(`${MIRROR}/topics/${topic}/messages/${seq}`)).json(); if(!j.message) throw new Error('no message'); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.message),c=>c.charCodeAt(0)))); }
+async function chk(r,dh){ const el=$('chk'); el.style.display='block'; el.innerHTML='<h2>Check against the public record</h2><p>Reading Hedera Consensus Service messages...</p>'; const rows=[]; let allOk=true;
+ const line=(ok,t,d)=>{ if(ok===false) allOk=false; rows.push(`<li class="${ok===true?'p':ok===false?'f':'i'}"><span class="b">${ok===true?'FOUND':ok===false?'NOT OK':'INFO'}</span><div><span class="n">${esc(t)}</span><small>${esc(d)}</small></div></li>`); };
+ try{ if(r.seqE==null) throw new Error('request has no proposal sequence'); const m=await hcs(TE,r.seqE);
+   line(m.t==='proposal'&&String(m.decisionHash).toLowerCase()===dh.toLowerCase(),'Executor proposal on HCS has the same decision hash as the values above',`topic ${TE} seq ${r.seqE}; said: "${m.why}"; model ${m.model}; executor risk ${m.riskA}`);
+   if(m.model==='operator'||/forced|operator/i.test(String(m.why))) line(null,'This action was chosen by the operator, not by the agent','The record says so itself. Analysts check it, they did not propose it.'); }catch(e){ line(false,'Executor proposal not found in the public record',String(e.message).slice(0,100)); }
+ for(const k of ['analyst1','analyst2']){ const x=r[k]; try{ if(!x||x.seq==null) throw new Error('request has no sequence for '+k); const tp=(k==='analyst2'&&String(r.guard).toLowerCase()===G6)?TA2:TA; const m=await hcs(tp,x.seq);
+   const ok=m.t==='analysis'&&String(m.decisionHash).toLowerCase()===dh.toLowerCase()&&m.verdict==='approve';
+   line(ok,`${k==='analyst1'?'Analyst 1':'Analyst 2'} verdict on HCS: ${m.verdict}, its own risk ${m.riskB}${m.llm?', model '+m.llm.model:''}`,`topic ${tp} seq ${x.seq}; reason: ${m.why||'none given'}`); }catch(e){ line(false,(k==='analyst1'?'Analyst 1':'Analyst 2')+' record not found',String(e.message).slice(0,100)); } }
+ line(String(r.guard).toLowerCase()===G5||String(r.guard).toLowerCase()===G6?null:false,'Guard address','Only the Regent V5 and V6 guards are known to this page.');
+ line(null,'What this does not show',(String(r.guard).toLowerCase()===G6?'Analyst 2 is run by a second party (own key, code, model, topic), analyst 1 by the project operator; the action is still proposed and triggered by the project operator. ':'Both analysts are one operator, one script, and read the same pool quote. ')+' This page does not read a market price of its own, so it cannot tell you whether 0.3 WHBAR for these tokens is a good trade. The records are public, but the page cannot prove who wrote them.');
+ const knownG=[G5,G6].includes(String(r.guard).toLowerCase()), hashOk=dhOf(r).toLowerCase()===String(r.decisionHash).toLowerCase(); r.ready=allOk&&knownG&&hashOk; if(r.ready&&$('b')){ $('b').disabled=false; if($('gate')) $('gate').textContent='All checks passed.'; }
+ el.innerHTML=`<h2>Check against the public record</h2><p class="s" style="font-weight:800;margin:0 0 8px">${allOk?'The proposal and both analyst verdicts in the public record match the hash you are about to sign.':'Do not sign: something above does not match the public record.'}</p><ul>${rows.join('')}</ul>`; }
+if(location.hash.startsWith('#r=')){ try{ show(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))))); }catch(e){ document.body.insertAdjacentHTML('beforeend','<p>Could not read the request in the link.</p>'); } }
+</script>
