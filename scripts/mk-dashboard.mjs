@@ -9,7 +9,7 @@ const checks = v.checks.map(c => `<tr><td>${c.ok ? 'PASS' : 'FAIL'}</td><td>${es
 const swaps = v.results.map(r => `<tr><td><a href="${HS}${r.tx}">${r.tx.slice(0,12)}…</a></td><td>${r.amountIn}</td><td>${r.amountOut}</td><td>${r.riskA} / ${r.riskB}</td><td>${r.humanApproved ? 'yes' : 'no'}</td><td>${r.ok ? 'verified' : 'FAILED'}</td></tr>`).join('');
 const atk = a.attacks.map(x => `<tr><td>${esc(x.attack)}</td><td>${esc(x.reason)}</td><td><a href="${HS}${x.tx}">${x.tx.slice(0,12)}…</a></td></tr>`).join('');
 const surv = m.survivors.map(s => `<tr><td>${s[0]}</td><td><code>${esc(s[1])}</code></td></tr>`).join('');
-const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent evidence dashboard</title>
+const html = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regent evidence dashboard</title>
 <style>body{font:15px/1.5 system-ui;max-width:900px;margin:2em auto;padding:0 1em;color:#111}table{border-collapse:collapse;width:100%;margin:.5em 0 1.5em}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left;font-size:13px;word-break:break-all}.n{background:#fff4d6;padding:.6em 1em;border-left:4px solid #c90}code{font-size:12px}</style>
 <h1>Regent (Reign v2): evidence</h1>
 <p>Guard <code>${esc(a.guard)}</code> on Hedera testnet. Testnet only, no audit. Generated from <code>evidence/*.json</code>; every row links to a public transaction.</p>

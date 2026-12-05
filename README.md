@@ -9,11 +9,25 @@ Principle: do not trust the agent, re-check it. Testnet only. No audit. Read "Re
 
 ## The one claim
 
-**A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. Anyone can re-check this from public records with no keys.**
+**A swap can only run if the guard contract itself verifies two analyst-key signatures over the exact action and, above 0.2 WHBAR, two human-signer-key signatures too. The guard builds the router call from the signed fields, so the executed call cannot differ from what was signed. Anyone can re-check this from public records with no keys. This is about swaps. Funds can also leave through the admin rescue path, and the 0.2 WHBAR human rule is per action; both are listed under Known limitations below.**
 
 Shown on Hedera testnet: a V5 swap with 2 analyst and 2 human signer keys ([tx `0x982e24e9...`](https://hashscan.io/testnet/transaction/0x982e24e9ba5eb4036bcc008cad0ccef938a3d647831474b4bb55fab4e276107c), 16 of 16 checks on the verifier page), the same action refused with no human approval ([`0x4181df58...`](https://hashscan.io/testnet/transaction/0x4181df58d43e4acbad173fd9ac55b1bef9e9298a1dbbe5509d3044816083e104)) and with only one signer ([`0x8faa9686...`](https://hashscan.io/testnet/transaction/0x8faa96861e213c657e595b7e19291073d602beee4b4f96afb2f09bab8aa24465)), and six attacks on the V3 guard refused on chain (see Evidence).
 
 What this does **not** claim: that the agent trades or rebalances on its own (every executed swap here was started by the operator, and no scheduled run has ever executed a swap: they held, or the analyst vetoed a proposal), that the analysts or the signers are independent of the project (one operator, one script, one machine; the second human signer key was operated by a second person from the owner's circle), that any trade is wise, or that the contracts are audited.
+
+### Known limitations of the deployed guard (V3 to V6)
+
+Found or confirmed in a security review by a second party (5 Dec 2026), checked by us against the code. The deployed contracts are not changed (they are part of the evidence). These are limits of what is deployed, stated so nobody reads the headline claim more broadly than it holds.
+1. **Admin rescue bypasses the signers.** `scheduleChange` kind 4 then `executeChange` transfers the guard's whole balance of any token to the admin after `minDelay` (600 seconds on the testnet deployment; 172800 is only a proposal for production). The admin key is held by the operator. Funds can therefore leave without a swap and without analyst or human signatures. The guardian can cancel a pending change. Not exercised on chain (hardhat only).
+2. **The human rule is per action, not per window.** Up to 0.2 WHBAR needs no human. The agent plus both analysts can run several such actions in a day, up to the daily limit of 1.5 WHBAR, without any human. Each still needs both analyst signatures.
+3. **No on-chain cap on lifetimes.** Analyst expiry, human expiry and the action deadline are chosen by the signer or proposer and only checked as "not yet passed". A fully signed bundle can be held and executed later, against an older risk view. `minOut` stays as signed.
+4. **Direction and units are not enforced.** Both WHBAR and SAUCE are allowlisted and only `tokenIn != tokenOut` is checked, so a SAUCE to WHBAR action is valid on chain. Limits are raw token units of whichever token is sold, with one shared daily bucket. The WHBAR to SAUCE direction comes from the agent code and the mandate.
+5. **Roles may overlap.** The constructor does not stop admin or guardian from equalling a signer or the agent. Pending allowlist changes do not expire. Native HBAR sent to the guard can only be wrapped, not recovered other than by rescue.
+6. **Risk scores are signed numbers.** Nothing on chain checks them against a market (already stated above).
+7. **Signing page.** It shows "WHBAR" as fixed text, and it does not check that the chain id in the link is the Hedera testnet chain (the wallet switch is fixed to 296, the signed domain uses the link's chain id). The signature only works on the guard address that is in the signed domain.
+8. **MCP.** It returns public HCS text that third parties (topic key holders) wrote. The output is marked untrusted, cut to 300 characters per string and stripped of control characters, but an LLM client must treat it as data. There is no per-client rate limit of its own.
+9. **Headline claim, narrowed:** a swap runs only with the signatures described above. Funds are not protected against the admin key (item 1), and small actions are not protected against a compromised agent plus both analyst keys (item 2).
+
 
 ![Regent architecture: who signs what and where trust stops](docs/architecture.svg)
 
@@ -114,7 +128,7 @@ Full hashes: `evidence/attacks.json`. Hashes are `0x`-prefixed EVM transaction h
 
 - No audit. Testnet only.
 - Analyst and executor are two keys with one owner. Independence is key and model separation, not separate organisations.
-- Venue is a SaucerSwap-style testnet router and pool with thin liquidity. Only the WHBAR to SAUCE direction is allowed.
+- Venue is a SaucerSwap-style testnet router and pool with thin liquidity. The WHBAR to SAUCE direction is what the agent code and the mandate use. The deployed contract does not enforce direction (see Known limitations).
 - ENS mainnet was skipped. Everything ENS is on Sepolia.
 - Tachi: full Regent (`ReignGuardV3`) is not on Tachi: it needs 2,248,499 gas to deploy (hardhat) against the 1,000,000 gas SDK cap per call, and it uses the Hedera token-association precompile (0x167) and a SaucerSwap router. What is on Tachi is a smaller variant, described below. It is not full Regent.
 - Hedera gas is about 1.8 HBAR per 1M gas; a guarded swap costs about 3.2 HBAR.
