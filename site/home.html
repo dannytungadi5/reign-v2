@@ -203,10 +203,10 @@ A swap can only run if the guard contract itself verifies two analyst-key signat
 <article class="track"><header><div class="k">ENS</div><h3>Best Integration of AI Agents with ENSv2</h3></header><dl>
 <dt>Product</dt><dd><code>reign-regent.eth</code> on Sepolia with its own resolver and subnames <code>executor</code>, <code>analyst</code> and <code>analyst2</code>.</dd>
 <dt>What is different</dt><dd>The name is the way to find and check the agent: records point to the guards on both chains, the verifier page and a read-only MCP endpoint.</dd>
-<dt>USP</dt><dd>Stock clients resolve it (plain viem through the Universal Resolver). An ENSIP-25 record links the name to ERC-8004 agent 11606.</dd>
+<dt>USP</dt><dd>Stock clients resolve it (plain viem through the Universal Resolver). An ENSIP-25 record links the name to ERC-8004 agent 11606. Enhanced Access Control was used on Sepolia: the owner delegated one text key to the agent key, and the agent wrote it (scope: resolver-wide, see the ENS page).</dd>
 <dt>Flagship feature</dt><dd>The live page reads the name and its records straight from Sepolia, so a visitor sees what the chain says now, not a screenshot.</dd>
 <dt>End result</dt><dd>A named agent with a subtree, an agent-endpoint record for the web page and one for MCP, and a subname for the second-party analyst that agreed to it.</dd>
-</dl><div class="not">ENS mainnet was skipped. Everything ENS is on Sepolia.</div></article>
+</dl><div class="not">ENS mainnet was skipped. Everything ENS is on Sepolia. The delegation role is resolver-wide, not limited to one name, and the "agent cannot write another key" check is a simulation.</div></article>
 
 </div></div></section>
 
