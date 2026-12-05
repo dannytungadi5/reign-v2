@@ -22,34 +22,14 @@
       "review": "0764b1f67b30ae01c073469d\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":57,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":24,\"tx\":\"0.0.11725140@1796428524.360374979\"}"
     },
     {
-      "at": "2026-12-05T05:42:16.470Z",
-      "result": "hold-analyst-rejected",
-      "riskA": null,
-      "why": "",
-      "seqE": 41,
-      "tx": null,
-      "forced": false,
-      "review": "analyst rejected"
-    },
-    {
-      "at": "2026-12-05T06:00:36.598Z",
+      "at": "2026-12-05T09:04:29.827Z",
       "result": "hold",
       "riskA": 53,
-      "why": "Hold: high volatility and drawdown flags indicate elevated risk. The score is below the 70 limit, but the autonomous cap and guard balance do not provide enough",
-      "seqE": 45,
+      "why": "Hold. Market risk is 53, below the limit of 70, and SAUCE is below the 60% target, but the elevated volatility and drawdown warrant scaling the buy down. Any po",
+      "seqE": 52,
       "tx": null,
       "forced": false,
-      "review": "0366f7c28feaf87d26c9ebcf\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":53,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":38,\"tx\":\"0.0.11725140@1796450429.951553237\"}"
-    },
-    {
-      "at": "2026-12-05T07:14:56.453Z",
-      "result": "hold-analyst-rejected",
-      "riskA": null,
-      "why": "",
-      "seqE": 49,
-      "tx": null,
-      "forced": false,
-      "review": "analyst rejected"
+      "review": "77a9a3d30d2d67deafb9fa89\",\"verdict\":\"agree\",\"riskB\":25,\"riskA\":53,\"why\":\"hold is within mandate; reasoning record matches its hash; no funds moved\"}\n{\"seq\":41,\"tx\":\"0.0.11725140@1796461464.432286186\"}"
     }
   ]
 }
