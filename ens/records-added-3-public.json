@@ -1,0 +1,7 @@
+{
+  "agent-endpoint[mcp]": {
+    "value": "https://regent-mcp.pages.dev/mcp",
+    "tx": "0xdef665b5ae589860aba18038ee95594b244431fb41b189b4be1e32ce1bc47d39",
+    "status": "success"
+  }
+}
