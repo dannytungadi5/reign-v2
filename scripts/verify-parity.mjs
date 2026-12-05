@@ -53,7 +53,7 @@ for (const r of rows) { r.checks = {}; for (const [k, e] of Object.entries(r.exp
 let ens = null;
 try {
   const { createPublicClient, http, parseAbi, namehash, toHex, encodeFunctionData, decodeAbiParameters } = await import('viem'); const { packetToBytes } = await import('viem/ens'); const { sepolia } = await import('viem/chains');
-  const pub = createPublicClient({ chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com') }); const UR = '0x85edf8b6b7d4211e2b07aa687506b746357b92cf';
+  const pub = createPublicClient({ chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com') }); const UR = '0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe';
   const ur = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)']); const t = parseAbi(['function text(bytes32,string) view returns (string)']);
   const name = J('ens/ens-public.json').name; ens = { name };
   for (const k of ['reign.mandateHash', 'reign.guard', 'reign.guard.hedera', 'reign.guard.tachi', 'reign.guard.tachi.split', 'reign.guard.tachi.amm', 'reign.guard.tachi.first', 'reign.parity', 'reign.guard.hedera.quorum']) {

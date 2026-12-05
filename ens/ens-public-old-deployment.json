@@ -1,0 +1,11 @@
+{
+  "name": "reign-regent.eth",
+  "chain": "Ethereum Sepolia (ENSv2)",
+  "registerTx": "0x5f818f332b86ec8367452d6e0a7a462958f0847e75d56d7e2bdcf3df6ca57628",
+  "tokenId": "10550088187183990997440026503569443140244552668645662636819093091094838116352",
+  "resolverProxy": "0x437500D6d0B6Ea7184C9a9F7940B87B6c7aF6221",
+  "resolverDeployTx": "0x85b57fec02393b8e49ec9ed19fa8fdfaf2614ea4c25cd0eef1ea0fe35a5d51ef",
+  "setResolverTx": "0xe096627e0f15bbaad88b97e73390295471e964cfcf707f73c7434ff088f60550",
+  "owner": "0xe0778c9444513c7659915AeE59482e77aec67e99",
+  "fee": "8.005337 MockUSDC (permissionless mint, no real cost)"
+}

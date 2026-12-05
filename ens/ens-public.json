@@ -1,11 +1,24 @@
 {
   "name": "reign-regent.eth",
-  "chain": "Ethereum Sepolia (ENSv2)",
-  "registerTx": "0x5f818f332b86ec8367452d6e0a7a462958f0847e75d56d7e2bdcf3df6ca57628",
-  "tokenId": "10550088187183990997440026503569443140244552668645662636819093091094838116352",
-  "resolverProxy": "0x437500D6d0B6Ea7184C9a9F7940B87B6c7aF6221",
-  "resolverDeployTx": "0x85b57fec02393b8e49ec9ed19fa8fdfaf2614ea4c25cd0eef1ea0fe35a5d51ef",
-  "setResolverTx": "0xe096627e0f15bbaad88b97e73390295471e964cfcf707f73c7434ff088f60550",
+  "chain": "Ethereum Sepolia (ENSv2, current deployment: root registry 0xb458d6a3a77919449d03e7a6903c26827c1ec43f, read through the canonical UniversalResolver proxy 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe)",
+  "registrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+  "registry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+  "mockUSDC": "0x240b0316df57887dbbe58b586508b19e633a14aa",
+  "verifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+  "registerTx": "0x3a784014dfb74a6ca0e6e72eca8bab4b9f93ecdcbef8de5b7d96429aa7a8404c",
+  "resolverDeployTx": "0x56eff7b4e1cc154cc537f2b440b048763d663e113b8105b650e23e36336cf79f",
+  "resolver": "0x55d835FD2b0FFB55f7A50Aa686eDD68E26Bc2a8b",
+  "setResolverTx": "0x163b037ffa6b1105464187eed407b98855bd08b4436a0e75395bdd3e1bcf78b3",
+  "setAddressTx": "0x71e4fd5086d5ce6504aec3994e2601517569dcc477bfbed212294fc73f2405cc",
+  "setTextTxs": {
+    "description": "0xb0937f8fa1da1ebd4483d3d24a81273a024438c91deea3f1d3a1afd2cef16ec2",
+    "agent-context": "0xfaa313585320813001870bc2e042fb266e749909da38b9bf297ff15388a6dfa5",
+    "reign.mandateHash": "0xb4f6151cc6aeb19dac90d7aad86079906616d4420e5798eaa45b60286758eb7a",
+    "reign.guard": "0x3504339d70d83d8bba85d3ae6125d43bb3d47074f68ab8e2cabb31f7fdeccd66",
+    "reign.hcs.executor": "0x2a21b8f0cf1782738b56c2cb9c020c7813d6551ed66d5846675abd13ae2cc0ac",
+    "reign.hcs.analyst": "0x5abd74af3d2e53c0496df9bfc873ecace47303c6b4a33da3cde9af22cd4b5dbc"
+  },
   "owner": "0xe0778c9444513c7659915AeE59482e77aec67e99",
-  "fee": "8.005337 MockUSDC (permissionless mint, no real cost)"
+  "fee": "8.005337 MockUSDC (permissionless mint, no real cost)",
+  "note": "An earlier registration of the same name exists in a superseded ENSv2 Sepolia deployment (ens-public-old-deployment.json). Stock clients no longer see that one; this registration is the one they resolve."
 }

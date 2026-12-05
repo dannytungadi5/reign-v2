@@ -3,7 +3,8 @@
 import { createPublicClient, createWalletClient, http, parseAbi, keccak256, toHex, zeroAddress, zeroHash } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts'; import { sepolia } from 'viem/chains'; import fs from 'fs';
 const keys = JSON.parse(fs.readFileSync(process.env.KEYS, 'utf8')).keys; const label = process.argv[2] || 'reign-regent';
-const R = '0xa4449a0dd2b83007553d9b1d28b583a46a805a30', USDC = '0xd3322b29a7bdee707d1684676f149bf41aa3422f', PUBRES = '0xd25f66Dd4fF61486c2c5c1E6201A23576698D3df';
+// Current Sepolia ENSv2 deployment (root registry 0xb458..., read through the canonical UniversalResolver proxy 0xeEeE...). An earlier registration was made in the superseded deployment (registrar 0xa4449a0d...), see ens-public-old-deployment.json.
+const R = '0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3', USDC = '0x240b0316df57887dbbe58b586508b19e633a14aa', PUBRES = zeroAddress;
 const transport = http('https://ethereum-sepolia-rpc.publicnode.com'); const pub = createPublicClient({ chain: sepolia, transport });
 const acct = privateKeyToAccount(keys.ensOwner.privateKey); const w = createWalletClient({ account: acct, chain: sepolia, transport });
 const reg = parseAbi(['function isAvailable(string) view returns (bool)', 'function getRegisterPrice(string,uint64,address) view returns (uint256,uint256)', 'function makeCommitment(string,address,bytes32,address,address,uint64,bytes32) view returns (bytes32)', 'function commit(bytes32)', 'function register(string,address,bytes32,address,address,uint64,address,bytes32) returns (uint256)']);

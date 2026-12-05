@@ -7,7 +7,7 @@
 <div class="card"><b>What this page does not check.</b> It does not read the guard contract, it does not confirm that the Hedera guard really holds the hash written in ENS (the CLI gate does: <code>agent2/gate.mjs</code>), and the RPC node (publicnode) is a third party that could answer wrongly. The "expected" values are copied from the project README and its <code>ens/ens-public.json</code>, so a match only shows that ENS and the repo agree.</div>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
 <script>
-const UR='0x85edf8b6b7d4211e2b07aa687506b746357b92cf', RPC='https://ethereum-sepolia-rpc.publicnode.com', ROOT='reign-regent.eth';
+const UR='0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe', RPC='https://ethereum-sepolia-rpc.publicnode.com', ROOT='reign-regent.eth';
 const EXPECT={'reign.mandateHash':'0x50d01fdc9c80024b27c2af5bdbe002404e36d54d41481e376c3bffbe7b06c3bd','reign.guard':'0x481430d245BDC0C5Fc379F7D23B2a582622b538A','reign.hcs.executor':'0.0.11725231','reign.hcs.analyst':'0.0.11725233'};
 const urI=new ethers.Interface(['function resolve(bytes name, bytes data) view returns (bytes, address)']);
 const rI=new ethers.Interface(['function text(bytes32,string) view returns (string)','function addr(bytes32) view returns (address)']);
