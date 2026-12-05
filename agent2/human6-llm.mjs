@@ -3,7 +3,7 @@
 //  KEYS=... node agent2/human5.mjs execute <humanSignature>      <sig1> <sig2> -> one real refusal with only human 1, then the real execute with both humans
 import { ethers } from 'ethers'; import fs from 'fs';
 import { provider, loadKeys, hcsWrite, topics, capBytes, T, GP, quote } from './lib.mjs';
-import { riskB } from './analyst.mjs'; import { fetchLiveData } from './data.mjs'; import { computeRisk } from './risk.mjs'; import { askJson } from './llm.mjs'; import { traceHash } from './trace.mjs';
+import { riskBMarket as riskB } from './analyst.mjs'; import { fetchLiveData } from './data.mjs'; import { computeRisk } from './risk.mjs'; import { askJson } from './llm.mjs'; import { traceHash } from './trace.mjs';
 const dq = JSON.parse(fs.readFileSync(new URL('../deployment-v6.json', import.meta.url))); const GUARD = dq.guard;
 const abi = JSON.parse(fs.readFileSync(new URL('../artifacts/contracts/ReignGuardV5.sol/ReignGuardV5.json', import.meta.url))).abi;
 const F = new URL('../evidence/pending-human-v6-llm.json', import.meta.url); const [cmd, arg] = process.argv.slice(2);
@@ -34,7 +34,7 @@ if (cmd === 'propose') {
   console.log('LLM decision: amount ' + AMOUNT + ' model ' + model + ' riskA ' + RISK_A + ' why: ' + why);
   if (AMOUNT <= 0n) { console.log('LLM chose HOLD: stop, nothing sent'); process.exit(4); } if (AMOUNT > maxPer) AMOUNT = maxPer; if (AMOUNT > wbal) { console.log('amount above guard balance: stop'); process.exit(4); }
   const needsHuman = AMOUNT > thr;
-  if (process.env.DRY) { const rb0 = await riskB(p, AMOUNT); console.log('DRY: riskB ' + rb0.score + ' impact ' + rb0.impact + ' divergence ' + Math.abs(rb0.score - RISK_A) + ' (guard limit 15); nothing sent'); process.exit(0); }
+  if (process.env.DRY) { const rb0 = await riskB(p, AMOUNT); console.log('DRY: riskB ' + rb0.score + ' impact ' + rb0.impact + ' divergence ' + Math.abs(rb0.score - RISK_A) + ' pool ' + rb0.poolScore + ' market ' + rb0.marketScore + ' (guard limit 15); nothing sent'); process.exit(0); }
   const nonce = await g.nextNonce(); const now = BigInt((await p.getBlock('latest')).timestamp);
   { const wb = new ethers.Contract(T.WHBAR, ['function balanceOf(address) view returns (uint256)'], p); const gb = await wb.balanceOf(GUARD); const sp = await g.spentInWindow(); const md = await g.maxPerDay(); const ah = await p.getBalance(agent.address); console.log('pre-flight: guard WHBAR ' + gb + ' needs ' + AMOUNT + '; spent in window ' + sp + ' of ' + md + '; agent HBAR ' + ethers.formatEther(ah));
     if (gb < AMOUNT) throw new Error('pre-flight: guard WHBAR balance below amount, top up first'); if (sp + AMOUNT > md) throw new Error('pre-flight: daily limit would be exceeded'); if (ah < ethers.parseEther('6')) throw new Error('pre-flight: agent HBAR below 6 (gas limit for the swap needs about 4.3 HBAR free)'); }

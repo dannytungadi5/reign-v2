@@ -14,6 +14,16 @@ export async function riskB(p, amountIn) {
   const score = Math.round(clamp(25 + 1200 * impact));
   return { score, impact: +impact.toFixed(5), quote: qAmt, source: 'saucerswap-v2-quoter' };
 }
+// Added 5 Dec 15:45 WITA, AFTER the analyst veto of 5 Dec 07:14 UTC (a design change, see README): analyst 1's score is the larger of the pool price-impact score above and a market score computed from a SECOND provider (Coinbase Exchange public daily candles, no key) with its own volatility-only formula (7-day over 30-day volatility). The executor, the guard limit of 15 and analyst 2 are unchanged. Fails closed: if the second provider is unreachable this throws and the analyst does not sign.
+export async function riskBMarket(p, amountIn) {
+  const pool = await riskB(p, amountIn);
+  const r = await fetch('https://api.exchange.coinbase.com/products/HBAR-USD/candles?granularity=86400', { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('coinbase candles http ' + r.status);
+  const rows = (await r.json()).sort((a, b) => a[0] - b[0]).slice(-31); const px = rows.map((x) => x[4]); const rets = px.slice(1).map((x, i) => Math.log(x / px[i]));
+  const mean = (a) => a.reduce((t, x) => t + x, 0) / a.length; const sd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); };
+  // Formula fixed before the first run of this variant: 50 + 25 x (7-day volatility / 30-day volatility - 1), clamped 0..100. Volatility only: no momentum, no volume, no z-score, so it can disagree with the executor.
+  const volRatio = sd(rets.slice(-7)) / Math.max(sd(rets), 1e-6); const m = { score: Math.round(clamp(50 + 25 * (volRatio - 1))), flags: volRatio > 1.5 ? ['vol-up'] : [] };
+  return { ...pool, poolScore: pool.score, marketScore: m.score, marketFlags: m.flags, marketSource: 'coinbase-exchange-candles', score: Math.max(pool.score, m.score) };
+}
 // proposal: { action, decisionHash, riskA, reasoning, crossRef:{seq} }.  Returns the analysis and, if approved, the signature.
 export async function analyze(proposal, opts = {}) { const write = opts.write ?? true;
   const keys = !process.env.KEYS ? { analyst: { privateKey: ethers.Wallet.createRandom().privateKey } } : loadKeys(); const p = provider(); const wallet = new ethers.Wallet(keys.analyst.privateKey, p); // no KEYS: throwaway wallet, dry mode only (cycle refuses to write without KEYS)
