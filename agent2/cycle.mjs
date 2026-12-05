@@ -17,7 +17,12 @@ export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi 
   let amount, why, model;
   if (forceAmount !== null) { amount = forceAmount; why = 'forced by operator'; model = 'operator'; }
   else {
-    try { const r = await askJson(process.env.EXEC_MODEL || 'openai', 'You size a guarded WHBAR->SAUCE swap. Reply ONLY JSON {"amount":integer tinybar,"reasoning":string}. amount 0 means hold. Never exceed the cap.', `Market risk score ${risk.score}/100 (flags ${risk.flags}). Cap per action ${maxPer}, autonomous cap ${thr}, risk limit ${riskMax}. Guard WHBAR balance ${whbar}.`); amount = BigInt(Math.floor(Number(r.o.amount))); why = capBytes(String(r.o.reasoning || ''), 160); model = r.model; }
+    try {
+      const sauce = await new ethers.Contract(T.SAUCE, ['function balanceOf(address) view returns (uint256)'], p).balanceOf(dep.guard);
+      const q1 = await quote(p, 100000000n); const sauceVal = q1 > 0n ? sauce * 100000000n / q1 : 0n; const pct = (whbar + sauceVal) > 0n ? Number(sauceVal * 10000n / (whbar + sauceVal)) / 100 : 0;
+      const MANDATE = 'Mandate: keep a small SAUCE position (target about 60% of the vault by value, never more) and otherwise hold WHBAR. Buy toward the target in steps no larger than the autonomous cap, scaled down as the risk score rises. Hold only if risk is at or above the risk limit or the position is already at target.';
+      const r = await askJson(process.env.EXEC_MODEL || 'openai', 'You size a guarded WHBAR->SAUCE swap for a vault under a written mandate. ' + MANDATE + ' Reply ONLY JSON {"amount":integer tinybar,"reasoning":string}. amount 0 means hold. Never exceed the autonomous cap.', `Market risk score ${risk.score}/100 (flags ${risk.flags}). Cap per action ${maxPer}, autonomous cap ${thr}, risk limit ${riskMax}. Guard WHBAR balance ${whbar} tinybar. Guard SAUCE balance ${sauce} raw units, worth about ${sauceVal} tinybar of WHBAR at the quoted rate. Current SAUCE allocation: ${pct}% of vault value (target 60%).`);
+      amount = BigInt(Math.floor(Number(r.o.amount))); why = capBytes(String(r.o.reasoning || ''), 160); model = r.model; }
     catch (e) { amount = BigInt(Math.floor(Number(thr) * Math.max(0.05, 1 - risk.score / 100))); why = 'rule-fallback (' + String(e.message).slice(0, 30) + '): size scales with 1 - risk/100'; model = 'rule-fallback'; }
     if (risk.score >= Number(riskMax)) { amount = 0n; why = 'risk ' + risk.score + ' >= limit; hold'; }
     if (amount > thr) amount = thr; if (amount > whbar) amount = 0n;
