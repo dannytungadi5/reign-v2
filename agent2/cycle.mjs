@@ -37,7 +37,7 @@ export async function cycle({ dry = DRY, forceAmount = fi >= 0 ? BigInt(argv[fi 
   const proposal = { action: { ...action, amountIn: amount.toString(), minOut: minOut.toString(), riskScore: risk.score }, decisionHash: dh, reasoning: why, crossRef: { seq: prop.seq } };
   const an = await analyze(proposal, { write: !dry });
   out.analysis = { approve: an.approve, riskB: an.riskB, reasons: an.reasons, seqA: an.log?.seq };
-  if (!an.approve) { const r = await E({ t: 'hold', v: 2, nonce: Number(nonce), decisionHash: dh, crossRef: { topic: topics.topicAnalyst, seq: an.log?.seq }, why: 'analyst rejected: ' + an.reasons.join('; ').slice(0, 120) }); return { ...out, result: 'hold-analyst-rejected', log: r }; }
+  if (!an.approve) { const r = await E({ t: 'hold', v: 2, nonce: Number(nonce), decisionHash: dh, crossRef: { topic: topics.topicAnalyst, seq: an.log?.seq }, why: 'analyst rejected: ' + an.reasons.join('; ').slice(0, 120) }); return { ...out, result: 'hold-analyst-rejected', riskA: risk.score, log: r }; }
   if (dry) return { ...out, result: 'dry-run-approved', decisionHash: dh, riskA: risk.score, riskB: an.riskB };
   const est = await g.execute.estimateGas(action, an.riskB, an.expiry, an.sig, 0, '0x', { gasPrice: GP });
   const tx = await g.execute(action, an.riskB, an.expiry, an.sig, 0, '0x', { gasLimit: est * 115n / 100n, gasPrice: GP }); const rc = await tx.wait();
