@@ -430,6 +430,10 @@ The executor's sizing prompt (`agent2/cycle.mjs`) now carries a written mandate:
 - Orphans: two earlier attempts the same minute wrote proposals (seq 46 and 47, nonce 6) and then failed before the analyst could log, because the analyst's fee account was almost empty. The operator sent it 1 HBAR from the agent account (EVM hash `0xb82a10ae10227bfad9f646f383593ba9c725fff6dec00825be6ddb0925b483b3`, Hedera transaction id `0.0.7314364-1796454865-341058968`, SUCCESS, 100000000 tinybar; readable at `https://testnet.mirrornode.hedera.com/api/v1/contracts/results/0xb82a10ae10227bfad9f646f383593ba9c725fff6dec00825be6ddb0925b483b3`; the payer in the id is the JSON-RPC relay's account, not ours). Those two proposals have no analyst record.
 - Log: `evidence/scheduler-log.json`.
 
+### Executor prompt now includes live short-term context (5 Dec 16:30 WITA, design change, dry run only)
+
+`agent2/context.mjs` adds three facts to the executor LLM's prompt in `agent2/cycle.mjs`: the last 24h price change and hourly volatility of HBAR (Coinbase Exchange hourly candles, the same provider analyst 1 uses for its market read), the live SaucerSwap pool price impact for four swap sizes, and a plain statement of how analyst 1 will check the proposal. It changes no score, no limit and no analyst or guard rule, so it does not change the 15-point divergence check. Set `NO_CONTEXT=1` to run without it. Tested with `cycle.mjs --dry` only (nothing sent, no swap): with the context the executor LLM chose HOLD on a falling market (24h change -7.4%, hourly volatility 0.0214 against 0.0161 the day before). No live run has used this context yet.
+
 ### How the two analysts score risk, and why an unforced swap is hard to approve (5 Dec 15:38 WITA)
 - Executor risk (`agent2/risk.mjs`, code, no LLM): volatility, volume and momentum of the HBAR market from a public price feed. 5 Dec 07:14 UTC it was 53.
 - Analyst 1 risk (`agent2/analyst.mjs` `riskB`, code): 25 plus 1200 times the pool price impact of the swap. The test pool is thin but a 0.05 to 0.3 WHBAR swap has about zero impact, so this score sits near 25. It does not look at market volatility.
